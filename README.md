@@ -1,0 +1,137 @@
+# TeaBrewCommerce
+
+Une plateforme e-commerce spécialisée dans la vente de café et thé haut de gamme.
+
+## Stack Technique
+
+### Backend
+- **Framework**: Symfony 7.1
+- **API**: API Platform 3.4
+- **Base de données**: PostgreSQL 16
+- **Cache**: Redis 7.2
+- **Recherche**: Meilisearch 1.9
+- **Authentification**: JWT (Lexik)
+- **Paiements**: Stripe
+
+### Frontend
+- **Framework**: Next.js 14.2 (App Router)
+- **Language**: TypeScript 5.5
+- **Styling**: Tailwind CSS 3.4
+- **State Management**: Zustand 4.5
+- **Data Fetching**: TanStack Query v5
+- **Paiements**: Stripe.js
+
+### Infrastructure
+- **Containerisation**: Docker & Docker Compose
+- **Stockage d'objets**: MinIO (S3-compatible)
+- **Email (dev)**: Mailpit
+
+## Démarrage Rapide
+
+### Prérequis
+- Docker & Docker Compose
+- Node.js 20+
+- Composer 2+
+
+### Installation
+
+1. Cloner le repository
+```bash
+git clone <repository-url>
+cd teabrew-commerce
+```
+
+2. Démarrer les services Docker
+```bash
+docker-compose up -d
+```
+
+3. Installer les dépendances backend
+```bash
+cd backend
+composer install
+```
+
+4. Générer les clés JWT
+```bash
+php bin/console lexik:jwt:generate-keypair
+```
+
+5. Créer la base de données
+```bash
+docker-compose exec php bin/console doctrine:database:create
+docker-compose exec php bin/console doctrine:migrations:migrate
+```
+
+6. Installer les dépendances frontend
+```bash
+cd ../frontend
+npm install
+```
+
+7. Démarrer le serveur de développement frontend
+```bash
+npm run dev
+```
+
+### Accès aux services
+
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:8080/api
+- **API Documentation**: http://localhost:8080/api/docs
+- **Mailpit UI**: http://localhost:8025
+- **MinIO Console**: http://localhost:9001
+- **Meilisearch**: http://localhost:7700
+
+## Structure du Projet
+
+```
+teabrew-commerce/
+├── backend/          # API Symfony + API Platform
+├── frontend/         # Application Next.js
+├── docker/           # Configuration Docker
+│   ├── nginx/       # Configuration Nginx
+│   └── php/         # Configuration PHP-FPM
+├── docs/            # Documentation du projet
+└── doc/             # Agents de développement
+```
+
+## Documentation
+
+Pour plus d'informations sur l'architecture et les conventions de développement, consultez les agents spécialisés dans le dossier `/doc` :
+
+- `agent-main.md` - Architecture globale
+- `agent-backend.md` - Backend Symfony/API Platform
+- `agent-frontend.md` - Frontend Next.js/React
+- `agent-database.md` - Base de données PostgreSQL
+- `agent-payment.md` - Intégrations paiements
+
+## Fonctionnalités
+
+### Phase 1 - MVP
+- [ ] Catalogue produits (café et thé)
+- [ ] Recherche et filtres
+- [ ] Panier d'achat
+- [ ] Checkout avec Stripe
+- [ ] Authentification utilisateur
+
+### Phase 2 - Features
+- [ ] Système de reviews
+- [ ] Comptes utilisateurs
+- [ ] Historique de commandes
+- [ ] Recherche avancée (Meilisearch)
+- [ ] Multi-devises
+
+### Phase 3 - Croissance
+- [ ] Programme de fidélité
+- [ ] Abonnements récurrents
+- [ ] Recommandations personnalisées
+- [ ] Dashboard analytics
+
+## Contribution
+
+Les contributions sont les bienvenues ! Veuillez consulter les conventions de code dans `doc/agent-main.md`.
+
+## Licence
+
+Propriétaire - Tous droits réservés
