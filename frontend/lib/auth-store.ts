@@ -22,6 +22,7 @@ interface AuthState {
   setUser: (user: User, token: string) => void;
   updateProfile: (data: Partial<User>) => void;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  checkTokenValidity: () => boolean;
 }
 
 // Compte admin de démonstration (désactivé - utiliser l'API)
@@ -152,6 +153,23 @@ export const useAuthStore = create<AuthState>()(
         }
         // En production : appel API pour changer le mot de passe
         await new Promise(resolve => setTimeout(resolve, 500));
+      },
+      checkTokenValidity: () => {
+        const state = useAuthStore.getState();
+        if (!state.token || !state.isAuthenticated) return false;
+        // Simple check: if token exists and user is authenticated, consider valid
+        // In production, decode JWT and check expiration
+        try {
+          const payload = JSON.parse(atob(state.token.split('.')[1]));
+          if (payload.exp && payload.exp * 1000 < Date.now()) {
+            // Token expired - logout
+            state.logout();
+            return false;
+          }
+        } catch {
+          // If token can't be decoded, still consider valid (demo token)
+        }
+        return true;
       },
     }),
     {

@@ -14,6 +14,17 @@ interface ProductImageProps {
 }
 
 /**
+ * Normalize image URLs: migrate old api.labrulerie.fr domain to api.spireat.fr
+ * and ensure https protocol.
+ */
+function normalizeImageUrl(url: string): string {
+  if (!url) return url;
+  return url
+    .replace(/http:\/\/api\.labrulerie\.fr/g, 'https://api.spireat.fr')
+    .replace(/https:\/\/api\.labrulerie\.fr/g, 'https://api.spireat.fr');
+}
+
+/**
  * ProductImage component that handles both remote and localhost images.
  * Uses regular <img> for localhost URLs to avoid Next.js image optimization issues in Docker.
  */
@@ -27,10 +38,12 @@ export default function ProductImage({
   priority = false,
   onClick,
 }: ProductImageProps) {
+  // Normalize URL to fix old domain references
+  const normalizedSrc = normalizeImageUrl(src);
   // Check if image is from localhost (needs to bypass Next.js optimization in Docker)
-  const isLocalImage = src?.includes('localhost');
+  const isLocalImage = normalizedSrc?.includes('localhost');
 
-  if (!src) {
+  if (!normalizedSrc) {
     return (
       <div className={`bg-gray-100 flex items-center justify-center ${className}`}>
         <i className="fas fa-image text-gray-300 text-2xl"></i>
@@ -41,7 +54,7 @@ export default function ProductImage({
   if (isLocalImage) {
     return (
       <img
-        src={src}
+        src={normalizedSrc}
         alt={alt}
         className={className}
         onClick={onClick}
@@ -53,7 +66,7 @@ export default function ProductImage({
   if (fill) {
     return (
       <Image
-        src={src}
+        src={normalizedSrc}
         alt={alt}
         fill
         className={className}

@@ -230,9 +230,9 @@ export default function CartPage() {
               <span className="font-display text-xl">La Brûlerie</span>
             </div>
             <div className="flex items-center gap-8 text-sm text-white/60">
-              <Link href="#" className="hover:text-caramel transition-colors">FAQ</Link>
-              <Link href="#" className="hover:text-caramel transition-colors">Contact</Link>
-              <Link href="#" className="hover:text-caramel transition-colors">CGV</Link>
+              <Link href="/retours" className="hover:text-caramel transition-colors">Retours</Link>
+              <a href="mailto:contact@labrulerie.fr" className="hover:text-caramel transition-colors">Contact</a>
+              <Link href="/cgv" className="hover:text-caramel transition-colors">CGV</Link>
             </div>
           </div>
           <div className="border-t border-white/10 mt-8 pt-8 text-center text-white/40 text-sm">

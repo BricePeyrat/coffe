@@ -9,6 +9,30 @@ import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import UserMenu from '@/components/UserMenu';
 
+/**
+ * Get the display price for a product.
+ * If the product has enabled variants, return the cheapest variant price.
+ * Otherwise, fall back to finalPrice.
+ */
+function getDisplayPrice(product: Product): string {
+  const enabledVariants = product.variants?.filter(v => v.enabled && v.inStock);
+  if (enabledVariants && enabledVariants.length > 0) {
+    const cheapest = enabledVariants.reduce((min, v) =>
+      parseFloat(v.finalPrice) < parseFloat(min.finalPrice) ? v : min
+    );
+    return cheapest.finalPrice;
+  }
+  // Check stocks (older format)
+  const enabledStocks = product.stocks?.filter(s => s.quantity > 0 && s.enabled);
+  if (enabledStocks && enabledStocks.length > 0) {
+    const cheapest = enabledStocks.reduce((min, s) =>
+      parseFloat(s.price) < parseFloat(min.price) ? s : min
+    );
+    return cheapest.price;
+  }
+  return product.finalPrice;
+}
+
 export default function Home() {
   const { isAuthenticated, user, logout } = useAuthStore();
   const { getItemCount } = useCartStore();
@@ -56,7 +80,9 @@ export default function Home() {
         const productList = data['hydra:member'] || data.member || [];
         const total = data['hydra:totalItems'] || data.totalItems || 0;
         setTotalProducts(total);
-        const inStock = productList.filter((p: Product) => p.inStock).slice(0, 6);
+        const inStock = productList
+          .filter((p: Product) => p.inStock && !p.name.toLowerCase().includes('xxx'))
+          .slice(0, 6);
         setBestsellers(inStock);
       } catch (error) {
         console.error('Error loading bestsellers:', error);
@@ -84,8 +110,29 @@ export default function Home() {
     loadFeaturedOrigins();
   }, []);
 
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "La Brûlerie",
+    "description": "Torréfacteur artisanal de cafés de spécialité et thés d'exception.",
+    "url": "https://spireat.fr",
+    "telephone": "+33123456789",
+    "email": "contact@labrulerie.fr",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "12 Rue du Café",
+      "addressLocality": "Paris",
+      "postalCode": "75001",
+      "addressCountry": "FR",
+    },
+    "sameAs": [],
+    "priceRange": "€€",
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
+
       {/* Promo Banner */}
       {showPromoBanner && (
         <div className="bg-burgundy text-white py-2.5 px-4 relative">
@@ -362,7 +409,7 @@ export default function Home() {
                   </Link>
                   {featuredCoffee?.product && (
                     <span className="text-2xl font-display text-caramel">
-                      {featuredCoffee.product.finalPrice}€
+                      {getDisplayPrice(featuredCoffee.product)}€
                     </span>
                   )}
                 </div>
@@ -463,7 +510,7 @@ export default function Home() {
                     </Link>
                     {featuredTea.product && (
                       <span className="text-2xl font-display text-tea">
-                        {featuredTea.product.finalPrice}€
+                        {getDisplayPrice(featuredTea.product)}€
                       </span>
                     )}
                   </div>
@@ -530,7 +577,7 @@ export default function Home() {
                     <h3 className="font-medium text-espresso group-hover:text-caramel transition-colors line-clamp-1">
                       {product.name}
                     </h3>
-                    <p className="text-caramel font-semibold mt-1">{product.finalPrice}€</p>
+                    <p className="text-caramel font-semibold mt-1">{getDisplayPrice(product)}€</p>
                   </Link>
                 ))}
               </div>
@@ -717,10 +764,10 @@ export default function Home() {
             <div>
               <h4 className="font-semibold mb-6">Aide</h4>
               <ul className="space-y-3">
-                <li><Link href="#" className="text-white/60 hover:text-caramel transition-colors text-sm">FAQ</Link></li>
-                <li><Link href="#" className="text-white/60 hover:text-caramel transition-colors text-sm">Livraison</Link></li>
-                <li><Link href="#" className="text-white/60 hover:text-caramel transition-colors text-sm">Retours</Link></li>
-                <li><Link href="#" className="text-white/60 hover:text-caramel transition-colors text-sm">Contact</Link></li>
+                <li><Link href="/cgv" className="text-white/60 hover:text-caramel transition-colors text-sm">CGV</Link></li>
+                <li><Link href="/confidentialite" className="text-white/60 hover:text-caramel transition-colors text-sm">Confidentialité</Link></li>
+                <li><Link href="/retours" className="text-white/60 hover:text-caramel transition-colors text-sm">Retours</Link></li>
+                <li><a href="mailto:contact@labrulerie.fr" className="text-white/60 hover:text-caramel transition-colors text-sm">Contact</a></li>
               </ul>
             </div>
 

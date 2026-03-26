@@ -361,9 +361,9 @@ export default function ConfirmationPage() {
               <span className="font-display text-xl">La Brûlerie</span>
             </div>
             <div className="flex items-center gap-6 text-sm text-white/60">
-              <Link href="#" className="hover:text-caramel transition-colors">Aide</Link>
-              <Link href="#" className="hover:text-caramel transition-colors">Contact</Link>
-              <Link href="#" className="hover:text-caramel transition-colors">CGV</Link>
+              <Link href="/retours" className="hover:text-caramel transition-colors">Retours</Link>
+              <a href="mailto:contact@labrulerie.fr" className="hover:text-caramel transition-colors">Contact</a>
+              <Link href="/cgv" className="hover:text-caramel transition-colors">CGV</Link>
             </div>
           </div>
           <div className="text-center mt-6 text-sm text-white/40">

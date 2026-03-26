@@ -92,7 +92,8 @@ function ProductsContent() {
       try {
         setLoading(true);
         const data = await fetchProducts(1, 50, typeFilter || undefined);
-        const productList = data['hydra:member'] || data.member || [];
+        const productList = (data['hydra:member'] || data.member || [])
+          .filter((p: Product) => !p.name.toLowerCase().includes('xxx'));
         // Apply any admin overrides to each product
         const mergedProducts = productList.map((product: Product) => {
           const override = getOverride(product.id);
@@ -310,8 +311,23 @@ function ProductsContent() {
     selectedCaffeineLevels.length +
     selectedMoments.length;
 
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": typeFilter === 'coffee' ? 'Nos Cafés' : typeFilter === 'tea' ? 'Nos Thés' : 'Tous nos produits',
+    "numberOfItems": filteredProducts.length,
+    "itemListElement": filteredProducts.slice(0, 20).map((p, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `https://spireat.fr/product/${p.id}`,
+      "name": p.name,
+    })),
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
+
       {/* Toast Notification */}
       {showToast && (
         <div className="fixed top-24 right-6 z-50 animate-slide-in">
@@ -399,9 +415,10 @@ function ProductsContent() {
           {mobileMenuOpen && (
             <div className="lg:hidden mt-4 pb-4 border-t border-border pt-4 animate-slide-down">
               <nav className="flex flex-col gap-1">
-                <Link href="/products" className="px-4 py-3 text-caramel bg-caramel/5 rounded-lg font-semibold">Nos Cafés</Link>
-                <Link href="#" className="px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">Origines</Link>
-                <Link href="#" className="px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">Coffrets</Link>
+                <Link href="/products?type=coffee" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-espresso hover:bg-crema rounded-lg font-medium">Cafés</Link>
+                <Link href="/products?type=tea" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-espresso hover:bg-crema rounded-lg font-medium">Thés</Link>
+                <Link href="/products" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">Tous les produits</Link>
+                <Link href="/notre-histoire" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">Notre Histoire</Link>
               </nav>
             </div>
           )}
@@ -936,9 +953,9 @@ function ProductsContent() {
               <span className="font-display text-xl">La Brûlerie</span>
             </div>
             <div className="flex items-center gap-8 text-sm text-white/60">
-              <Link href="#" className="hover:text-caramel transition-colors">FAQ</Link>
-              <Link href="#" className="hover:text-caramel transition-colors">Contact</Link>
-              <Link href="#" className="hover:text-caramel transition-colors">CGV</Link>
+              <Link href="/retours" className="hover:text-caramel transition-colors">Retours</Link>
+              <a href="mailto:contact@labrulerie.fr" className="hover:text-caramel transition-colors">Contact</a>
+              <Link href="/cgv" className="hover:text-caramel transition-colors">CGV</Link>
             </div>
           </div>
           <div className="border-t border-white/10 mt-8 pt-8 text-center text-white/40 text-sm">

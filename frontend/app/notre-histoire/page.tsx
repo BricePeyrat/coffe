@@ -383,7 +383,7 @@ export default function NotreHistoirePage() {
             <div className="flex items-center gap-8 text-sm text-white/60">
               <Link href="/products" className="hover:text-caramel transition-colors">Nos Produits</Link>
               <Link href="/notre-histoire" className="hover:text-caramel transition-colors">Notre Histoire</Link>
-              <Link href="#" className="hover:text-caramel transition-colors">Contact</Link>
+              <a href="mailto:contact@labrulerie.fr" className="hover:text-caramel transition-colors">Contact</a>
             </div>
           </div>
           <div className="border-t border-white/10 mt-8 pt-8 text-center text-white/40 text-sm">

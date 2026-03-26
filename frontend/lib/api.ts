@@ -1321,3 +1321,91 @@ export function getRoastFreshnessDisplay(freshness: string | undefined): { label
       return { label: '', color: '' };
   }
 }
+
+// ===== Certifications API =====
+
+export interface Certification {
+  id: number;
+  name: string;
+  label: string;
+  slug: string;
+  description?: string;
+  icon: string;
+  color?: string;
+  active: boolean;
+  isActive: boolean;
+  position: number;
+  appliesTo: 'coffee' | 'tea' | 'both';
+}
+
+export interface CertificationCreateData {
+  name?: string;
+  label?: string;
+  slug?: string;
+  description?: string;
+  icon?: string;
+  color?: string;
+  active?: boolean;
+  isActive?: boolean;
+  position?: number;
+  appliesTo?: 'coffee' | 'tea' | 'both';
+}
+
+export async function fetchCertifications(token?: string): Promise<Certification[]> {
+  try {
+    const headers: Record<string, string> = { 'Accept': 'application/ld+json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const response = await fetch(`${API_URL}/certifications`, { headers });
+    if (!response.ok) return [];
+    const data = await response.json();
+    return data['hydra:member'] || data.member || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function createCertification(data: CertificationCreateData, token?: string): Promise<Certification | null> {
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Accept': 'application/ld+json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const response = await fetch(`${API_URL}/certifications`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) return null;
+    return response.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function updateCertification(id: number, data: Partial<CertificationCreateData>, token?: string): Promise<Certification | null> {
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/merge-patch+json', 'Accept': 'application/ld+json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const response = await fetch(`${API_URL}/certifications/${id}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) return null;
+    return response.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteCertification(id: number, token?: string): Promise<boolean> {
+  try {
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const response = await fetch(`${API_URL}/certifications/${id}`, {
+      method: 'DELETE',
+      headers,
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

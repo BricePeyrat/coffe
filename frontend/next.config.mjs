@@ -6,10 +6,6 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'brulerie-phoenix.fr',
-      },
-      {
-        protocol: 'https',
         hostname: 'storage.googleapis.com',
       },
       {
@@ -22,6 +18,15 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: '**.spireat.fr',
+      },
+      {
+        protocol: 'https',
+        hostname: 'api.spireat.fr',
+      },
+      // Legacy domain - keep for transition
+      {
+        protocol: 'https',
         hostname: '**.labrulerie.fr',
       },
       {
@@ -31,10 +36,6 @@ const nextConfig = {
       {
         protocol: 'http',
         hostname: 'api.labrulerie.fr',
-      },
-      {
-        protocol: 'http',
-        hostname: '**.labrulerie.fr',
       },
     ],
   },
