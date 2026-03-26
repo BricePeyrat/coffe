@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script> window.FontAwesomeConfig = { autoReplaceSvg: 'nest'};</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        ::-webkit-scrollbar { display: none;}
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-button.active { border-bottom: 3px solid #d97706; color: #d97706; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<header id="header" class="bg-white shadow-sm border-b">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <h1 class="text-2xl font-bold text-gray-900">CoffeeLux</h1>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#" class="text-gray-600 hover:text-gray-900">Machines</a>
+                    <a href="#" class="text-gray-600 hover:text-gray-900">Café</a>
+                    <a href="#" class="text-amber-600 font-medium">Coffrets</a>
+                    <a href="#" class="text-gray-600 hover:text-gray-900">Accessoires</a>
+                </nav>
+            </div>
+            <div class="flex items-center space-x-4">
+                <i class="fa-regular fa-heart text-xl text-gray-600"></i>
+                <div class="relative">
+                    <i class="fa-solid fa-shopping-cart text-xl text-gray-600"></i>
+                    <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">2</span>
+                </div>
+                <i class="fa-regular fa-user text-xl text-gray-600"></i>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="main-content" class="max-w-7xl mx-auto px-6 py-8">
+    
+    <nav id="breadcrumb" class="mb-6">
+        <div class="flex items-center space-x-2 text-sm text-gray-500">
+            <a href="#" class="hover:text-gray-700">Accueil</a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <a href="#" class="hover:text-gray-700">Coffrets</a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <span class="text-gray-900">Pack Café + Machine</span>
+        </div>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-12">
+        
+        <div id="product-gallery" class="lg:col-span-3">
+            <div class="relative mb-6">
+                <div class="aspect-square bg-white rounded-lg shadow-lg overflow-hidden relative">
+                    <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/f408b69d57-f9ca780f3840e108f303.png" alt="luxury Christmas coffee gift set with black espresso machine and premium coffee packages, elegant product photography, festive styling" />
+                    <div class="absolute top-4 right-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                        ÉDITION NOËL 2025
+                    </div>
+                    <button class="absolute top-4 left-4 bg-white/80 backdrop-blur-sm p-2 rounded-full hover:bg-white transition-colors">
+                        <i class="fa-solid fa-expand text-gray-700"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="thumbnail-gallery" class="grid grid-cols-5 gap-3">
+                <div class="aspect-square bg-white rounded-lg shadow-sm overflow-hidden border-2 border-amber-600 cursor-pointer">
+                    <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/4f99d181d5-ad0e7e167e841634bd84.png" alt="luxury espresso machine close-up, black and silver design, premium coffee maker" />
+                </div>
+                <div class="aspect-square bg-white rounded-lg shadow-sm overflow-hidden border-2 border-transparent hover:border-gray-300 cursor-pointer">
+                    <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/b8eb23b3b6-d39b70ee91f97527bc53.png" alt="premium coffee bean packages, elegant packaging design, Christmas themed" />
+                </div>
+                <div class="aspect-square bg-white rounded-lg shadow-sm overflow-hidden border-2 border-transparent hover:border-gray-300 cursor-pointer">
+                    <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/f6e3741790-f67213deff9a3bdafbdc.png" alt="lifestyle shot of coffee being made, cozy Christmas morning scene" />
+                </div>
+                <div class="aspect-square bg-white rounded-lg shadow-sm overflow-hidden border-2 border-transparent hover:border-gray-300 cursor-pointer">
+                    <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/46311497b2-d4578b6ad7cba23aa451.png" alt="elegant Christmas gift packaging, luxury box design, festive wrapping" />
+                </div>
+                <div class="aspect-square bg-white rounded-lg shadow-sm overflow-hidden border-2 border-transparent hover:border-gray-300 cursor-pointer flex items-center justify-center bg-gray-100">
+                    <i class="fa-solid fa-rotate text-2xl text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <div id="product-info" class="lg:col-span-2">
+            
+            <div id="product-header" class="mb-6">
+                <h1 class="text-3xl font-serif font-bold text-gray-900 mb-3">Pack Prestige Noël - Machine Espresso & Café Premium</h1>
+                <div class="flex items-center space-x-4 mb-2">
+                    <div class="flex items-center">
+                        <div class="flex text-amber-400 mr-2">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <span class="text-sm text-gray-600">4.8/5 (124 avis)</span>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500">SKU: PACK-NOEL-2025-001</p>
+            </div>
+
+            <div id="pricing-section" class="bg-gradient-to-r from-amber-50 to-red-50 p-6 rounded-lg mb-6">
+                <div class="flex items-center space-x-4 mb-3">
+                    <span class="text-lg text-gray-500 line-through">299€</span>
+                    <span class="text-4xl font-bold text-amber-600">249€</span>
+                    <span class="bg-red-600 text-white px-3 py-1 rounded-full text-sm font-medium">Économisez 50€</span>
+                </div>
+                <div class="flex items-center text-green-600 font-medium">
+                    <i class="fa-solid fa-truck mr-2"></i>
+                    <span>Livraison gratuite</span>
+                </div>
+            </div>
+
+            <div id="pack-includes" class="mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Ce pack comprend :</h3>
+                <ul class="space-y-3">
+                    <li class="flex items-center text-gray-700">
+                        <i class="fa-solid fa-check text-green-600 mr-3"></i>
+                        <span>Machine à Espresso Automatique (noir/argent)</span>
+                    </li>
+                    <li class="flex items-center text-gray-700">
+                        <i class="fa-solid fa-check text-green-600 mr-3"></i>
+                        <span>4 Paquets de Café Premium (250g chacun)</span>
+                    </li>
+                    <li class="flex items-center text-gray-700">
+                        <i class="fa-solid fa-check text-green-600 mr-3"></i>
+                        <span>Guide de dégustation</span>
+                    </li>
+                    <li class="flex items-center text-gray-700">
+                        <i class="fa-solid fa-check text-green-600 mr-3"></i>
+                        <span>Emballage cadeau de Noël</span>
+                    </li>
+                    <li class="flex items-center text-gray-700">
+                        <i class="fa-solid fa-check text-green-600 mr-3"></i>
+                        <span>Carte de vœux personnalisable</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div id="product-options" class="mb-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-900 mb-2">Couleur de la machine :</label>
+                    <div class="flex space-x-3">
+                        <button class="w-8 h-8 bg-black rounded-full border-2 border-amber-600 relative">
+                            <i class="fa-solid fa-check text-white text-xs absolute inset-0 flex items-center justify-center"></i>
+                        </button>
+                        <button class="w-8 h-8 bg-gray-300 rounded-full border-2 border-gray-300 hover:border-gray-400"></button>
+                        <button class="w-8 h-8 bg-red-600 rounded-full border-2 border-gray-300 hover:border-gray-400"></button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-900 mb-2">Sélection de café :</label>
+                    <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
+                        <option>Mélange Signature (4 variétés)</option>
+                        <option>Arabica Premium</option>
+                        <option>Espresso Intense</option>
+                        <option>Dégustation Découverte</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-900 mb-2">Quantité :</label>
+                    <div class="flex items-center space-x-3">
+                        <button class="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:bg-gray-50">
+                            <i class="fa-solid fa-minus text-sm"></i>
+                        </button>
+                        <span class="text-lg font-medium w-8 text-center">1</span>
+                        <button class="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:bg-gray-50">
+                            <i class="fa-solid fa-plus text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="action-buttons" class="space-y-3 mb-6">
+                <button class="w-full bg-amber-600 text-white py-4 px-6 rounded-lg font-semibold text-lg hover:bg-amber-700 transition-colors">
+                    Ajouter au Panier
+                </button>
+                <button class="w-full border-2 border-red-600 text-red-600 py-3 px-6 rounded-lg font-semibold hover:bg-red-600 hover:text-white transition-colors">
+                    Acheter Maintenant
+                </button>
+                <button class="w-full border border-gray-300 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center">
+                    <i class="fa-regular fa-heart mr-2"></i>
+                    Ajouter à la Liste de Souhaits
+                </button>
+            </div>
+
+            <div id="delivery-info" class="bg-gray-50 p-4 rounded-lg space-y-3">
+                <div class="flex items-center text-sm text-gray-700">
+                    <i class="fa-solid fa-box mr-3 text-blue-600"></i>
+                    <span>Livraison en 2-3 jours</span>
+                </div>
+                <div class="flex items-center text-sm text-gray-700">
+                    <i class="fa-solid fa-gift mr-3 text-red-600"></i>
+                    <span>Emballage cadeau offert</span>
+                </div>
+                <div class="flex items-center text-sm text-gray-700">
+                    <i class="fa-solid fa-rotate-left mr-3 text-green-600"></i>
+                    <span>Retours sous 30 jours</span>
+                </div>
+                <div class="flex items-center text-sm text-gray-700">
+                    <i class="fa-solid fa-lock mr-3 text-gray-600"></i>
+                    <span>Paiement sécurisé</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="product-tabs" class="mt-16">
+        <div class="border-b border-gray-200 mb-8">
+            <nav class="flex space-x-8">
+                <button class="tab-button py-4 px-1 border-b-2 border-transparent font-medium text-gray-500 hover:text-gray-700 active" onclick="showTab('description')">
+                    DESCRIPTION
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 border-transparent font-medium text-gray-500 hover:text-gray-700" onclick="showTab('specs')">
+                    CARACTÉRISTIQUES
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 border-transparent font-medium text-gray-500 hover:text-gray-700" onclick="showTab('reviews')">
+                    AVIS CLIENTS (124)
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 border-transparent font-medium text-gray-500 hover:text-gray-700" onclick="showTab('shipping')">
+                    LIVRAISON & RETOURS
+                </button>
+            </nav>
+        </div>
+
+        <div id="description" class="tab-content active">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Pourquoi choisir ce pack ?</h3>
+                    <p class="text-gray-700 mb-4">Découvrez l'alliance parfaite entre technologie de pointe et saveurs d'exception avec notre Pack Prestige Noël. Cette machine espresso automatique vous garantit des cafés d'une qualité professionnelle à domicile.</p>
+                    <ul class="space-y-2">
+                        <li class="flex items-center text-gray-700">
+                            <i class="fa-solid fa-star text-amber-500 mr-2"></i>
+                            <span>Technologie de broyage intégrée</span>
+                        </li>
+                        <li class="flex items-center text-gray-700">
+                            <i class="fa-solid fa-star text-amber-500 mr-2"></i>
+                            <span>Pression optimale 15 bars</span>
+                        </li>
+                        <li class="flex items-center text-gray-700">
+                            <i class="fa-solid fa-star text-amber-500 mr-2"></i>
+                            <span>Sélection de cafés premium</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Cafés inclus</h3>
+                    <div class="space-y-3">
+                        <div class="border border-gray-200 rounded-lg p-3">
+                            <h4 class="font-medium">Arabica Guatemala</h4>
+                            <p class="text-sm text-gray-600">Notes chocolatées et épicées</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-3">
+                            <h4 class="font-medium">Blend Signature</h4>
+                            <p class="text-sm text-gray-600">Équilibre parfait</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="specs" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Machine Espresso</h3>
+                    <table class="w-full text-sm">
+                        <tr class="border-b">
+                            <td class="py-2 font-medium">Pression</td>
+                            <td class="py-2">15 bars</td>
+                        </tr>
+                        <tr class="border-b">
+                            <td class="py-2 font-medium">Capacité réservoir</td>
+                            <td class="py-2">1.8L</td>
+                        </tr>
+                        <tr class="border-b">
+                            <td class="py-2 font-medium">Puissance</td>
+                            <td class="py-2">1350W</td>
+                        </tr>
+                        <tr class="border-b">
+                            <td class="py-2 font-medium">Dimensions</td>
+                            <td class="py-2">35 x 30 x 40 cm</td>
+                        </tr>
+                    </table>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Café Premium</h3>
+                    <table class="w-full text-sm">
+                        <tr class="border-b">
+                            <td class="py-2 font-medium">Origine</td>
+                            <td class="py-2">Amérique du Sud</td>
+                        </tr>
+                        <tr class="border-b">
+                            <td class="py-2 font-medium">Torréfaction</td>
+                            <td class="py-2">Moyenne</td>
+                        </tr>
+                        <tr class="border-b">
+                            <td class="py-2 font-medium">Conditionnement</td>
+                            <td class="py-2">4 x 250g</td>
+                        </tr>
+                        <tr class="border-b">
+                            <td class="py-2 font-medium">Conservation</td>
+                            <td class="py-2">18 mois</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="reviews" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Note moyenne</h3>
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-amber-600 mb-2">4.8</div>
+                        <div class="flex justify-center text-amber-400 mb-2">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-gray-600">124 avis</p>
+                    </div>
+                </div>
+                <div class="lg:col-span-2">
+                    <div class="space-y-4">
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-1.jpg" alt="Avatar" class="w-8 h-8 rounded-full mr-3">
+                                    <span class="font-medium">Marie L.</span>
+                                </div>
+                                <div class="flex text-amber-400">
+                                    <i class="fa-solid fa-star text-xs"></i>
+                                    <i class="fa-solid fa-star text-xs"></i>
+                                    <i class="fa-solid fa-star text-xs"></i>
+                                    <i class="fa-solid fa-star text-xs"></i>
+                                    <i class="fa-solid fa-star text-xs"></i>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 text-sm">Excellent pack ! La machine est très facile à utiliser et le café est délicieux. Parfait pour un cadeau de Noël.</p>
+                            <p class="text-xs text-gray-500 mt-2">Achat vérifié • Il y a 3 jours</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-2.jpg" alt="Avatar" class="w-8 h-8 rounded-full mr-3">
+                                    <span class="font-medium">Pierre M.</span>
+                                </div>
+                                <div class="flex text-amber-400">
+                                    <i class="fa-solid fa-star text-xs"></i>
+                                    <i class="fa-solid fa-star text-xs"></i>
+                                    <i class="fa-solid fa-star text-xs"></i>
+                                    <i class="fa-solid fa-star text-xs"></i>
+                                    <i class="fa-regular fa-star text-xs"></i>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 text-sm">Très bon rapport qualité-prix. La livraison était rapide et l'emballage soigné.</p>
+                            <p class="text-xs text-gray-500 mt-2">Achat vérifié • Il y a 1 semaine</p>
+                        </div>
+                    </div>
+                    <button class="mt-4 bg-amber-600 text-white px-6 py-2 rounded-lg hover:bg-amber-700 transition-colors">
+                        Écrire un avis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="shipping" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Options de livraison</h3>
+                    <div class="space-y-3">
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-medium">Livraison Standard</h4>
+                            <p class="text-sm text-gray-600">2-3 jours ouvrés • Gratuite</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-medium">Livraison Express</h4>
+                            <p class="text-sm text-gray-600">24h • 9,99€</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Politique de retour</h3>
+                    <ul class="space-y-2 text-sm text-gray-700">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-check text-green-600 mr-2 mt-0.5"></i>
+                            <span>Retours gratuits sous 30 jours</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-check text-green-600 mr-2 mt-0.5"></i>
+                            <span>Produit dans son emballage d'origine</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-check text-green-600 mr-2 mt-0.5"></i>
+                            <span>Remboursement sous 5-7 jours</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="cross-sell" class="mt-16">
+        <h2 class="text-2xl font-serif font-bold text-gray-900 mb-8">Complétez votre expérience</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-lg shadow-sm border p-6">
+                <div class="h-48 bg-gray-100 rounded-lg mb-4 overflow-hidden">
+                    <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/c08dedce18-a58db9f0815475c3402e.png" alt="coffee grinder, premium design, kitchen appliance" />
+                </div>
+                <h3 class="font-semibold mb-2">Moulin à Café Premium</h3>
+                <p class="text-gray-600 text-sm mb-3">Broyage parfait pour vos grains</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-lg font-bold text-amber-600">89€</span>
+                    <button class="bg-amber-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-amber-700">Ajouter</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm border p-6">
+                <div class="h-48 bg-gray-100 rounded-lg mb-4 overflow-hidden">
+                    <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/0dd5c2bdb7-0f88ea7b9deb7e89f21d.png" alt="elegant coffee cups set, porcelain, luxury design" />
+                </div>
+                <h3 class="font-semibold mb-2">Set de Tasses Espresso</h3>
+                <p class="text-gray-600 text-sm mb-3">6 tasses en porcelaine fine</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-lg font-bold text-amber-600">45€</span>
+                    <button class="bg-amber-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-amber-700">Ajouter</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm border p-6">
+                <div class="h-48 bg-gray-100 rounded-lg mb-4 overflow-hidden">
+                    <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/e7d967bd2b-24ba8542f87ddd192ce9.png" alt="coffee machine cleaning kit, maintenance tools" />
+                </div>
+                <h3 class="font-semibold mb-2">Kit de Nettoyage</h3>
+                <p class="text-gray-600 text-sm mb-3">Entretien optimal de votre machine</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-lg font-bold text-amber-600">25€</span>
+                    <button class="bg-amber-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-amber-700">Ajouter</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="trust-badges" class="mt-16 bg-white rounded-lg p-8 shadow-sm">
+        <div class="flex flex-wrap items-center justify-center space-x-8 text-gray-400">
+            <i class="fa-brands fa-cc-visa text-3xl"></i>
+            <i class="fa-brands fa-cc-mastercard text-3xl"></i>
+            <i class="fa-brands fa-paypal text-3xl"></i>
+            <i class="fa-solid fa-shield-halved text-3xl"></i>
+            <i class="fa-solid fa-award text-3xl"></i>
+            <span class="text-sm font-medium">Satisfaction garantie 100%</span>
+        </div>
+    </div>
+
+</main>

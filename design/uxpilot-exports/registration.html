@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-red': '#8B0000',
+                        'warm-brown': '#6B4423',
+                        'gold': '#D4AF37',
+                        'cream': '#FFF8DC',
+                        'charcoal': '#2C2C2C'
+                    },
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script> window.FontAwesomeConfig = { autoReplaceSvg: 'nest'};</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        ::-webkit-scrollbar { display: none;}
+        .snowflake {
+            position: absolute;
+            color: rgba(212, 175, 55, 0.1);
+            animation: fall 10s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .shake {
+            animation: shake 0.3s ease-in-out;
+        }
+        @keyframes checkmark {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+        .checkmark-animation {
+            animation: checkmark 0.6s ease-in-out;
+        }
+        .password-strength-bar {
+            height: 4px;
+            transition: all 0.3s ease;
+        }
+        .organic-card {
+            border-radius: 20px 40px 20px 40px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+        .btn-shimmer {
+            background: linear-gradient(90deg, #D4AF37, #F4D03F, #D4AF37);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .success-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(44, 44, 44, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .success-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="bg-cream font-sans relative overflow-x-hidden">
+
+<div class="snowflake" style="left: 5%; animation-delay: 0s; font-size: 18px;">❄</div>
+<div class="snowflake" style="left: 15%; animation-delay: 2s; font-size: 14px;">✨</div>
+<div class="snowflake" style="left: 25%; animation-delay: 4s; font-size: 20px;">❄</div>
+<div class="snowflake" style="left: 35%; animation-delay: 1s; font-size: 16px;">✨</div>
+<div class="snowflake" style="left: 45%; animation-delay: 3s; font-size: 22px;">❄</div>
+<div class="snowflake" style="left: 55%; animation-delay: 5s; font-size: 15px;">✨</div>
+<div class="snowflake" style="left: 65%; animation-delay: 2.5s; font-size: 19px;">❄</div>
+<div class="snowflake" style="left: 75%; animation-delay: 4.5s; font-size: 17px;">✨</div>
+<div class="snowflake" style="left: 85%; animation-delay: 1.5s; font-size: 21px;">❄</div>
+<div class="snowflake" style="left: 95%; animation-delay: 3.5s; font-size: 16px;">✨</div>
+
+<header id="header" class="bg-cream/95 backdrop-blur-sm shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+            <a href="#" class="flex items-center space-x-3 hover:opacity-80 transition-opacity">
+                <div class="w-10 h-10 bg-warm-brown rounded-full flex items-center justify-center">
+                    <i class="fas fa-coffee text-cream text-lg"></i>
+                </div>
+                <h1 class="font-serif text-2xl font-bold text-charcoal">CaféNoël</h1>
+            </a>
+            
+            <a href="#" class="flex items-center space-x-2 text-warm-brown hover:text-gold transition-colors font-medium">
+                <i class="fas fa-arrow-left"></i>
+                <span>Retour à la boutique</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="py-12 px-6">
+    <div class="container mx-auto max-w-2xl">
+        
+        <section id="hero-section" class="text-center mb-12">
+            <div class="flex justify-center mb-4">
+                <i class="fas fa-coffee-bean text-gold text-3xl"></i>
+            </div>
+            <h2 class="font-serif text-5xl font-bold text-charcoal mb-4">
+                Créer mon compte
+            </h2>
+            <div class="w-24 h-1 bg-deep-red mx-auto mb-6"></div>
+            <p class="text-lg text-warm-brown">
+                Rejoignez notre communauté et profitez d'avantages exclusifs
+            </p>
+        </section>
+
+        <section id="benefits-section" class="mb-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white organic-card shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+                    <div class="w-16 h-16 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-gift text-gold text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-charcoal mb-2">Cadeaux exclusifs</h3>
+                    <p class="text-sm text-gray-600">Offres spéciales réservées aux membres</p>
+                </div>
+                
+                <div class="bg-white organic-card shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+                    <div class="w-16 h-16 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shipping-fast text-gold text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-charcoal mb-2">Livraison prioritaire</h3>
+                    <p class="text-sm text-gray-600">Recevez vos commandes en priorité</p>
+                </div>
+                
+                <div class="bg-white organic-card shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+                    <div class="w-16 h-16 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-star text-gold text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-charcoal mb-2">Offres VIP</h3>
+                    <p class="text-sm text-gray-600">Accès anticipé aux nouveautés</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="registration-form-section">
+            <div class="bg-white organic-card shadow-xl p-8">
+                <form id="registrationForm" novalidate>
+                    
+                    <div id="personal-info-section" class="mb-8">
+                        <h3 class="font-serif text-2xl font-semibold text-charcoal mb-6">Informations personnelles</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="firstName" class="block text-sm font-medium text-charcoal mb-2">
+                                    Prénom <span class="text-deep-red">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="firstName" 
+                                    name="firstName"
+                                    required
+                                    class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg transition-all focus:border-gold"
+                                    placeholder="Jean"
+                                >
+                                <p class="text-red-600 text-sm mt-1 hidden" id="firstName-error">
+                                    <i class="fas fa-exclamation-triangle"></i> Ce champ est requis
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <label for="lastName" class="block text-sm font-medium text-charcoal mb-2">
+                                    Nom <span class="text-deep-red">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="lastName" 
+                                    name="lastName"
+                                    required
+                                    class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg transition-all focus:border-gold"
+                                    placeholder="Dupont"
+                                >
+                                <p class="text-red-600 text-sm mt-1 hidden" id="lastName-error">
+                                    <i class="fas fa-exclamation-triangle"></i> Ce champ est requis
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="account-info-section" class="mb-8">
+                        <h3 class="font-serif text-2xl font-semibold text-charcoal mb-6">Informations de compte</h3>
+                        
+                        <div class="mb-4">
+                            <label for="email" class="block text-sm font-medium text-charcoal mb-2">
+                                Adresse email <span class="text-deep-red">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                    <i class="fas fa-envelope"></i>
+                                </span>
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    name="email"
+                                    required
+                                    class="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-lg transition-all focus:border-gold"
+                                    placeholder="jean.dupont@exemple.fr"
+                                >
+                            </div>
+                            <p class="text-red-600 text-sm mt-1 hidden" id="email-error">
+                                <i class="fas fa-exclamation-triangle"></i> Veuillez entrer une adresse email valide
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="block text-sm font-medium text-charcoal mb-2">
+                                Mot de passe <span class="text-deep-red">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="password" 
+                                    id="password" 
+                                    name="password"
+                                    required
+                                    class="w-full pr-12 px-4 py-3 border-2 border-gray-300 rounded-lg transition-all focus:border-gold"
+                                    placeholder="••••••••"
+                                >
+                                <button 
+                                    type="button" 
+                                    id="togglePassword"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-charcoal"
+                                >
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="mt-2">
+                                <div class="password-strength-bar bg-gray-200 rounded-full overflow-hidden">
+                                    <div id="strengthBar" class="h-full transition-all duration-300" style="width: 0%;"></div>
+                                </div>
+                                <p id="strengthText" class="text-xs text-gray-500 mt-1"></p>
+                            </div>
+                            <p class="text-red-600 text-sm mt-1 hidden" id="password-error">
+                                <i class="fas fa-exclamation-triangle"></i> Le mot de passe doit contenir au moins 8 caractères
+                            </p>
+                            
+                            <div id="password-requirements" class="mt-3 p-3 bg-gray-50 rounded-lg text-sm">
+                                <p class="font-medium text-charcoal mb-2">Votre mot de passe doit contenir :</p>
+                                <ul class="space-y-1">
+                                    <li id="req-length" class="text-gray-500">
+                                        <i class="fas fa-circle text-xs mr-2"></i>Au moins 8 caractères
+                                    </li>
+                                    <li id="req-upper" class="text-gray-500">
+                                        <i class="fas fa-circle text-xs mr-2"></i>Une lettre majuscule
+                                    </li>
+                                    <li id="req-number" class="text-gray-500">
+                                        <i class="fas fa-circle text-xs mr-2"></i>Un chiffre
+                                    </li>
+                                    <li id="req-special" class="text-gray-500">
+                                        <i class="fas fa-circle text-xs mr-2"></i>Un caractère spécial (@$!%*?&)
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="confirmPassword" class="block text-sm font-medium text-charcoal mb-2">
+                                Confirmer le mot de passe <span class="text-deep-red">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="password" 
+                                    id="confirmPassword" 
+                                    name="confirmPassword"
+                                    required
+                                    class="w-full pr-12 px-4 py-3 border-2 border-gray-300 rounded-lg transition-all focus:border-gold"
+                                    placeholder="••••••••"
+                                >
+                                <button 
+                                    type="button" 
+                                    id="toggleConfirmPassword"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-charcoal"
+                                >
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <p class="text-red-600 text-sm mt-1 hidden" id="confirmPassword-error">
+                                <i class="fas fa-exclamation-triangle"></i> Les mots de passe ne correspondent pas
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="optional-info-section" class="mb-8">
+                        <h3 class="font-serif text-2xl font-semibold text-charcoal mb-6">Informations optionnelles</h3>
+                        
+                        <div class="mb-4">
+                            <label for="phone" class="block text-sm font-medium text-charcoal mb-2">
+                                Téléphone <span class="text-gray-400 text-xs">(optionnel)</span>
+                            </label>
+                            <div class="flex gap-2">
+                                <select class="px-3 py-3 border-2 border-gray-300 rounded-lg focus:border-gold focus:outline-none">
+                                    <option value="+33">🇫🇷 +33</option>
+                                    <option value="+32">🇧🇪 +32</option>
+                                    <option value="+41">🇨🇭 +41</option>
+                                    <option value="+1">🇺🇸 +1</option>
+                                </select>
+                                <input 
+                                    type="tel" 
+                                    id="phone" 
+                                    name="phone"
+                                    class="flex-1 px-4 py-3 border-2 border-gray-300 rounded-lg transition-all focus:border-gold"
+                                    placeholder="6 12 34 56 78"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="birthdate" class="block text-sm font-medium text-charcoal mb-2">
+                                Date de naissance <span class="text-gray-400 text-xs">(optionnel)</span>
+                            </label>
+                            <input 
+                                type="date" 
+                                id="birthdate" 
+                                name="birthdate"
+                                class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg transition-all focus:border-gold"
+                            >
+                        </div>
+                    </div>
+
+                    <div id="preferences-section" class="mb-8">
+                        <button 
+                            type="button" 
+                            id="togglePreferences"
+                            class="flex items-center justify-between w-full p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                        >
+                            <h3 class="font-serif text-xl font-semibold text-charcoal">
+                                Préférences <span class="text-gray-400 text-sm font-normal">(optionnel)</span>
+                            </h3>
+                            <i class="fas fa-chevron-down transition-transform" id="preferencesIcon"></i>
+                        </button>
+                        
+                        <div id="preferencesContent" class="hidden mt-4 p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center justify-between mb-4 p-3 bg-white rounded-lg">
+                                <span class="text-charcoal font-medium">Je souhaite recevoir les offres spéciales</span>
+                                <label class="relative inline-block w-12 h-6">
+                                    <input type="checkbox" id="newsletterToggle" class="sr-only peer">
+                                    <div class="w-12 h-6 bg-gray-300 rounded-full peer peer-checked:bg-gold transition-colors cursor-pointer"></div>
+                                    <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-6"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                <label class="flex items-center space-x-3 cursor-pointer p-2 hover:bg-white rounded-lg transition-colors">
+                                    <input type="checkbox" name="preferences" value="coffee" class="w-5 h-5 text-gold border-gray-300 rounded focus:ring-gold">
+                                    <span class="text-charcoal">Offres café</span>
+                                </label>
+                                
+                                <label class="flex items-center space-x-3 cursor-pointer p-2 hover:bg-white rounded-lg transition-colors">
+                                    <input type="checkbox" name="preferences" value="tea" class="w-5 h-5 text-gold border-gray-300 rounded focus:ring-gold">
+                                    <span class="text-charcoal">Offres thé</span>
+                                </label>
+                                
+                                <label class="flex items-center space-x-3 cursor-pointer p-2 hover:bg-white rounded-lg transition-colors">
+                                    <input type="checkbox" name="preferences" value="exclusive" class="w-5 h-5 text-gold border-gray-300 rounded focus:ring-gold">
+                                    <span class="text-charcoal">Nouveautés et collections exclusives</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="gift-option-section" class="mb-8">
+                        <div class="p-4 bg-gradient-to-r from-deep-red/5 to-gold/5 rounded-lg border-2 border-gold/20">
+                            <label class="flex items-start space-x-3 cursor-pointer">
+                                <input type="checkbox" id="giftAccount" class="w-5 h-5 text-gold border-gray-300 rounded focus:ring-gold mt-1">
+                                <div>
+                                    <span class="text-charcoal font-medium flex items-center">
+                                        <i class="fas fa-gift text-gold mr-2"></i>
+                                        Ce compte est pour offrir (création de compte cadeau)
+                                    </span>
+                                    <p class="text-sm text-gray-600 mt-1">Offrez un accès premium à un proche pour Noël</p>
+                                </div>
+                            </label>
+                            
+                            <div id="giftMessage" class="hidden mt-4">
+                                <label for="giftMessageText" class="block text-sm font-medium text-charcoal mb-2">
+                                    Message personnalisé
+                                </label>
+                                <textarea 
+                                    id="giftMessageText"
+                                    rows="4"
+                                    class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg transition-all focus:border-gold resize-none"
+                                    placeholder="Écrivez votre message de Noël personnalisé..."
+                                ></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="terms-section" class="mb-6">
+                        <label class="flex items-start space-x-3 cursor-pointer">
+                            <input type="checkbox" id="termsAccept" required class="w-5 h-5 text-gold border-gray-300 rounded focus:ring-gold mt-1">
+                            <span class="text-sm text-charcoal">
+                                J'accepte les 
+                                <a href="#" class="text-gold hover:underline font-medium">Conditions Générales</a> 
+                                et la 
+                                <a href="#" class="text-gold hover:underline font-medium">Politique de Confidentialité</a>
+                                <span class="text-deep-red">*</span>
+                            </span>
+                        </label>
+                        <p class="text-red-600 text-sm mt-1 hidden ml-8" id="terms-error">
+                            <i class="fas fa-exclamation-triangle"></i> Vous devez accepter les conditions
+                        </p>
+                    </div>
+
+                    <button 
+                        type="submit" 
+                        id="submitBtn"
+                        class="w-full btn-shimmer text-charcoal font-bold py-4 rounded-full transition-all transform hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    >
+                        <span id="btnText">Créer mon compte</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+
+                    <div class="my-6 flex items-center">
+                        <div class="flex-1 h-px bg-gray-300"></div>
+                        <span class="px-4 text-gray-500 text-sm">ou</span>
+                        <div class="flex-1 h-px bg-gray-300"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <button 
+                            type="button"
+                            class="flex items-center justify-center space-x-3 px-6 py-3 border-2 border-gray-300 rounded-full hover:border-gray-400 hover:shadow-md transition-all"
+                        >
+                            <i class="fab fa-google text-red-500 text-xl"></i>
+                            <span class="font-medium text-charcoal">Continuer avec Google</span>
+                        </button>
+                        
+                        <button 
+                            type="button"
+                            class="flex items-center justify-center space-x-3 px-6 py-3 border-2 border-gray-300 rounded-full hover:border-gray-400 hover:shadow-md transition-all"
+                        >
+                            <i class="fab fa-facebook text-blue-600 text-xl"></i>
+                            <span class="font-medium text-charcoal">Continuer avec Facebook</span>
+                        </button>
+                    </div>
+
+                    <p class="text-center text-charcoal">
+                        Vous avez déjà un compte ? 
+                        <a href="#" class="text-gold hover:underline font-semibold">Se connecter</a>
+                    </p>
+                </form>
+            </div>
+        </section>
+
+        <section id="security-badges" class="mt-12 text-center">
+            <div class="flex flex-col items-center space-y-4">
+                <div class="flex items-center space-x-2 text-gray-600">
+                    <i class="fas fa-shield-alt text-green-600 text-xl"></i>
+                    <span class="font-medium">Vos données sont protégées</span>
+                </div>
+                <div class="flex items-center space-x-6 text-gray-400">
+                    <i class="fas fa-lock text-2xl"></i>
+                    <i class="fab fa-cc-visa text-3xl"></i>
+                    <i class="fab fa-cc-mastercard text-3xl"></i>
+                    <i class="fab fa-cc-paypal text-3xl"></i>
+                    <i class="fas fa-shield-check text-2xl"></i>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer id="footer" class="bg-charcoal text-cream mt-20 py-8">
+    <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <div class="flex items-center space-x-6 text-sm">
+                <a href="#" class="hover:text-gold transition-colors">Aide</a>
+                <span class="text-cream/30">|</span>
+                <a href="#" class="hover:text-gold transition-colors">Contact</a>
+                <span class="text-cream/30">|</span>
+                <a href="#" class="hover:text-gold transition-colors">Politique de confidentialité</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button class="px-3 py-1 border border-cream/30 rounded hover:border-gold transition-colors text-sm">FR</button>
+                <button class="px-3 py-1 border border-cream/30 rounded hover:border-gold transition-colors text-sm">EN</button>
+            </div>
+        </div>
+        
+        <div class="text-center mt-6 text-sm text-cream/60">
+            © 2025 CaféNoël. Tous droits réservés.
+        </div>
+    </div>
+</footer>
+
+<div id="successOverlay" class="success-overlay">
+    <div class="text-center">
+        <div class="w-24 h-24 bg-gold rounded-full flex items-center justify-center mx-auto mb-6 checkmark-animation">
+            <i class="fas fa-check text-charcoal text-5xl"></i>
+        </div>
+        <h3 class="font-serif text-3xl font-bold text-cream mb-2">Compte créé avec succès !</h3>
+        <p class="text-cream/80">Redirection vers votre espace membre...</p>
+    </div>
+</div>
+
+<script>
+const form = document.getElementById('registrationForm');
+const passwordInput = document.getElementById('password');
+const confirmPasswordInput = document.getElementById('confirmPassword');
+const strengthBar = document.getElementById('strengthBar');
+const strengthText = document.getElementById('strengthText');
+const togglePassword = document.getElementById('togglePassword');
+const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+const giftAccountCheckbox = document.getElementById('giftAccount');
+const giftMessage = document.getElementById('giftMessage');
+const togglePreferencesBtn = document.getElementById('togglePreferences');
+const preferencesContent = document.getElementById('preferencesContent');
+const preferencesIcon = document.getElementById('preferencesIcon');
+const submitBtn = document.getElementById('submitBtn');
+const btnText = document.getElementById('btnText');
+
+togglePassword.addEventListener('click', function() {
+    const type = passwordInput.type === 'password' ? 'text' : 'password';
+    passwordInput.type = type;
+    this.querySelector('i').classList.toggle('fa-eye');
+    this.querySelector('i').classList.toggle('fa-eye-slash');
+});
+
+toggleConfirmPassword.addEventListener('click', function() {
+    const type = confirmPasswordInput.type === 'password' ? 'text' : 'password';
+    confirmPasswordInput.type = type;
+    this.querySelector('i').classList.toggle('fa-eye');
+    this.querySelector('i').classList.toggle('fa-eye-slash');
+});
+
+passwordInput.addEventListener('input', function() {
+    const password = this.value;
+    let strength = 0;
+    const requirements = {
+        length: password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[@$!%*?&]/.test(password)
+    };
+    
+    document.getElementById('req-length').className = requirements.length ? 'text-green-600' : 'text-gray-500';
+    document.getElementById('req-length').querySelector('i').className = requirements.length ? 'fas fa-check-circle text-xs mr-2' : 'fas fa-circle text-xs mr-2';
+    
+    document.getElementById('req-upper').className = requirements.upper ? 'text-green-600' : 'text-gray-500';
+    document.getElementById('req-upper').querySelector('i').className = requirements.upper ? 'fas fa-check-circle text-xs mr-2' : 'fas fa-circle text-xs mr-2';
+    
+    document.getElementById('req-number').className = requirements.number ? 'text-green-600' : 'text-gray-500';
+    document.getElementById('req-number').querySelector('i').className = requirements.number ? 'fas fa-check-circle text-xs mr-2' : 'fas fa-circle text-xs mr-2';
+    
+    document.getElementById('req-special').className = requirements.special ? 'text-green-600' : 'text-gray-500';
+    document.getElementById('req-special').querySelector('i').className = requirements.special ? 'fas fa-check-circle text-xs mr-2' : 'fas fa-circle text-xs mr-2';
+    
+    Object.values(requirements).forEach(met => { if(met) strength++; });
+    
+    if(strength === 0) {
+        strengthBar.style.width = '0%';
+        strengthText.textContent = '';
+    } else if(strength <= 2) {
+        strengthBar.style.width = '33%';
+        strengthBar.className = 'h-full bg-red-500 transition-all duration-300';
+        strengthText.textContent = 'Faible';
+        strengthText.className = 'text-xs text-red-500 mt-1';
+    } else if(strength === 3) {
+        strengthBar.style.width = '66%';
+        strengthBar.className = 'h-full bg-yellow-500 transition-all duration-300';
+        strengthText.textContent = 'Moyen';
+        strengthText.className = 'text-xs text-yellow-600 mt-1';
+    } else {
+        strengthBar.style.width = '100%';
+        strengthBar.className = 'h-full bg-green-500 transition-all duration-300';
+        strengthText.textContent = 'Fort';
+        strengthText.className = 'text-xs text-green-600 mt-1';
+    }
+});
+
+giftAccountCheckbox.addEventListener('change', function() {
+    if(this.checked) {
+        giftMessage.classList.remove('hidden');
+    } else {
+        giftMessage.classList.add('hidden');
+    }
+});
+
+togglePreferencesBtn.addEventListener('click', function() {
+    preferencesContent.classList.toggle('hidden');
+    preferencesIcon.classList.toggle('rotate-180');
+});
+
+function showError(fieldId, show = true) {
+    const errorElement = document.getElementById(fieldId + '-error');
+    const inputElement = document.getElementById(fieldId);
+    
+    if(show) {
+        errorElement.classList.remove('hidden');
+        inputElement.classList.add('border-red-500', 'shake');
+        setTimeout(() => inputElement.classList.remove('shake'), 300);
+    } else {
+        errorElement.classList.add('hidden');
+        inputElement.classList.remove('border-red-500');
+    }
+}
+
+form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    let isValid = true;
+    
+    const firstName = document.getElementById('firstName').value.trim();
+    if(!firstName) {
+        showError('firstName');
+        isValid = false;
+    } else {
+        showError('firstName', false);
+    }
+    
+    const lastName = document.getElementById('lastName').value.trim();
+    if(!lastName) {
+        showError('lastName');
+        isValid = false;
+    } else {
+        showError('lastName', false);
+    }
+    
+    const email = document.getElementById('email').value.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!email || !emailRegex.test(email)) {
+        showError('email');
+        isValid = false;
+    } else {
+        showError('email', false);
+    }
+    
+    const password = passwordInput.value;
+    if(password.length < 8) {
+        showError('password');
+        isValid = false;
+    } else {
+        showError('password', false);
+    }
+    
+    const confirmPassword = confirmPasswordInput.value;
+    if(password !== confirmPassword) {
+        showError('confirmPassword');
+        isValid = false;
+    } else {
+        showError('confirmPassword', false);
+    }
+    
+    const termsAccept = document.getElementById('termsAccept');
+    if(!termsAccept.checked) {
+        document.getElementById('terms-error').classList.remove('hidden');
+        isValid = false;
+    } else {
+        document.getElementById('terms-error').classList.add('hidden');
+    }
+    
+    if(isValid) {
+        submitBtn.disabled = true;
+        btnText.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Création en cours...';
+        
+        setTimeout(() => {
+            document.getElementById('successOverlay').classList.add('active');
+            
+            setTimeout(() => {
+                console.log('Form submitted successfully');
+            }, 2000);
+        }, 1500);
+    }
+});
+
+['firstName', 'lastName', 'email', 'password', 'confirmPassword'].forEach(fieldId => {
+    document.getElementById(fieldId).addEventListener('input', function() {
+        if(this.value.trim()) {
+            showError(fieldId, false);
+        }
+    });
+});
+
+document.getElementById('termsAccept').addEventListener('change', function() {
+    if(this.checked) {
+        document.getElementById('terms-error').classList.add('hidden');
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1047 @@
+{
+  "migration_analysis": {
+    "project_name": "CaféNoël - E-commerce Coffee & Tea",
+    "source": {
+      "framework": "Symfony + Twig",
+      "path": "/Users/bricepeyrat/Project/coffee",
+      "styling": "Tailwind CSS + Custom CSS",
+      "interactions": "Alpine.js + Stimulus",
+      "fonts": ["Playfair Display (serif)", "Inter (sans-serif)"],
+      "icons": "Font Awesome 6"
+    },
+    "target": {
+      "framework": "Next.js 14 (App Router)",
+      "path": "/Users/bricepeyrat/Project/claude-coffee/frontend",
+      "language": "TypeScript",
+      "styling": "Tailwind CSS",
+      "state_management": "React Hooks + Context API",
+      "api": "API Platform"
+    },
+
+    "inventory": {
+      "total_twig_files": 35,
+      "pages": [
+        {
+          "name": "Home (Landing Page)",
+          "file": "templates/home/index.html.twig",
+          "route": "/",
+          "sections": ["Hero", "Featured Collections (4 products)", "Promo Banner", "Bestsellers Carousel"],
+          "complexity": "medium",
+          "data_needs": ["featuredProducts", "bestsellerProducts", "cartItemsCount"]
+        },
+        {
+          "name": "Product List",
+          "file": "templates/product/list.html.twig",
+          "route": "/produits",
+          "sections": ["Sidebar Filters", "Product Grid", "Sort Options"],
+          "complexity": "medium",
+          "data_needs": ["products", "categories", "filters", "search"]
+        },
+        {
+          "name": "Product Detail",
+          "file": "templates/product/show.html.twig",
+          "route": "/produits/{slug}",
+          "sections": ["Gallery", "Product Info", "Tabs (Description/Reviews/Specs/Shipping)", "Related Products", "Trust Badges"],
+          "complexity": "high",
+          "data_needs": ["product", "relatedProducts", "reviews"]
+        },
+        {
+          "name": "Cart",
+          "file": "templates/cart/show.html.twig",
+          "route": "/panier",
+          "sections": ["Cart Items List", "Quantity Selector", "Summary", "Empty State"],
+          "complexity": "high",
+          "data_needs": ["cart", "items", "total", "shipping"]
+        },
+        {
+          "name": "Login",
+          "file": "templates/security/login.html.twig",
+          "route": "/connexion",
+          "sections": ["Login Form", "Remember Me", "Password Reset Link"],
+          "complexity": "low",
+          "data_needs": ["csrf_token", "error", "last_username"]
+        },
+        {
+          "name": "Register",
+          "file": "templates/security/register.html.twig",
+          "route": "/inscription",
+          "sections": ["Registration Form", "Password Strength Indicator", "Benefits Cards", "OAuth Buttons"],
+          "complexity": "high",
+          "data_needs": ["form", "validation_errors"]
+        },
+        {
+          "name": "Profile",
+          "file": "templates/profile/index.html.twig",
+          "route": "/compte",
+          "sections": ["Profile Header", "Personal Info", "Orders Link", "Wishlist Link", "Preferences", "Promotions"],
+          "complexity": "medium",
+          "data_needs": ["user"]
+        },
+        {
+          "name": "Orders List",
+          "file": "templates/order/list.html.twig",
+          "route": "/commandes",
+          "sections": ["Orders List", "Empty State"],
+          "complexity": "low",
+          "data_needs": ["orders"]
+        },
+        {
+          "name": "Wishlist",
+          "file": "templates/wishlist/index.html.twig",
+          "route": "/wishlist",
+          "sections": ["Wishlist Grid", "Empty State"],
+          "complexity": "low",
+          "data_needs": ["wishlist"]
+        },
+        {
+          "name": "Promotions",
+          "file": "templates/promotions/index.html.twig",
+          "route": "/promotions",
+          "sections": ["Promotions Grid"],
+          "complexity": "low",
+          "data_needs": ["promotions"]
+        }
+      ],
+
+      "components": [
+        {
+          "name": "Header",
+          "file": "templates/components/header.html.twig",
+          "description": "Sticky header with logo, navigation, search, user dropdown, cart badge",
+          "props": ["cartItemsCount", "currentRoute"],
+          "state_needed": ["isLoggedIn", "userInfo", "cartCount"],
+          "interactions": ["Search modal", "User dropdown (Alpine.js)", "Mobile menu"]
+        },
+        {
+          "name": "Footer",
+          "file": "templates/components/footer.html.twig",
+          "description": "3-column footer with branding, links, newsletter",
+          "props": [],
+          "state_needed": [],
+          "interactions": ["Newsletter form submission"]
+        },
+        {
+          "name": "Hero",
+          "file": "templates/components/hero.html.twig",
+          "description": "Hero section with image, title, CTAs, snowflake animation",
+          "props": ["title", "subtitle", "ctaPrimaryText", "ctaPrimaryUrl", "ctaSecondaryText", "ctaSecondaryUrl", "heroImage"],
+          "state_needed": [],
+          "interactions": ["Snowflake CSS animation"]
+        },
+        {
+          "name": "ProductCardLarge",
+          "file": "templates/components/product_card_large.html.twig",
+          "description": "Large product card for featured collections",
+          "props": ["product"],
+          "state_needed": [],
+          "interactions": ["Image hover zoom", "Border hover effect"]
+        },
+        {
+          "name": "ProductCardCompact",
+          "file": "templates/components/product_card_compact.html.twig",
+          "description": "Compact card for bestsellers carousel",
+          "props": ["product"],
+          "state_needed": [],
+          "interactions": ["Add to cart", "Rating display"]
+        },
+        {
+          "name": "PromoBanner",
+          "file": "templates/components/promo_banner.html.twig",
+          "description": "Promotional banner with shipping/gift info",
+          "props": [],
+          "state_needed": [],
+          "interactions": []
+        },
+        {
+          "name": "UserDropdown",
+          "file": "templates/components/user-dropdown.html.twig",
+          "description": "User menu with login/logout/account links",
+          "props": [],
+          "state_needed": ["isLoggedIn", "user"],
+          "interactions": ["Alpine.js dropdown toggle", "Conditional rendering"]
+        },
+        {
+          "name": "Tabs",
+          "file": "templates/components/tabs.html.twig",
+          "description": "Generic tabs system for product details",
+          "props": ["tabs", "defaultTab"],
+          "state_needed": ["activeTab"],
+          "interactions": ["Tab switching (Stimulus controller)"]
+        },
+        {
+          "name": "Breadcrumb",
+          "file": "templates/components/breadcrumb.html.twig",
+          "description": "Breadcrumb navigation",
+          "props": ["items"],
+          "state_needed": [],
+          "interactions": []
+        },
+        {
+          "name": "QuantitySelector",
+          "file": "templates/components/quantity_selector.html.twig",
+          "description": "Quantity selector for cart",
+          "props": ["quantity", "maxQuantity"],
+          "state_needed": ["selectedQuantity"],
+          "interactions": ["Increment/Decrement"]
+        },
+        {
+          "name": "RatingStars",
+          "file": "templates/macros/rating.html.twig",
+          "description": "Star rating display",
+          "props": ["rating"],
+          "state_needed": [],
+          "interactions": []
+        },
+        {
+          "name": "TrustBadges",
+          "file": "templates/components/trust_badges.html.twig",
+          "description": "Trust badges for security/shipping",
+          "props": [],
+          "state_needed": [],
+          "interactions": []
+        },
+        {
+          "name": "ReviewCard",
+          "file": "templates/components/review_card.html.twig",
+          "description": "Customer review card",
+          "props": ["review"],
+          "state_needed": [],
+          "interactions": []
+        },
+        {
+          "name": "ProductGallery",
+          "file": "templates/components/product/gallery.html.twig",
+          "description": "Product image gallery with thumbnails",
+          "props": ["images", "badge", "has360View"],
+          "state_needed": ["selectedImage"],
+          "interactions": ["Thumbnail selection", "Image zoom", "360 view"]
+        },
+        {
+          "name": "ProductPricing",
+          "file": "templates/components/product/pricing.html.twig",
+          "description": "Product pricing with discount display",
+          "props": ["price", "originalPrice", "freeShipping"],
+          "state_needed": [],
+          "interactions": []
+        },
+        {
+          "name": "ProductOptions",
+          "file": "templates/components/product/options.html.twig",
+          "description": "Product options (colors, coffee type, quantity)",
+          "props": ["colors", "coffeeOptions", "maxQuantity"],
+          "state_needed": ["selectedColor", "selectedCoffee", "quantity"],
+          "interactions": ["Option selection", "Form submission"]
+        },
+        {
+          "name": "ProductCTAButtons",
+          "file": "templates/components/product/cta_buttons.html.twig",
+          "description": "Add to cart and wishlist buttons",
+          "props": ["productId", "stock", "isInWishlist"],
+          "state_needed": ["isAddingToCart", "isInWishlist"],
+          "interactions": ["Add to cart", "Add to wishlist"]
+        },
+        {
+          "name": "DeliveryInfo",
+          "file": "templates/components/product/delivery_info.html.twig",
+          "description": "Delivery and return information",
+          "props": ["deliveryTime", "giftWrapping", "returnDays"],
+          "state_needed": [],
+          "interactions": []
+        },
+        {
+          "name": "PackIncludes",
+          "file": "templates/components/product/pack_includes.html.twig",
+          "description": "List of items included in pack",
+          "props": ["items", "title"],
+          "state_needed": [],
+          "interactions": []
+        },
+        {
+          "name": "ProductHeader",
+          "file": "templates/components/product/header.html.twig",
+          "description": "Product name, SKU, rating",
+          "props": ["name", "sku", "rating", "reviewCount"],
+          "state_needed": [],
+          "interactions": []
+        }
+      ],
+
+      "product_detail_tabs": [
+        {
+          "name": "Description Tab",
+          "file": "templates/product/_tabs/description.html.twig",
+          "description": "Product description content"
+        },
+        {
+          "name": "Specifications Tab",
+          "file": "templates/product/_tabs/specifications.html.twig",
+          "description": "Product specifications/characteristics"
+        },
+        {
+          "name": "Reviews Tab",
+          "file": "templates/product/_tabs/reviews.html.twig",
+          "description": "Customer reviews and ratings"
+        },
+        {
+          "name": "Shipping Tab",
+          "file": "templates/product/_tabs/shipping.html.twig",
+          "description": "Shipping and returns information"
+        }
+      ]
+    },
+
+    "tailwind_theme": {
+      "custom_colors": {
+        "noel-red": "#8B0000",
+        "noel-brown": "#6B4423",
+        "noel-gold": "#D4AF37",
+        "noel-cream": "#FFF8DC",
+        "warm-brown": "#6B4423",
+        "gold": "#D4AF37",
+        "cream": "#FFF8DC",
+        "charcoal": "#2C2C2C",
+        "deep-red": "#8B0000"
+      },
+      "custom_font_families": {
+        "serif": ["Playfair Display", "serif"],
+        "sans": ["Inter", "sans-serif"]
+      },
+      "custom_utilities": {
+        "organic-shape": "border-radius: 60% 40% 40% 20%",
+        "organic-card": "border-radius: 20px 40px 20px 40px",
+        "hide-scrollbar": "scrollbar-width: none"
+      },
+      "custom_animations": {
+        "snowflake": "Fall animation (translateY + rotate) 8s linear infinite",
+        "shimmer": "Gradient animation for CTA buttons",
+        "slide-in-right": "For flash messages"
+      }
+    },
+
+    "alpine_to_react": {
+      "interactions_to_migrate": [
+        {
+          "feature": "User Dropdown",
+          "alpine_code": "x-data=\"{ open: false }\" @click.away=\"open = false\"",
+          "react_equivalent": "useState for open state + useRef + useEffect for click outside"
+        },
+        {
+          "feature": "Flash Messages Auto-hide",
+          "alpine_code": "x-show=\"show\" x-init=\"setTimeout(() => show = false, 5000)\"",
+          "react_equivalent": "useState + useEffect with setTimeout"
+        },
+        {
+          "feature": "Tabs System",
+          "alpine_code": "Stimulus tabs controller",
+          "react_equivalent": "useState for activeTab"
+        },
+        {
+          "feature": "Password Visibility Toggle",
+          "alpine_code": "Click handler to toggle type=\"password\"/\"text\"",
+          "react_equivalent": "useState for showPassword"
+        },
+        {
+          "feature": "Preferences Collapse",
+          "alpine_code": "Toggle class hidden",
+          "react_equivalent": "useState for expanded state"
+        },
+        {
+          "feature": "Snowflake Animation",
+          "alpine_code": "Vanilla JS DOM manipulation",
+          "react_equivalent": "useEffect to generate elements or CSS-only animation"
+        }
+      ]
+    },
+
+    "routing_structure": {
+      "app_router_pages": [
+        {
+          "route": "/",
+          "file": "app/page.tsx",
+          "source": "home/index.html.twig"
+        },
+        {
+          "route": "/produits",
+          "file": "app/produits/page.tsx",
+          "source": "product/list.html.twig"
+        },
+        {
+          "route": "/produits/[slug]",
+          "file": "app/produits/[slug]/page.tsx",
+          "source": "product/show.html.twig"
+        },
+        {
+          "route": "/panier",
+          "file": "app/panier/page.tsx",
+          "source": "cart/show.html.twig"
+        },
+        {
+          "route": "/connexion",
+          "file": "app/connexion/page.tsx",
+          "source": "security/login.html.twig"
+        },
+        {
+          "route": "/inscription",
+          "file": "app/inscription/page.tsx",
+          "source": "security/register.html.twig"
+        },
+        {
+          "route": "/compte",
+          "file": "app/compte/page.tsx",
+          "source": "profile/index.html.twig"
+        },
+        {
+          "route": "/commandes",
+          "file": "app/commandes/page.tsx",
+          "source": "order/list.html.twig"
+        },
+        {
+          "route": "/wishlist",
+          "file": "app/wishlist/page.tsx",
+          "source": "wishlist/index.html.twig"
+        },
+        {
+          "route": "/promotions",
+          "file": "app/promotions/page.tsx",
+          "source": "promotions/index.html.twig"
+        },
+        {
+          "route": "/cafe",
+          "file": "app/cafe/page.tsx",
+          "note": "To be implemented - currently stub"
+        },
+        {
+          "route": "/the",
+          "file": "app/the/page.tsx",
+          "note": "To be implemented - currently stub"
+        },
+        {
+          "route": "/coffrets",
+          "file": "app/coffrets/page.tsx",
+          "note": "To be implemented - currently stub"
+        },
+        {
+          "route": "/accessoires",
+          "file": "app/accessoires/page.tsx",
+          "note": "To be implemented - currently stub"
+        },
+        {
+          "route": "/noel",
+          "file": "app/noel/page.tsx",
+          "note": "To be implemented - currently stub"
+        }
+      ]
+    },
+
+    "nextjs_structure": {
+      "directories": [
+        {
+          "path": "app/",
+          "description": "Next.js 14 App Router pages",
+          "contents": [
+            "layout.tsx (root layout with Header/Footer)",
+            "page.tsx (homepage)",
+            "globals.css (Tailwind + custom styles)",
+            "produits/",
+            "panier/",
+            "connexion/",
+            "inscription/",
+            "compte/",
+            "commandes/",
+            "wishlist/",
+            "promotions/"
+          ]
+        },
+        {
+          "path": "components/",
+          "description": "Reusable React components",
+          "contents": [
+            "layout/Header.tsx",
+            "layout/Footer.tsx",
+            "layout/UserDropdown.tsx",
+            "layout/Breadcrumb.tsx",
+            "home/Hero.tsx",
+            "home/PromoBanner.tsx",
+            "product/ProductCardLarge.tsx",
+            "product/ProductCardCompact.tsx",
+            "product/ProductGallery.tsx",
+            "product/ProductPricing.tsx",
+            "product/ProductOptions.tsx",
+            "product/ProductCTAButtons.tsx",
+            "product/ProductHeader.tsx",
+            "product/DeliveryInfo.tsx",
+            "product/PackIncludes.tsx",
+            "product/tabs/Tabs.tsx",
+            "product/tabs/DescriptionTab.tsx",
+            "product/tabs/SpecificationsTab.tsx",
+            "product/tabs/ReviewsTab.tsx",
+            "product/tabs/ShippingTab.tsx",
+            "cart/CartItem.tsx",
+            "cart/CartSummary.tsx",
+            "cart/QuantitySelector.tsx",
+            "shared/RatingStars.tsx",
+            "shared/TrustBadges.tsx",
+            "shared/ReviewCard.tsx",
+            "shared/FlashMessage.tsx"
+          ]
+        },
+        {
+          "path": "lib/",
+          "description": "Utilities and API clients",
+          "contents": [
+            "api.ts (API Platform client)",
+            "types.ts (TypeScript interfaces)",
+            "hooks/ (custom React hooks)",
+            "utils/ (helper functions)"
+          ]
+        },
+        {
+          "path": "context/",
+          "description": "React Context providers",
+          "contents": [
+            "AuthContext.tsx",
+            "CartContext.tsx",
+            "WishlistContext.tsx"
+          ]
+        },
+        {
+          "path": "public/",
+          "description": "Static assets",
+          "contents": [
+            "images/",
+            "fonts/ (if local fonts needed)"
+          ]
+        }
+      ]
+    },
+
+    "dependencies_to_add": {
+      "npm_packages": [
+        {
+          "name": "@tanstack/react-query",
+          "version": "^5.0.0",
+          "purpose": "Data fetching and caching"
+        },
+        {
+          "name": "axios",
+          "version": "^1.6.0",
+          "purpose": "API client for API Platform"
+        },
+        {
+          "name": "react-hook-form",
+          "version": "^7.49.0",
+          "purpose": "Form validation and management"
+        },
+        {
+          "name": "zod",
+          "version": "^3.22.0",
+          "purpose": "Schema validation"
+        },
+        {
+          "name": "@hookform/resolvers",
+          "version": "^3.3.0",
+          "purpose": "Zod integration with react-hook-form"
+        },
+        {
+          "name": "react-hot-toast",
+          "version": "^2.4.0",
+          "purpose": "Toast notifications (flash messages)"
+        },
+        {
+          "name": "swiper",
+          "version": "^11.0.0",
+          "purpose": "Carousel for bestsellers"
+        },
+        {
+          "name": "framer-motion",
+          "version": "^11.0.0",
+          "purpose": "Animations (snowflakes, transitions)"
+        },
+        {
+          "name": "next-auth",
+          "version": "^4.24.0",
+          "purpose": "Authentication (optional, depends on API Platform auth)"
+        },
+        {
+          "name": "clsx",
+          "version": "^2.1.0",
+          "purpose": "Conditional className composition"
+        },
+        {
+          "name": "tailwind-merge",
+          "version": "^2.2.0",
+          "purpose": "Merge Tailwind classes without conflicts"
+        }
+      ],
+      "font_awesome": {
+        "note": "Currently loaded via CDN - consider switching to @fortawesome/react-fontawesome for better performance",
+        "packages": [
+          "@fortawesome/fontawesome-svg-core",
+          "@fortawesome/free-solid-svg-icons",
+          "@fortawesome/free-brands-svg-icons",
+          "@fortawesome/react-fontawesome"
+        ]
+      }
+    },
+
+    "api_integration": {
+      "endpoints_needed": [
+        {
+          "endpoint": "/api/products",
+          "methods": ["GET"],
+          "description": "List products with filters",
+          "used_in": ["Homepage", "Product List", "Related Products"]
+        },
+        {
+          "endpoint": "/api/products/{id}",
+          "methods": ["GET"],
+          "description": "Get product details",
+          "used_in": ["Product Detail Page"]
+        },
+        {
+          "endpoint": "/api/categories",
+          "methods": ["GET"],
+          "description": "Get all categories",
+          "used_in": ["Product List Sidebar", "Header Navigation"]
+        },
+        {
+          "endpoint": "/api/cart",
+          "methods": ["GET", "POST", "PUT", "DELETE"],
+          "description": "Cart management",
+          "used_in": ["Cart Page", "Add to Cart", "Header Badge"]
+        },
+        {
+          "endpoint": "/api/reviews",
+          "methods": ["GET", "POST"],
+          "description": "Product reviews",
+          "used_in": ["Product Detail Reviews Tab"]
+        },
+        {
+          "endpoint": "/api/wishlist",
+          "methods": ["GET", "POST", "DELETE"],
+          "description": "Wishlist management",
+          "used_in": ["Wishlist Page", "Product Detail"]
+        },
+        {
+          "endpoint": "/api/users/me",
+          "methods": ["GET", "PUT"],
+          "description": "User profile",
+          "used_in": ["Profile Page", "Header Dropdown"]
+        },
+        {
+          "endpoint": "/api/orders",
+          "methods": ["GET", "POST"],
+          "description": "Orders list and creation",
+          "used_in": ["Orders Page", "Checkout"]
+        },
+        {
+          "endpoint": "/api/auth/login",
+          "methods": ["POST"],
+          "description": "User authentication",
+          "used_in": ["Login Page"]
+        },
+        {
+          "endpoint": "/api/auth/register",
+          "methods": ["POST"],
+          "description": "User registration",
+          "used_in": ["Register Page"]
+        }
+      ]
+    },
+
+    "typescript_interfaces": {
+      "main_types": [
+        {
+          "name": "Product",
+          "properties": [
+            "id: string",
+            "name: string",
+            "slug: string",
+            "description: string",
+            "shortDescription?: string",
+            "price: number",
+            "originalPrice?: number",
+            "image: string",
+            "images: ProductImage[]",
+            "rating: number",
+            "reviewCount: number",
+            "stock: number",
+            "sku: string",
+            "category: Category",
+            "colors?: Color[]",
+            "coffeeOptions?: CoffeeOption[]",
+            "packIncludes?: string[]",
+            "badge?: string",
+            "has360View?: boolean",
+            "freeShipping: boolean",
+            "isInWishlist?: boolean"
+          ]
+        },
+        {
+          "name": "Category",
+          "properties": [
+            "id: string",
+            "name: string",
+            "slug: string"
+          ]
+        },
+        {
+          "name": "CartItem",
+          "properties": [
+            "id: string",
+            "product: Product",
+            "quantity: number",
+            "selectedColor?: string",
+            "selectedCoffee?: string",
+            "subtotal: number"
+          ]
+        },
+        {
+          "name": "Cart",
+          "properties": [
+            "items: CartItem[]",
+            "total: number",
+            "itemsCount: number",
+            "isEmpty: boolean"
+          ]
+        },
+        {
+          "name": "User",
+          "properties": [
+            "id: string",
+            "email: string",
+            "firstname: string",
+            "lastname: string",
+            "phone?: string",
+            "birthDate?: string",
+            "newsletterSubscription: boolean",
+            "createdAt: string"
+          ]
+        },
+        {
+          "name": "Review",
+          "properties": [
+            "id: string",
+            "author: string",
+            "rating: number",
+            "comment: string",
+            "date: string",
+            "verified: boolean"
+          ]
+        }
+      ]
+    },
+
+    "custom_hooks": {
+      "hooks_to_create": [
+        {
+          "name": "useCart",
+          "description": "Hook for cart state and actions",
+          "returns": "{ items, total, addItem, removeItem, updateQuantity, clearCart }"
+        },
+        {
+          "name": "useWishlist",
+          "description": "Hook for wishlist state and actions",
+          "returns": "{ items, addToWishlist, removeFromWishlist, isInWishlist }"
+        },
+        {
+          "name": "useAuth",
+          "description": "Hook for authentication state",
+          "returns": "{ user, isLoggedIn, login, logout, register }"
+        },
+        {
+          "name": "useClickOutside",
+          "description": "Hook to detect clicks outside element (for dropdowns)",
+          "returns": "ref"
+        },
+        {
+          "name": "useDebounce",
+          "description": "Hook for debouncing values (search input)",
+          "returns": "debouncedValue"
+        },
+        {
+          "name": "useLocalStorage",
+          "description": "Hook for localStorage persistence",
+          "returns": "[value, setValue]"
+        }
+      ]
+    },
+
+    "migration_phases": {
+      "phase_1_foundation": {
+        "name": "Foundation & Layout (Priority: HIGH)",
+        "duration": "2-3 days",
+        "tasks": [
+          "Setup Tailwind config with custom colors and fonts",
+          "Create root layout (app/layout.tsx) with Header/Footer",
+          "Create globals.css with custom animations",
+          "Implement Header component with navigation",
+          "Implement Footer component",
+          "Implement UserDropdown component",
+          "Setup TypeScript interfaces",
+          "Configure API client",
+          "Setup React Query"
+        ]
+      },
+      "phase_2_homepage": {
+        "name": "Homepage Components (Priority: HIGH)",
+        "duration": "2-3 days",
+        "tasks": [
+          "Create Hero component with snowflake animation",
+          "Create ProductCardLarge component",
+          "Create ProductCardCompact component",
+          "Create PromoBanner component",
+          "Implement homepage (app/page.tsx)",
+          "Setup data fetching for featured/bestseller products",
+          "Implement bestsellers carousel with Swiper"
+        ]
+      },
+      "phase_3_product_pages": {
+        "name": "Product Pages (Priority: HIGH)",
+        "duration": "3-4 days",
+        "tasks": [
+          "Create Product List page with filters",
+          "Create ProductGallery component",
+          "Create ProductPricing component",
+          "Create ProductOptions component",
+          "Create ProductCTAButtons component",
+          "Create Tabs component",
+          "Create all Tab content components",
+          "Implement Product Detail page",
+          "Setup API integration for products"
+        ]
+      },
+      "phase_4_cart_wishlist": {
+        "name": "Cart & Wishlist (Priority: HIGH)",
+        "duration": "2-3 days",
+        "tasks": [
+          "Create CartContext",
+          "Create WishlistContext",
+          "Create CartItem component",
+          "Create CartSummary component",
+          "Create QuantitySelector component",
+          "Implement Cart page",
+          "Implement Wishlist page",
+          "Setup cart badge in header",
+          "Implement add to cart/wishlist logic"
+        ]
+      },
+      "phase_5_auth": {
+        "name": "Authentication Pages (Priority: MEDIUM)",
+        "duration": "2-3 days",
+        "tasks": [
+          "Create AuthContext",
+          "Implement Login page",
+          "Implement Register page with password strength",
+          "Implement Profile page",
+          "Setup authentication flow with API Platform",
+          "Implement protected routes",
+          "Handle JWT tokens"
+        ]
+      },
+      "phase_6_user_pages": {
+        "name": "User Pages (Priority: MEDIUM)",
+        "duration": "1-2 days",
+        "tasks": [
+          "Implement Orders List page",
+          "Implement order detail (if needed)",
+          "Implement Promotions page",
+          "Add user preferences management"
+        ]
+      },
+      "phase_7_shared_components": {
+        "name": "Shared Components (Priority: LOW)",
+        "duration": "1-2 days",
+        "tasks": [
+          "Create RatingStars component",
+          "Create TrustBadges component",
+          "Create ReviewCard component",
+          "Create Breadcrumb component",
+          "Create FlashMessage/Toast system",
+          "Create Loading states",
+          "Create Error boundaries"
+        ]
+      },
+      "phase_8_optimization": {
+        "name": "Optimization & Polish (Priority: LOW)",
+        "duration": "2-3 days",
+        "tasks": [
+          "Optimize images (Next.js Image component)",
+          "Add meta tags and SEO",
+          "Implement error handling",
+          "Add loading skeletons",
+          "Test responsive design",
+          "Performance optimization",
+          "Accessibility audit",
+          "Cross-browser testing"
+        ]
+      }
+    },
+
+    "challenges_and_solutions": {
+      "challenges": [
+        {
+          "challenge": "Alpine.js interactions to React state",
+          "solution": "Use useState, useRef, and useEffect hooks. Create custom hooks for common patterns (useClickOutside for dropdowns)"
+        },
+        {
+          "challenge": "Twig template logic to JSX",
+          "solution": "Convert Twig {% if %}/{% for %} to JavaScript ternaries and .map(). Use conditional rendering patterns"
+        },
+        {
+          "challenge": "Symfony Flash Messages",
+          "solution": "Use react-hot-toast or custom toast system with Context API"
+        },
+        {
+          "challenge": "CSRF tokens",
+          "solution": "Handle via API Platform - likely JWT-based auth instead"
+        },
+        {
+          "challenge": "Server-side form validation",
+          "solution": "Use react-hook-form with Zod for client-side + API validation feedback"
+        },
+        {
+          "challenge": "Stimulus controllers",
+          "solution": "Convert to React components with useState for interactive elements"
+        },
+        {
+          "challenge": "Asset paths ({{ asset() }})",
+          "solution": "Use Next.js Image component and /public directory"
+        },
+        {
+          "challenge": "Routing ({{ path() }})",
+          "solution": "Use Next.js Link component and route constants"
+        },
+        {
+          "challenge": "Custom Tailwind animations",
+          "solution": "Add to tailwind.config.ts or use Framer Motion for complex animations"
+        },
+        {
+          "challenge": "Font Awesome CDN",
+          "solution": "Consider switching to @fortawesome/react-fontawesome for better performance and tree-shaking"
+        }
+      ]
+    },
+
+    "recommended_folder_structure": {
+      "tree": [
+        "frontend/",
+        "├── app/",
+        "│   ├── layout.tsx",
+        "│   ├── page.tsx",
+        "│   ├── globals.css",
+        "│   ├── produits/",
+        "│   │   ├── page.tsx",
+        "│   │   └── [slug]/",
+        "│   │       └── page.tsx",
+        "│   ├── panier/",
+        "│   │   └── page.tsx",
+        "│   ├── connexion/",
+        "│   │   └── page.tsx",
+        "│   ├── inscription/",
+        "│   │   └── page.tsx",
+        "│   ├── compte/",
+        "│   │   └── page.tsx",
+        "│   ├── commandes/",
+        "│   │   └── page.tsx",
+        "│   ├── wishlist/",
+        "│   │   └── page.tsx",
+        "│   └── promotions/",
+        "│       └── page.tsx",
+        "├── components/",
+        "│   ├── layout/",
+        "│   │   ├── Header.tsx",
+        "│   │   ├── Footer.tsx",
+        "│   │   ├── UserDropdown.tsx",
+        "│   │   └── Breadcrumb.tsx",
+        "│   ├── home/",
+        "│   │   ├── Hero.tsx",
+        "│   │   └── PromoBanner.tsx",
+        "│   ├── product/",
+        "│   │   ├── ProductCardLarge.tsx",
+        "│   │   ├── ProductCardCompact.tsx",
+        "│   │   ├── ProductGallery.tsx",
+        "│   │   ├── ProductPricing.tsx",
+        "│   │   ├── ProductOptions.tsx",
+        "│   │   ├── ProductCTAButtons.tsx",
+        "│   │   ├── ProductHeader.tsx",
+        "│   │   ├── DeliveryInfo.tsx",
+        "│   │   ├── PackIncludes.tsx",
+        "│   │   └── tabs/",
+        "│   │       ├── Tabs.tsx",
+        "│   │       ├── DescriptionTab.tsx",
+        "│   │       ├── SpecificationsTab.tsx",
+        "│   │       ├── ReviewsTab.tsx",
+        "│   │       └── ShippingTab.tsx",
+        "│   ├── cart/",
+        "│   │   ├── CartItem.tsx",
+        "│   │   ├── CartSummary.tsx",
+        "│   │   └── QuantitySelector.tsx",
+        "│   └── shared/",
+        "│       ├── RatingStars.tsx",
+        "│       ├── TrustBadges.tsx",
+        "│       ├── ReviewCard.tsx",
+        "│       └── FlashMessage.tsx",
+        "├── context/",
+        "│   ├── AuthContext.tsx",
+        "│   ├── CartContext.tsx",
+        "│   └── WishlistContext.tsx",
+        "├── lib/",
+        "│   ├── api.ts",
+        "│   ├── types.ts",
+        "│   ├── constants.ts",
+        "│   ├── hooks/",
+        "│   │   ├── useCart.ts",
+        "│   │   ├── useWishlist.ts",
+        "│   │   ├── useAuth.ts",
+        "│   │   ├── useClickOutside.ts",
+        "│   │   ├── useDebounce.ts",
+        "│   │   └── useLocalStorage.ts",
+        "│   └── utils/",
+        "│       ├── formatters.ts",
+        "│       └── validators.ts",
+        "├── public/",
+        "│   ├── images/",
+        "│   └── fonts/ (optional)",
+        "├── tailwind.config.ts",
+        "├── next.config.mjs",
+        "├── tsconfig.json",
+        "└── package.json"
+      ]
+    },
+
+    "execution_checklist": [
+      "✓ Analyze source Symfony/Twig project",
+      "✓ Create detailed migration plan",
+      "☐ Setup Next.js project structure",
+      "☐ Configure Tailwind with custom theme",
+      "☐ Setup TypeScript interfaces",
+      "☐ Create root layout with Header/Footer",
+      "☐ Implement homepage",
+      "☐ Implement product pages",
+      "☐ Implement cart system",
+      "☐ Implement authentication",
+      "☐ Implement user pages",
+      "☐ Add shared components",
+      "☐ Integrate with API Platform",
+      "☐ Test all features",
+      "☐ Optimize performance",
+      "☐ Deploy to production"
+    ],
+
+    "notes": [
+      "The project uses a Christmas/Holiday theme with warm colors (brown, gold, cream, red)",
+      "Heavy use of organic/rounded shapes for cards and buttons (organic-card, organic-shape classes)",
+      "Animations include snowflakes, shimmer effects, and hover transitions",
+      "Alpine.js is used minimally - mainly for dropdowns and simple interactions",
+      "Stimulus is used for tabs and some product interactions",
+      "The design is already responsive with Tailwind breakpoints (md, lg, xl)",
+      "Font Awesome 6 is loaded via CDN - consider local import for better performance",
+      "Google Fonts (Playfair Display + Inter) should be optimized with next/font",
+      "Product images should use Next.js Image component for optimization",
+      "Consider implementing infinite scroll or pagination for product lists",
+      "Cart appears to be session-based in Symfony - will need API endpoints",
+      "Authentication flow needs to be clarified with API Platform setup"
+    ]
+  }
+}

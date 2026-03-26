@@ -1,0 +1,255 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                     MIGRATION SYMFONY/TWIG → NEXT.JS 14                     ║
+║                          CaféNoël E-commerce Frontend                        ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📁 PROJET
+   Source:  /Users/bricepeyrat/Project/coffee (Symfony + Twig)
+   Target:  /Users/bricepeyrat/Project/claude-coffee/frontend (Next.js 14)
+
+📊 STATISTIQUES
+   ├─ 35 fichiers Twig à convertir
+   ├─ 10 pages principales
+   ├─ 20+ composants React à créer
+   ├─ 8 phases de migration
+   └─ 15-20 jours estimés (3-4 semaines)
+
+📄 DOCUMENTATION CRÉÉE (5 fichiers)
+
+   1. MIGRATION_PLAN.json (35 KB)
+      └─ Plan complet au format JSON structuré
+      └─ Pour parsing automatique et scripts
+
+   2. MIGRATION_ANALYSIS.md (17 KB) ⭐ PRINCIPAL
+      └─ Analyse complète en français
+      └─ Inventaire, design system, plan par phases
+      └─ Challenges identifiés avec solutions
+
+   3. COMPONENTS_MAPPING.md (28 KB)
+      └─ Mapping détaillé Twig → React
+      └─ Exemples de code pour chaque composant
+      └─ Interfaces TypeScript complètes
+
+   4. QUICK_START.md (15 KB) ⚡ SETUP
+      └─ Guide de démarrage rapide
+      └─ Commandes NPM, configurations
+      └─ Snippets et hooks d'exemple
+
+   5. MIGRATION_INDEX.md (Ce fichier)
+      └─ Index de navigation
+      └─ FAQ et liens rapides
+
+🎨 DESIGN SYSTEM
+   Couleurs:   #6B4423 (warm-brown), #D4AF37 (gold), #FFF8DC (cream)
+   Fonts:      Playfair Display (serif), Inter (sans)
+   Style:      Formes organiques, animations Noël, thème chaleureux
+
+🏗️ PAGES À MIGRER (10)
+
+   Complexité HAUTE (3)
+   ├─ Product Detail   (/produits/[slug])      - Gallery, tabs, reviews
+   ├─ Cart            (/panier)                - Cart management
+   └─ Register        (/inscription)           - Form validation, password strength
+
+   Complexité MOYENNE (4)
+   ├─ Home            (/)                      - Hero, collections, carousel
+   ├─ Product List    (/produits)              - Filters, grid, sort
+   ├─ Profile         (/compte)                - User info, preferences
+   └─ Orders          (/commandes)             - Orders list
+
+   Complexité BASSE (3)
+   ├─ Login           (/connexion)             - Simple form
+   ├─ Wishlist        (/wishlist)              - Product grid
+   └─ Promotions      (/promotions)            - Promo grid
+
+🧩 COMPOSANTS À CRÉER (20+)
+
+   Layout (4)
+   ├─ Header          - Navigation, cart badge, user dropdown
+   ├─ Footer          - 3 colonnes, newsletter
+   ├─ UserDropdown    - Alpine.js → React hooks
+   └─ Breadcrumb      - Navigation fil d'ariane
+
+   Home (2)
+   ├─ Hero            - Image, CTA, snowflakes animation
+   └─ PromoBanner     - Livraison/cadeau
+
+   Product (10)
+   ├─ ProductCardLarge       - Featured collections (4 cols)
+   ├─ ProductCardCompact     - Bestsellers carousel
+   ├─ ProductGallery         - Images + thumbnails
+   ├─ ProductPricing         - Prix, réductions
+   ├─ ProductOptions         - Couleurs, café, quantité
+   ├─ ProductCTAButtons      - Add to cart, wishlist
+   ├─ ProductHeader          - Nom, SKU, rating
+   ├─ DeliveryInfo           - Livraison, retours
+   ├─ PackIncludes           - Liste inclusions
+   └─ Tabs                   - Description, Reviews, Specs, Shipping
+
+   Cart (3)
+   ├─ CartItem               - Ligne panier avec quantité
+   ├─ CartSummary            - Récapitulatif prix
+   └─ QuantitySelector       - +/- quantité
+
+   Shared (4)
+   ├─ RatingStars            - 5 étoiles notation
+   ├─ TrustBadges            - Badges confiance
+   ├─ ReviewCard             - Carte avis client
+   └─ FlashMessage           - Toast notifications
+
+📦 DÉPENDANCES NPM
+
+   Core
+   ├─ @tanstack/react-query     - Data fetching & caching
+   ├─ axios                      - API client
+   ├─ react-hook-form            - Form validation
+   ├─ zod                        - Schema validation
+   ├─ react-hot-toast            - Toast notifications
+   ├─ swiper                     - Carousel
+   └─ framer-motion              - Animations
+
+   Optional
+   └─ @fortawesome/react-fontawesome - Icon library
+
+🔌 API ENDPOINTS REQUIS
+
+   ├─ GET    /api/products              - Liste produits
+   ├─ GET    /api/products/{id}         - Détail produit
+   ├─ GET    /api/categories             - Catégories
+   ├─ GET    /api/cart                   - Panier
+   ├─ POST   /api/cart/items             - Ajouter au panier
+   ├─ GET    /api/wishlist               - Wishlist
+   ├─ POST   /api/auth/login             - Connexion
+   ├─ POST   /api/auth/register          - Inscription
+   ├─ GET    /api/users/me               - Profil utilisateur
+   └─ GET    /api/orders                 - Commandes
+
+🗓️ PLAN DE MIGRATION (8 PHASES)
+
+   Phase 1: Foundation & Layout        (2-3j)  ⚡ HIGH
+   ├─ Setup Tailwind config
+   ├─ Create root layout
+   ├─ Header + Footer components
+   └─ TypeScript interfaces
+
+   Phase 2: Homepage                   (2-3j)  ⚡ HIGH
+   ├─ Hero component
+   ├─ Product cards
+   └─ Bestsellers carousel
+
+   Phase 3: Product Pages              (3-4j)  ⚡ HIGH
+   ├─ Product List with filters
+   ├─ Product Detail with gallery
+   └─ Tabs system
+
+   Phase 4: Cart & Wishlist            (2-3j)  ⚡ HIGH
+   ├─ Cart context
+   ├─ Cart page
+   └─ Wishlist page
+
+   Phase 5: Authentication             (2-3j)  🟡 MEDIUM
+   ├─ Auth context
+   ├─ Login page
+   ├─ Register page
+   └─ Profile page
+
+   Phase 6: User Pages                 (1-2j)  🟡 MEDIUM
+   ├─ Orders list
+   └─ Promotions page
+
+   Phase 7: Shared Components          (1-2j)  🟢 LOW
+   ├─ Rating stars
+   ├─ Trust badges
+   └─ Review cards
+
+   Phase 8: Optimization & Polish      (2-3j)  🟢 LOW
+   ├─ Image optimization
+   ├─ SEO meta tags
+   ├─ Performance audit
+   └─ Testing
+
+   TOTAL: 15-20 jours (3-4 semaines)
+
+🔄 CONVERSIONS ALPINE.JS → REACT
+
+   Alpine.js                          React
+   ──────────────────────────────────────────────────────────
+   x-data="{ open: false }"     →    useState(false)
+   @click.away                  →    useClickOutside hook
+   x-show                       →    Conditional rendering
+   x-transition                 →    Framer Motion
+   Stimulus controller          →    React component + state
+
+⚠️  CHALLENGES IDENTIFIÉS (10)
+
+   1. Alpine.js → React state       → useState + custom hooks
+   2. Twig logic → JSX              → Ternaries, .map()
+   3. Flash messages                → react-hot-toast
+   4. CSRF tokens                   → JWT-based auth (API Platform)
+   5. Server validation             → react-hook-form + Zod
+   6. Stimulus controllers          → React components
+   7. Asset paths                   → Next.js Image component
+   8. Routing                       → Next.js Link + constants
+   9. Custom animations             → Tailwind config + Framer Motion
+   10. Font Awesome CDN             → @fortawesome/react-fontawesome
+
+✅ CHECKLIST DÉMARRAGE
+
+   [ ] Lire MIGRATION_ANALYSIS.md
+   [ ] Installer dépendances NPM
+   [ ] Configurer Tailwind
+   [ ] Setup TypeScript interfaces
+   [ ] Créer structure dossiers
+   [ ] Configurer API client
+   [ ] Setup React Query
+   [ ] Créer root layout
+   [ ] Commencer Phase 1
+
+🚀 COMMANDES RAPIDES
+
+   # Installation
+   npm install @tanstack/react-query axios react-hook-form zod
+
+   # Développement
+   npm run dev                  # http://localhost:3000
+
+   # Build
+   npm run build
+   npm start
+
+📚 NAVIGATION DOCUMENTS
+
+   Vue d'ensemble        → MIGRATION_ANALYSIS.md
+   Conversion composant  → COMPONENTS_MAPPING.md
+   Setup initial         → QUICK_START.md
+   Navigation            → MIGRATION_INDEX.md
+   Données JSON          → MIGRATION_PLAN.json
+
+💡 RECOMMANDATIONS
+
+   1. Suivre les phases dans l'ordre (Foundation → Homepage → Products...)
+   2. Tester chaque composant individuellement
+   3. Commiter après chaque feature complétée
+   4. Utiliser les snippets VS Code fournis
+   5. Configurer les variables d'environnement
+   6. Tester responsive design régulièrement
+   7. Optimiser les images avec Next.js Image
+
+📞 SUPPORT
+
+   Documentation Next.js:     https://nextjs.org/docs
+   Documentation Tailwind:    https://tailwindcss.com/docs
+   Documentation React Query: https://tanstack.com/query
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                        ✨ Prêt pour la migration ! ✨
+
+                    Commencer avec MIGRATION_ANALYSIS.md
+                   puis suivre QUICK_START.md pour setup
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Version: 1.0 | Date: 24 novembre 2025 | Statut: Ready ✅

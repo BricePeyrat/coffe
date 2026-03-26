@@ -76,11 +76,11 @@ npm run dev
 
 ### Accès aux services
 
-- **Frontend**: http://localhost:3000
+- **Frontend**: http://localhost:3005
 - **Backend API**: http://localhost:8080/api
 - **API Documentation**: http://localhost:8080/api/docs
 - **Mailpit UI**: http://localhost:8025
-- **MinIO Console**: http://localhost:9001
+- **MinIO Console**: http://localhost:9011
 - **Meilisearch**: http://localhost:7700
 
 ## Structure du Projet
@@ -88,6 +88,20 @@ npm run dev
 ```
 teabrew-commerce/
 ├── backend/          # API Symfony + API Platform
+│   ├── src/
+│   │   ├── Entity/          # 11 entités
+│   │   │   ├── Product.php          # Produits (café/thé)
+│   │   │   ├── ProductImage.php     # Images multiples
+│   │   │   ├── Category.php         # Catégories hiérarchiques
+│   │   │   ├── Cart.php             # Panier
+│   │   │   ├── CartItem.php         # Articles du panier
+│   │   │   ├── User.php             # Utilisateurs
+│   │   │   ├── Order.php            # Commandes
+│   │   │   ├── OrderItem.php        # Articles de commande
+│   │   │   ├── Review.php           # Avis clients
+│   │   │   └── Address.php          # Adresses
+│   │   └── Repository/      # Repositories avec méthodes custom
+│   └── migrations/          # Migrations de base de données
 ├── frontend/         # Application Next.js
 ├── docker/           # Configuration Docker
 │   ├── nginx/       # Configuration Nginx
@@ -95,6 +109,56 @@ teabrew-commerce/
 ├── docs/            # Documentation du projet
 └── doc/             # Agents de développement
 ```
+
+## Entités et Fonctionnalités
+
+### Catalogue Produits
+- **Product** : Gestion complète des produits café/thé
+  - Informations de base (nom, SKU, slug, type)
+  - Descriptions courtes et longues
+  - Prix avec support des réductions (discount)
+  - Stock et disponibilité
+  - Notes aromatiques et intensité
+  - Origine et méthode de traitement
+  - Badges et marqueurs (Featured, Bestseller)
+  - Livraison gratuite optionnelle
+  - Support multi-images via ProductImage
+  - Calcul automatique du prix final après réduction
+
+### Gestion Panier
+- **Cart** : Panier persistant
+  - Support utilisateurs authentifiés ET anonymes (via session)
+  - Calcul automatique des totaux
+  - Comptage des articles
+  - Méthodes de recherche et gestion des items
+
+- **CartItem** : Articles du panier
+  - Quantités et prix
+  - Calcul automatique des sous-totaux
+
+### Système de Commandes
+- **Order** : Gestion des commandes
+  - Numéro de commande unique
+  - Statuts de commande
+  - Calculs de prix (subtotal, taxes, frais de port, réductions)
+  - Adresses de livraison/facturation
+  - Intégration Stripe (payment intent)
+  - Suivi des dates (paiement, expédition, livraison)
+
+### Utilisateurs et Authentification
+- **User** : Comptes utilisateurs
+  - Authentification JWT
+  - Profils avec préférences gustatives
+  - Points de fidélité
+  - Gestion des adresses multiples
+  - Historique de commandes
+
+### Système d'Avis
+- **Review** : Avis et notes clients
+  - Notation 1-5 étoiles
+  - Commentaires
+  - Validation des achats vérifiés
+  - Système de modération
 
 ## Documentation
 

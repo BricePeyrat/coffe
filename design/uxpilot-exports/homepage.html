@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-red': '#8B0000',
+                        'warm-brown': '#6B4423',
+                        'gold': '#D4AF37',
+                        'cream': '#FFF8DC',
+                        'charcoal': '#2C2C2C'
+                    },
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script> window.FontAwesomeConfig = { autoReplaceSvg: 'nest'};</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        ::-webkit-scrollbar { display: none;}
+        .snowflake {
+            position: absolute;
+            color: rgba(212, 175, 55, 0.3);
+            animation: fall 8s linear infinite;
+        }
+        @keyframes fall {
+            from { transform: translateY(-100vh) rotate(0deg); }
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .organic-shape {
+            border-radius: 60% 40% 40% 20%;
+        }
+        .organic-card {
+            border-radius: 20px 40px 20px 40px;
+        }
+    </style>
+</head>
+<body class="bg-cream font-sans">
+
+<header id="header" class="bg-cream shadow-lg sticky top-0 z-50">
+    <div class="container mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 bg-warm-brown organic-shape flex items-center justify-center">
+                    <i class="fas fa-coffee text-cream text-xl"></i>
+                </div>
+                <h1 class="font-serif text-3xl font-bold text-charcoal">CaféNoël</h1>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#" class="text-charcoal hover:text-warm-brown transition-colors font-medium">Café</a>
+                <a href="#" class="text-charcoal hover:text-warm-brown transition-colors font-medium">Thé</a>
+                <a href="#" class="text-charcoal hover:text-warm-brown transition-colors font-medium">Coffrets</a>
+                <a href="#" class="text-charcoal hover:text-warm-brown transition-colors font-medium">Accessoires</a>
+                <a href="#" class="text-charcoal hover:text-warm-brown transition-colors font-medium">Noël</a>
+            </nav>
+            
+            <div class="flex items-center space-x-4">
+                <i class="fas fa-search text-charcoal hover:text-warm-brown cursor-pointer text-lg"></i>
+                <i class="fas fa-user text-charcoal hover:text-warm-brown cursor-pointer text-lg"></i>
+                <div class="relative">
+                    <i class="fas fa-shopping-bag text-charcoal hover:text-warm-brown cursor-pointer text-lg"></i>
+                    <span class="absolute -top-2 -right-2 bg-gold text-cream text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section id="hero" class="relative h-[600px] overflow-hidden">
+        <div class="absolute inset-0">
+            <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/2e8e192a17-08b14df971c20284a05c.png" alt="Elegant Christmas coffee setup with premium coffee beans, steaming cup, cinnamon sticks, gold ornaments on rustic wooden table, warm lighting, artisanal organic style" />
+            <div class="absolute inset-0 bg-gradient-to-r from-charcoal/70 to-transparent"></div>
+        </div>
+        
+        <div class="snowflake" style="left: 10%; animation-delay: 0s; font-size: 20px;">❄</div>
+        <div class="snowflake" style="left: 20%; animation-delay: 2s; font-size: 16px;">✨</div>
+        <div class="snowflake" style="left: 30%; animation-delay: 4s; font-size: 24px;">❄</div>
+        <div class="snowflake" style="left: 50%; animation-delay: 1s; font-size: 18px;">✨</div>
+        <div class="snowflake" style="left: 70%; animation-delay: 3s; font-size: 22px;">❄</div>
+        <div class="snowflake" style="left: 80%; animation-delay: 5s; font-size: 16px;">✨</div>
+        <div class="snowflake" style="left: 90%; animation-delay: 6s; font-size: 20px;">❄</div>
+        
+        <div class="relative h-full flex items-center">
+            <div class="container mx-auto px-6">
+                <div class="max-w-2xl">
+                    <h2 class="font-serif text-6xl font-bold text-cream mb-6 leading-tight">
+                        Offrez la Magie de <span class="text-gold">Noël</span>
+                    </h2>
+                    <p class="text-xl text-cream/90 mb-8 leading-relaxed">
+                        Découvrez nos collections exclusives de cafés et thés artisanaux, 
+                        parfaitement préparées pour créer des moments magiques en cette saison festive.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button class="bg-gold hover:bg-gold/90 text-charcoal px-8 py-4 rounded-full font-semibold transition-all transform hover:scale-105 shimmer organic-card">
+                            Découvrir nos Coffrets
+                        </button>
+                        <button class="border-2 border-cream text-cream hover:bg-cream hover:text-charcoal px-8 py-4 rounded-full font-semibold transition-all organic-card">
+                            Voir la Collection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="collections" class="py-20 bg-cream">
+        <div class="container mx-auto px-6">
+            <h3 class="font-serif text-4xl font-bold text-center text-charcoal mb-16">
+                Collections <span class="text-warm-brown">Artisanales</span>
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+                <div class="group cursor-pointer organic-card overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-500 hover:border-2 hover:border-gold">
+                    <div class="h-64 overflow-hidden">
+                        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/79eea3c270-f4436b4779228f16b2e8.png" alt="Premium espresso machine with artisanal coffee beans, organic rustic style, warm brown tones" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-serif text-xl font-semibold text-charcoal mb-2">Pack Café + Machine</h4>
+                        <p class="text-warm-brown mb-4">L'alliance parfaite pour les amateurs de café</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gold font-semibold">À partir de 199€</span>
+                            <button class="bg-warm-brown text-cream px-4 py-2 rounded-full hover:bg-charcoal transition-colors organic-card">
+                                Découvrir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer organic-card overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-500 hover:border-2 hover:border-gold">
+                    <div class="h-64 overflow-hidden">
+                        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/68f6f040be-60e832ff69a715acca3a.png" alt="Elegant coffee gift boxes with premium packaging, artisanal organic style, warm textures" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-serif text-xl font-semibold text-charcoal mb-2">Coffrets Café Premium</h4>
+                        <p class="text-warm-brown mb-4">Sélections d'exception pour les connaisseurs</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gold font-semibold">À partir de 89€</span>
+                            <button class="bg-warm-brown text-cream px-4 py-2 rounded-full hover:bg-charcoal transition-colors organic-card">
+                                Découvrir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer organic-card overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-500 hover:border-2 hover:border-gold">
+                    <div class="h-64 overflow-hidden">
+                        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/b1bbb750a9-fcbdad7d2b3470454214.png" alt="Elegant tea set with artisanal tea boxes, organic rustic presentation, warm natural lighting" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-serif text-xl font-semibold text-charcoal mb-2">Service à Thé + Sélection</h4>
+                        <p class="text-warm-brown mb-4">L'art du thé dans toute sa splendeur</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gold font-semibold">À partir de 149€</span>
+                            <button class="bg-warm-brown text-cream px-4 py-2 rounded-full hover:bg-charcoal transition-colors organic-card">
+                                Découvrir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer organic-card overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-500 hover:border-2 hover:border-gold">
+                    <div class="h-64 overflow-hidden">
+                        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/17f243517e-6b9516366088900204f8.png" alt="Premium tea collection with artisanal packaging, organic natural style, warm textures" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-serif text-xl font-semibold text-charcoal mb-2">Collection Thés d'Exception</h4>
+                        <p class="text-warm-brown mb-4">Thés rares et précieux du monde entier</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gold font-semibold">À partir de 69€</span>
+                            <button class="bg-warm-brown text-cream px-4 py-2 rounded-full hover:bg-charcoal transition-colors organic-card">
+                                Découvrir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="christmas-banner" class="py-16 bg-warm-brown relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="w-full h-full" style="background-image: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"20\" cy=\"20\" r=\"2\" fill=\"%23D4AF37\"/><circle cx=\"80\" cy=\"40\" r=\"1.5\" fill=\"%23D4AF37\"/><circle cx=\"40\" cy=\"80\" r=\"2.5\" fill=\"%23D4AF37\"/><circle cx=\"70\" cy=\"10\" r=\"1\" fill=\"%23D4AF37\"/><circle cx=\"10\" cy=\"60\" r=\"2\" fill=\"%23D4AF37\"/></svg>'); background-size: 200px 200px;"></div>
+        </div>
+        <div class="container mx-auto px-6 relative">
+            <div class="text-center">
+                <div class="flex justify-center items-center space-x-8 mb-6">
+                    <div class="flex items-center space-x-3 bg-cream/10 px-6 py-4 organic-card">
+                        <i class="fas fa-truck text-gold text-2xl"></i>
+                        <span class="text-cream font-semibold">Livraison Offerte dès 50€</span>
+                    </div>
+                    <div class="flex items-center space-x-3 bg-cream/10 px-6 py-4 organic-card">
+                        <i class="fas fa-gift text-gold text-2xl"></i>
+                        <span class="text-cream font-semibold">Emballage Cadeau Gratuit</span>
+                    </div>
+                </div>
+                <p class="text-cream/80 text-lg">Offrez la magie de Noël avec nos services premium inclus</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="bestsellers" class="py-20 bg-cream">
+        <div class="container mx-auto px-6">
+            <h3 class="font-serif text-4xl font-bold text-center text-charcoal mb-16">
+                Nos <span class="text-warm-brown">Best-Sellers</span> de Noël
+            </h3>
+            
+            <div class="flex overflow-x-auto space-x-6 pb-4" style="scrollbar-width: none;">
+                <div class="flex-none w-72 bg-white organic-card shadow-lg hover:shadow-xl transition-all group">
+                    <div class="h-48 overflow-hidden organic-card">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/a5eb8ffbd0-91a7bbad48d529fe8de0.png" alt="Premium Christmas coffee blend in artisanal packaging, organic natural style" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-charcoal mb-2">Mélange Noël Épicé</h4>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-gold">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(127)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-warm-brown">24,90€</span>
+                            <button class="bg-gold text-charcoal px-4 py-2 rounded-full hover:bg-gold/90 transition-colors">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-none w-72 bg-white organic-card shadow-lg hover:shadow-xl transition-all group">
+                    <div class="h-48 overflow-hidden organic-card">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/9357f3417b-b40c2751108d9d0e7f36.png" alt="Premium Christmas tea blend with spices, artisanal organic packaging" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-charcoal mb-2">Thé Chai de Noël</h4>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-gold">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(89)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-warm-brown">19,90€</span>
+                            <button class="bg-gold text-charcoal px-4 py-2 rounded-full hover:bg-gold/90 transition-colors">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-none w-72 bg-white organic-card shadow-lg hover:shadow-xl transition-all group">
+                    <div class="h-48 overflow-hidden organic-card">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/ad9f24c411-54a90a5e622ca053e894.png" alt="Artisanal espresso beans premium quality, organic natural presentation" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-charcoal mb-2">Espresso Artisanal</h4>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-gold">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(156)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-warm-brown">29,90€</span>
+                            <button class="bg-gold text-charcoal px-4 py-2 rounded-full hover:bg-gold/90 transition-colors">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-none w-72 bg-white organic-card shadow-lg hover:shadow-xl transition-all group">
+                    <div class="h-48 overflow-hidden organic-card">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/571b230a34-84b17a3eddfd31b4160f.png" alt="Premium herbal tea collection, artisanal organic packaging, natural textures" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-charcoal mb-2">Infusion Réconfortante</h4>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-gold">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(73)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-warm-brown">16,90€</span>
+                            <button class="bg-gold text-charcoal px-4 py-2 rounded-full hover:bg-gold/90 transition-colors">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-none w-72 bg-white organic-card shadow-lg hover:shadow-xl transition-all group">
+                    <div class="h-48 overflow-hidden organic-card">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/58558820ad-1a2af9b7bd2c8bc55e1a.png" alt="Premium coffee gift set with artisanal packaging, organic natural style" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-charcoal mb-2">Coffret Découverte</h4>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-gold">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(94)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-warm-brown">49,90€</span>
+                            <button class="bg-gold text-charcoal px-4 py-2 rounded-full hover:bg-gold/90 transition-colors">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-none w-72 bg-white organic-card shadow-lg hover:shadow-xl transition-all group">
+                    <div class="h-48 overflow-hidden organic-card">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/f588a8a979-00bb575082f65878dad9.png" alt="Premium green tea collection, artisanal organic presentation, natural textures" />
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-charcoal mb-2">Thé Vert Premium</h4>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-gold">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(62)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-warm-brown">22,90€</span>
+                            <button class="bg-gold text-charcoal px-4 py-2 rounded-full hover:bg-gold/90 transition-colors">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer id="footer" class="bg-charcoal text-cream relative overflow-hidden">
+    <div class="absolute inset-0 opacity-5">
+        <div class="w-full h-full organic-shape bg-warm-brown"></div>
+    </div>
+    <div class="container mx-auto px-6 py-16 relative">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div>
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 bg-gold organic-shape flex items-center justify-center">
+                        <i class="fas fa-coffee text-charcoal"></i>
+                    </div>
+                    <h4 class="font-serif text-2xl font-bold">CaféNoël</h4>
+                </div>
+                <p class="text-cream/80 mb-6 leading-relaxed">
+                    Découvrez l'art du café et du thé artisanal avec nos collections soigneusement sélectionnées pour créer des moments d'exception.
+                </p>
+                <div class="flex space-x-4">
+                    <i class="fab fa-facebook text-xl hover:text-gold cursor-pointer transition-colors organic-shape"></i>
+                    <i class="fab fa-instagram text-xl hover:text-gold cursor-pointer transition-colors organic-shape"></i>
+                    <i class="fab fa-twitter text-xl hover:text-gold cursor-pointer transition-colors organic-shape"></i>
+                </div>
+            </div>
+            
+            <div>
+                <h5 class="font-serif text-xl font-semibold mb-6">Service Client</h5>
+                <ul class="space-y-3">
+                    <li><a href="#" class="text-cream/80 hover:text-gold transition-colors">Contact</a></li>
+                    <li><a href="#" class="text-cream/80 hover:text-gold transition-colors">Livraison</a></li>
+                    <li><a href="#" class="text-cream/80 hover:text-gold transition-colors">Retours</a></li>
+                    <li><a href="#" class="text-cream/80 hover:text-gold transition-colors">FAQ</a></li>
+                    <li><a href="#" class="text-cream/80 hover:text-gold transition-colors">Guide des tailles</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h5 class="font-serif text-xl font-semibold mb-6">Newsletter</h5>
+                <p class="text-cream/80 mb-4">Recevez nos dernières offres et nouveautés</p>
+                <div class="flex">
+                    <input type="email" placeholder="Votre email" class="flex-1 px-4 py-3 bg-cream/10 border border-cream/20 organic-card focus:outline-none focus:border-gold">
+                    <button class="bg-gold text-charcoal px-6 py-3 organic-card hover:bg-gold/90 transition-colors font-semibold">
+                        S'inscrire
+                    </button>
+                </div>
+                <div class="flex items-center space-x-4 mt-8">
+                    <i class="fab fa-cc-visa text-2xl text-cream/60"></i>
+                    <i class="fab fa-cc-mastercard text-2xl text-cream/60"></i>
+                    <i class="fab fa-paypal text-2xl text-cream/60"></i>
+                    <i class="fas fa-shield-alt text-2xl text-cream/60"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="border-t border-cream/20 mt-12 pt-8 text-center">
+            <p class="text-cream/60">© 2024 CaféNoël. Tous droits réservés. Créé avec passion pour les amateurs de café et thé.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+function createSnowflakes() {
+    const snowflakeChars = ['❄', '✨', '⭐'];
+    for(let i = 0; i < 15; i++) {
+        const snowflake = document.createElement('div');
+        snowflake.className = 'snowflake';
+        snowflake.innerHTML = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+        snowflake.style.left = Math.random() * 100 + '%';
+        snowflake.style.animationDelay = Math.random() * 8 + 's';
+        snowflake.style.fontSize = (Math.random() * 10 + 15) + 'px';
+        document.getElementById('hero').appendChild(snowflake);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', createSnowflakes);
+</script>
+
+</body>
+</html>
