@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Option B - Sticky CTA Sidebar</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --espresso: #2D2926;
+      --roast: #1A1A1A;
+      --crema: #F7F5F3;
+      --caramel: #C4956A;
+      --copper: #B87333;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --bg: #f5f0eb;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--espresso); }
+    h1, h2, h3 { font-family: 'DM Serif Display', serif; font-weight: 400; }
+
+    .demo-badge {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: linear-gradient(135deg, #059669, #2D5A4A);
+      color: white; text-align: center; padding: 12px; font-size: 14px; font-weight: 600;
+    }
+    .demo-badge span { opacity: 0.7; font-weight: 400; }
+
+    header {
+      background: white; padding: 16px 24px; display: flex; align-items: center;
+      justify-content: space-between; margin-top: 44px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-family: 'DM Serif Display', serif; font-size: 22px; }
+    .logo-icon { width: 36px; height: 36px; background: var(--espresso); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+
+    .breadcrumb { padding: 12px 24px; font-size: 13px; color: var(--muted); max-width: 1200px; margin: 0 auto; }
+    .breadcrumb a { color: var(--muted); text-decoration: none; }
+
+    /* === OPTION B : Image large + sidebar sticky fine === */
+    .product-layout {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+      display: grid; grid-template-columns: 1fr 320px; gap: 24px;
+    }
+
+    /* Left: Image + info scrollable */
+    .main-content {}
+
+    .product-image {
+      background: white; border-radius: 16px; overflow: hidden;
+      aspect-ratio: 4/3; max-height: 380px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; margin-bottom: 16px;
+    }
+    .badge-bio {
+      position: absolute; top: 12px; left: 12px;
+      background: #059669; color: white; padding: 4px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+    }
+
+    .product-header { margin-bottom: 16px; }
+    .product-name { font-size: 28px; margin-bottom: 8px; line-height: 1.15; }
+    .product-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+    .product-meta i { color: var(--caramel); }
+    .stars { color: #F59E0B; }
+
+    .flavor-notes { display: flex; gap: 6px; margin-bottom: 16px; }
+    .flavor-note { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; background: var(--espresso); color: white; }
+    .flavor-note.extra { background: var(--bg); color: var(--espresso); }
+
+    .description-card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 12px; }
+    .description-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .quick-info { display: flex; gap: 16px; margin-top: 12px; }
+    .quick-info-item { display: flex; align-items: center; gap: 6px; }
+    .quick-info-icon { width: 28px; height: 28px; background: var(--bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .quick-info-text { font-size: 12px; }
+    .quick-info-label { color: var(--muted); }
+    .quick-info-value { font-weight: 600; }
+
+    details { background: white; border-radius: 12px; margin-bottom: 8px; }
+    details summary {
+      padding: 14px 20px; cursor: pointer; font-weight: 600; font-size: 14px;
+      display: flex; align-items: center; justify-content: space-between; list-style: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary .icon { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+    details[open] summary .icon { transform: rotate(180deg); }
+    details .content { padding: 0 20px 20px; }
+
+    /* Right: Sticky sidebar */
+    .sidebar {
+      position: sticky; top: 60px; height: fit-content;
+    }
+    .sidebar-card {
+      background: white; border-radius: 16px; padding: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 2px solid var(--border);
+    }
+
+    .sidebar-price {
+      font-size: 36px; font-weight: 700; margin-bottom: 2px;
+    }
+    .sidebar-unit { font-size: 13px; color: var(--muted); }
+    .sidebar-kg { font-size: 12px; color: var(--muted); background: var(--bg); display: inline-block; padding: 2px 8px; border-radius: 4px; margin-top: 4px; }
+
+    .sidebar-formats { display: flex; flex-direction: column; gap: 6px; margin: 16px 0; }
+    .format-btn {
+      padding: 10px 14px; border: 2px solid var(--border); border-radius: 10px;
+      background: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; transition: all 0.2s;
+    }
+    .format-btn.active { border-color: var(--espresso); background: var(--espresso); color: white; }
+    .format-discount { font-size: 11px; font-weight: 600; color: #059669; }
+    .format-btn.active .format-discount { color: #6EE7B7; }
+
+    .sidebar-stock { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 12px; }
+    .stock-dot { width: 8px; height: 8px; border-radius: 50%; background: #059669; }
+
+    .sidebar-qty-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .qty-control {
+      display: flex; align-items: center; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+    }
+    .qty-control button { width: 36px; height: 40px; border: none; background: none; cursor: pointer; color: var(--muted); }
+    .qty-control span { width: 32px; text-align: center; font-weight: 700; }
+    .btn-add {
+      flex: 1;
+      background: linear-gradient(135deg, var(--caramel), var(--copper)); color: white;
+      border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer;
+      font-size: 15px; transition: all 0.2s;
+    }
+    .btn-add:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(196,149,106,0.4); }
+
+    .btn-fav {
+      width: 100%; padding: 10px; border: 2px solid var(--espresso); border-radius: 10px;
+      background: none; cursor: pointer; font-weight: 600; font-size: 14px; margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+    .btn-fav:hover { background: var(--espresso); color: white; }
+
+    .sidebar-shipping { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .sidebar-shipping i { color: var(--caramel); }
+
+    .fold-line {
+      max-width: 1200px; margin: 20px auto; padding: 0 24px;
+      border-bottom: 2px dashed var(--caramel); position: relative;
+    }
+    .fold-label {
+      position: absolute; right: 24px; top: -10px; background: var(--bg);
+      padding: 0 8px; font-size: 11px; color: var(--caramel); font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.1em;
+    }
+
+    @media (max-width: 768px) {
+      .product-layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-badge">
+    OPTION B : Sidebar sticky <span>| Image large + sidebar fine avec prix/CTA toujours visible</span>
+  </div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-mug-hot"></i></div>
+      La Brulerie
+    </div>
+    <div style="display:flex;gap:16px;color:var(--muted);">
+      <i class="fas fa-heart"></i>
+      <i class="fas fa-shopping-bag"></i>
+    </div>
+  </header>
+
+  <div class="breadcrumb">
+    <a href="#">Accueil</a> &rsaquo; <a href="#">Cafes</a> &rsaquo; <strong style="color:var(--espresso)">Ethiopie Yirgacheffe</strong>
+  </div>
+
+  <div class="product-layout">
+    <!-- Main content (scrollable) -->
+    <div class="main-content">
+      <div class="product-image">
+        <div class="badge-bio"><i class="fas fa-leaf"></i> BIO</div>
+        <div style="width:280px;height:280px;background:linear-gradient(135deg,#ebe3d9,#c9a86c);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:100px;">
+          &#9749;
+        </div>
+      </div>
+
+      <div class="product-header">
+        <h1 class="product-name">Ethiopie Yirgacheffe</h1>
+        <div class="product-meta">
+          <span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span>
+          <span style="font-weight:600;color:var(--espresso)">4.2</span>
+          <a href="#" style="color:var(--muted)">(38 avis)</a>
+          <span><i class="fas fa-map-marker-alt"></i> Ethiopie</span>
+          <span><i class="fas fa-fire"></i> Claire</span>
+        </div>
+      </div>
+
+      <div class="flavor-notes">
+        <span class="flavor-note">Jasmin</span>
+        <span class="flavor-note">Bergamote</span>
+        <span class="flavor-note extra">+2</span>
+      </div>
+
+      <!-- Fold line -->
+      <div style="border-bottom:2px dashed var(--caramel);position:relative;margin-bottom:16px;">
+        <span style="position:absolute;right:0;top:-10px;background:var(--bg);padding:0 8px;font-size:11px;color:var(--caramel);font-weight:600;text-transform:uppercase;letter-spacing:0.1em">&#8595; Scroll &#8595;</span>
+      </div>
+
+      <div class="description-card">
+        <h2 style="font-size:17px;margin-bottom:8px">L'essentiel</h2>
+        <p>Ne d'un terroir d'exception, ce cafe Yirgacheffe offre des notes florales et fruitees. Cultive entre 1800 et 2200m d'altitude par des petits producteurs ethiopiens.</p>
+        <div class="quick-info">
+          <div class="quick-info-item">
+            <div class="quick-info-icon">&#127757;</div>
+            <div class="quick-info-text">
+              <div class="quick-info-label">Origine</div>
+              <div class="quick-info-value">Ethiopie</div>
+            </div>
+          </div>
+          <div class="quick-info-item">
+            <div class="quick-info-icon">&#128293;</div>
+            <div class="quick-info-text">
+              <div class="quick-info-label">Torrefaction</div>
+              <div class="quick-info-value">Claire</div>
+            </div>
+          </div>
+          <div class="quick-info-item">
+            <div class="quick-info-icon">&#9749;</div>
+            <div class="quick-info-text">
+              <div class="quick-info-label">Ideal pour</div>
+              <div class="quick-info-value">Espresso / V60</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details>
+        <summary><span>&#128069; Profil degustatif</span><i class="fas fa-chevron-down icon"></i></summary>
+        <div class="content">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="width:80px;font-size:13px;color:var(--muted)">Acidite</span>
+              <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+                <div style="width:80%;height:100%;background:linear-gradient(to right,var(--caramel),var(--espresso));border-radius:4px"></div>
+              </div>
+              <span style="font-size:13px;color:var(--muted)">4/5</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="width:80px;font-size:13px;color:var(--muted)">Corps</span>
+              <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+                <div style="width:40%;height:100%;background:linear-gradient(to right,var(--caramel),var(--espresso));border-radius:4px"></div>
+              </div>
+              <span style="font-size:13px;color:var(--muted)">2/5</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="width:80px;font-size:13px;color:var(--muted)">Sucrosite</span>
+              <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+                <div style="width:80%;height:100%;background:linear-gradient(to right,var(--caramel),var(--espresso));border-radius:4px"></div>
+              </div>
+              <span style="font-size:13px;color:var(--muted)">4/5</span>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary><span>&#127757; Tracabilite</span><i class="fas fa-chevron-down icon"></i></summary>
+        <div class="content">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div style="display:flex;justify-content:space-between;padding:10px;background:var(--bg);border-radius:8px;font-size:13px">
+              <span style="color:var(--muted)">Process</span><span style="font-weight:600">Lave</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px;background:var(--bg);border-radius:8px;font-size:13px">
+              <span style="color:var(--muted)">Altitude</span><span style="font-weight:600">1800-2200m</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px;background:var(--bg);border-radius:8px;font-size:13px">
+              <span style="color:var(--muted)">Variete</span><span style="font-weight:600">Arabica</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px;background:var(--bg);border-radius:8px;font-size:13px">
+              <span style="color:var(--muted)">Recolte</span><span style="font-weight:600">2024</span>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary><span>&#9749; Preparation</span><i class="fas fa-chevron-down icon"></i></summary>
+        <div class="content">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+            <div style="text-align:center;padding:16px;background:var(--espresso);color:white;border-radius:12px">
+              <div style="font-size:24px;margin-bottom:4px">&#9749;</div>
+              <div style="font-weight:600;font-size:13px">Espresso</div>
+              <div style="font-size:11px;opacity:0.7;margin-top:4px">18g &rarr; 36ml</div>
+            </div>
+            <div style="text-align:center;padding:16px;background:var(--bg);border-radius:12px">
+              <div style="font-size:24px;margin-bottom:4px">&#128315;</div>
+              <div style="font-weight:600;font-size:13px">V60</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">15g / 250ml</div>
+            </div>
+            <div style="text-align:center;padding:16px;background:var(--bg);border-radius:12px">
+              <div style="font-size:24px;margin-bottom:4px">&#129482;</div>
+              <div style="font-weight:600;font-size:13px">French Press</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">30g / 500ml</div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Sticky sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-price">9.90&euro;</div>
+        <div class="sidebar-unit">pour 250g</div>
+        <div class="sidebar-kg">39.60&euro; / kg</div>
+
+        <div class="sidebar-formats">
+          <button class="format-btn active">
+            <span>250g</span><span>9.90&euro;</span>
+          </button>
+          <button class="format-btn">
+            <span>500g</span>
+            <span style="display:flex;align-items:center;gap:6px">17.90&euro; <span class="format-discount">-10%</span></span>
+          </button>
+          <button class="format-btn">
+            <span>1kg</span>
+            <span style="display:flex;align-items:center;gap:6px">32.90&euro; <span class="format-discount">-17%</span></span>
+          </button>
+        </div>
+
+        <div class="sidebar-stock">
+          <span class="stock-dot"></span>
+          <span style="color:#059669;font-weight:500">En stock</span>
+        </div>
+
+        <div class="sidebar-qty-row">
+          <div class="qty-control">
+            <button>-</button>
+            <span>1</span>
+            <button>+</button>
+          </div>
+          <button class="btn-add">Ajouter au panier</button>
+        </div>
+
+        <button class="btn-fav">
+          <i class="far fa-heart" style="margin-right:6px"></i> Ajouter aux favoris
+        </button>
+
+        <div class="sidebar-shipping">
+          <i class="fas fa-truck"></i>
+          <span>Livraison gratuite des 50&euro;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

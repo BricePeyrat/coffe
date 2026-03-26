@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layout V2 - Bento Grid</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --espresso: #2d1810;
+            --caramel: #c9a86c;
+            --crema: #f5f0eb;
+            --moka: #6b5344;
+            --latte: #ebe3d9;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--crema);
+            color: var(--espresso);
+            line-height: 1.6;
+        }
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--espresso);
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .container { max-width: 1600px; margin: 0 auto; padding: 80px 20px 40px; }
+
+        /* HERO */
+        .hero {
+            display: grid;
+            grid-template-columns: 480px 1fr;
+            gap: 40px;
+            margin-bottom: 32px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            min-height: 400px;
+        }
+        .hero-image {
+            background: linear-gradient(135deg, var(--latte), var(--caramel));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 120px;
+        }
+        .hero-content { padding: 40px 40px 40px 0; display: flex; flex-direction: column; justify-content: space-between; }
+        .breadcrumb { color: var(--moka); font-size: 14px; margin-bottom: 12px; }
+        h1 { font-size: 44px; font-weight: 700; margin-bottom: 12px; line-height: 1.1; }
+        .product-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .badge { background: var(--latte); padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; }
+        .badge.primary { background: var(--espresso); color: white; }
+        .description { color: var(--moka); font-size: 15px; line-height: 1.7; margin-bottom: 20px; }
+
+        /* Roast Highlight */
+        .roast-highlight {
+            background: linear-gradient(135deg, var(--espresso), var(--moka));
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .roast-icon { font-size: 44px; }
+        .roast-info { flex: 1; }
+        .roast-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 4px; }
+        .roast-date { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .roast-optimal { font-size: 13px; opacity: 0.85; }
+
+        /* BENTO GRID */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+        }
+        .bento-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid var(--latte);
+        }
+        .bento-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .col-4 { grid-column: span 4; }
+        .col-6 { grid-column: span 6; }
+        .col-12 { grid-column: span 12; }
+
+        /* Price Card */
+        .price-card { background: linear-gradient(135deg, var(--latte), white); border: 2px solid var(--caramel); }
+        .price-main { font-size: 38px; font-weight: 700; margin-bottom: 4px; }
+        .price-unit { font-size: 14px; color: var(--moka); margin-bottom: 10px; }
+        .price-per-kg { display: inline-block; background: white; padding: 4px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 16px; }
+        .format-options { display: grid; gap: 8px; margin-bottom: 14px; }
+        .format-btn {
+            padding: 12px;
+            border: 2px solid var(--latte);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .format-btn:hover { border-color: var(--caramel); }
+        .format-btn.active { border-color: var(--espresso); background: var(--espresso); color: white; }
+        .format-economy { font-size: 11px; color: #10b981; }
+        .format-btn.active .format-economy { color: #6ee7b7; }
+        .grind-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+        .grind-btn {
+            padding: 10px;
+            border: 2px solid var(--latte);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            font-size: 13px;
+        }
+        .grind-btn:hover { border-color: var(--caramel); }
+        .grind-btn.active { border-color: var(--espresso); background: var(--espresso); color: white; }
+        .cta-button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--espresso), var(--moka));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .cta-secondary {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            color: var(--espresso);
+            border: 2px solid var(--espresso);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Taste */
+        .taste-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .taste-label { min-width: 75px; font-weight: 500; font-size: 13px; color: var(--moka); }
+        .taste-bar { flex: 1; height: 7px; background: var(--latte); border-radius: 4px; overflow: hidden; }
+        .taste-fill { height: 100%; background: linear-gradient(90deg, var(--caramel), var(--espresso)); border-radius: 4px; }
+        .taste-value { min-width: 60px; font-size: 12px; color: var(--moka); text-align: right; }
+
+        /* Aroma */
+        .aroma-group { margin-bottom: 12px; }
+        .aroma-group h4 { font-size: 11px; font-weight: 600; color: var(--moka); text-transform: uppercase; margin-bottom: 8px; }
+        .aroma-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .aroma-tag { background: var(--latte); padding: 6px 12px; border-radius: 14px; font-size: 12px; font-weight: 500; }
+        .aroma-tag.dominant { background: var(--espresso); color: white; }
+
+        /* Trace */
+        .trace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .trace-item { display: flex; flex-direction: column; gap: 4px; }
+        .trace-label { font-size: 11px; font-weight: 600; color: var(--moka); text-transform: uppercase; }
+        .trace-value { font-size: 13px; font-weight: 500; }
+
+        /* Prep */
+        .prep-item { background: var(--latte); padding: 14px; border-radius: 8px; display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+        .prep-icon { font-size: 18px; }
+        .prep-name { font-weight: 600; font-size: 13px; }
+        .prep-details { font-size: 12px; color: var(--moka); }
+
+        /* Timeline */
+        .timeline-item { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+        .timeline-marker { min-width: 55px; background: var(--espresso); color: white; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 12px; text-align: center; }
+        .timeline-marker.optimal { background: var(--caramel); }
+        .timeline-title { font-weight: 600; font-size: 13px; }
+        .timeline-desc { font-size: 12px; color: var(--moka); }
+
+        /* Accords */
+        .accord-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+        .accord-icon { font-size: 22px; }
+        .accord-label { font-weight: 600; font-size: 13px; }
+        .accord-desc { font-size: 12px; color: var(--moka); }
+
+        /* Trust */
+        .trust-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .trust-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+        .trust-icon { width: 26px; height: 26px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+
+        @media (max-width: 1200px) {
+            .bento-grid { grid-template-columns: repeat(6, 1fr); }
+            .col-4 { grid-column: span 6; }
+        }
+        @media (max-width: 768px) {
+            .hero { grid-template-columns: 1fr; min-height: auto; }
+            .hero-image { height: 280px; }
+            .hero-content { padding: 24px; }
+            .bento-grid { grid-template-columns: 1fr; }
+            .col-4, .col-6, .col-12 { grid-column: span 1; }
+            .trace-grid, .trust-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Retour aux designs</a>
+
+    <div class="container">
+        <!-- HERO -->
+        <div class="hero">
+            <div class="hero-image">☕</div>
+            <div class="hero-content">
+                <div>
+                    <div class="breadcrumb">Café > Éthiopie > Yirgacheffe</div>
+                    <h1>Yirgacheffe Bio</h1>
+                    <div class="product-meta">
+                        <span class="badge">🇪🇹 Éthiopie • 1900-2200m</span>
+                        <span class="badge primary">SCA 86/100</span>
+                        <span class="badge">🌱 Bio</span>
+                        <span class="badge">🤝 Commerce Équitable</span>
+                    </div>
+                    <p class="description">Ce café d'exception révèle toute la finesse de la région de Yirgacheffe. Cultivé entre 1900 et 2200 mètres d'altitude, il développe des arômes floraux exceptionnels.</p>
+                </div>
+                <div class="roast-highlight">
+                    <div class="roast-icon">🔥</div>
+                    <div class="roast-info">
+                        <div class="roast-label">Torréfié le</div>
+                        <div class="roast-date">24 Décembre 2024</div>
+                        <div class="roast-optimal">Optimal: 31 Déc → 14 Jan</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BENTO GRID -->
+        <div class="bento-grid">
+            <!-- Prix & CTA -->
+            <div class="bento-card price-card col-4">
+                <h3 class="bento-title">💰 Commander</h3>
+                <div class="price-main">12,90 €</div>
+                <div class="price-unit">pour 250g</div>
+                <div class="price-per-kg">51,60 € / kg</div>
+                <div class="format-options">
+                    <button class="format-btn active"><span>250g</span><span>12,90 €</span></button>
+                    <button class="format-btn"><span>500g</span><span>23,90 € <span class="format-economy">-7%</span></span></button>
+                    <button class="format-btn"><span>1kg</span><span>44,90 € <span class="format-economy">-13%</span></span></button>
+                </div>
+                <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px; color: var(--moka);">Mouture</div>
+                <div class="grind-grid">
+                    <button class="grind-btn active">Grains</button>
+                    <button class="grind-btn">V60</button>
+                    <button class="grind-btn">Espresso</button>
+                    <button class="grind-btn">Piston</button>
+                </div>
+                <button class="cta-button">Ajouter au panier</button>
+                <button class="cta-secondary">♡ Favoris</button>
+            </div>
+
+            <!-- Profil Dégustatif -->
+            <div class="bento-card col-4">
+                <h3 class="bento-title">👅 Profil Dégustatif</h3>
+                <div class="taste-item"><span class="taste-label">Acidité</span><div class="taste-bar"><div class="taste-fill" style="width: 80%;"></div></div><span class="taste-value">Vive 4/5</span></div>
+                <div class="taste-item"><span class="taste-label">Corps</span><div class="taste-bar"><div class="taste-fill" style="width: 40%;"></div></div><span class="taste-value">Léger 2/5</span></div>
+                <div class="taste-item"><span class="taste-label">Sucrosité</span><div class="taste-bar"><div class="taste-fill" style="width: 80%;"></div></div><span class="taste-value">Élevée 4/5</span></div>
+                <div class="taste-item"><span class="taste-label">Finale</span><div class="taste-bar"><div class="taste-fill" style="width: 80%;"></div></div><span class="taste-value">Longue 4/5</span></div>
+            </div>
+
+            <!-- Notes Aromatiques -->
+            <div class="bento-card col-4">
+                <h3 class="bento-title">🌸 Notes Aromatiques</h3>
+                <div class="aroma-group"><h4>Dominantes</h4><div class="aroma-tags"><span class="aroma-tag dominant">Jasmin</span><span class="aroma-tag dominant">Bergamote</span></div></div>
+                <div class="aroma-group"><h4>Secondaires</h4><div class="aroma-tags"><span class="aroma-tag">Myrtille</span><span class="aroma-tag">Miel d'acacia</span></div></div>
+                <div class="aroma-group"><h4>Finale</h4><div class="aroma-tags"><span class="aroma-tag">Cacao fin</span></div></div>
+            </div>
+
+            <!-- Traçabilité -->
+            <div class="bento-card col-6">
+                <h3 class="bento-title">📍 Traçabilité</h3>
+                <div class="trace-grid">
+                    <div class="trace-item"><span class="trace-label">Coopérative</span><span class="trace-value">Yirgacheffe Coffee Farmers</span></div>
+                    <div class="trace-item"><span class="trace-label">Producteurs</span><span class="trace-value">600 familles</span></div>
+                    <div class="trace-item"><span class="trace-label">Récolte</span><span class="trace-value">Oct-Déc 2024</span></div>
+                    <div class="trace-item"><span class="trace-label">Séchage</span><span class="trace-value">Lits africains</span></div>
+                    <div class="trace-item"><span class="trace-label">Process</span><span class="trace-value">Lavé (Washed)</span></div>
+                    <div class="trace-item"><span class="trace-label">Variété</span><span class="trace-value">Heirloom</span></div>
+                </div>
+            </div>
+
+            <!-- Préparation -->
+            <div class="bento-card col-6">
+                <h3 class="bento-title">⚙️ Conseils de Préparation</h3>
+                <div class="prep-item"><div class="prep-icon">☕</div><div><div class="prep-name">V60 (Recommandé)</div><div class="prep-details">15g/250ml • 93°C • 2min30</div></div></div>
+                <div class="prep-item"><div class="prep-icon">☕</div><div><div class="prep-name">Espresso</div><div class="prep-details">18g • 25-30 secondes</div></div></div>
+                <div class="prep-item"><div class="prep-icon">☕</div><div><div class="prep-name">Cafetière Piston</div><div class="prep-details">60g/L • 4 minutes</div></div></div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="bento-card col-6">
+                <h3 class="bento-title">📅 Timeline de Dégustation</h3>
+                <div class="timeline-item"><div class="timeline-marker">J+3-7</div><div><div class="timeline-title">Arômes explosifs</div><div class="timeline-desc">Notes florales très prononcées</div></div></div>
+                <div class="timeline-item"><div class="timeline-marker optimal">J+7-21</div><div><div class="timeline-title">Équilibre optimal ⭐</div><div class="timeline-desc">Harmonie parfaite</div></div></div>
+                <div class="timeline-item"><div class="timeline-marker">J+21-45</div><div><div class="timeline-title">Rondeur accrue</div><div class="timeline-desc">Notes plus douces</div></div></div>
+            </div>
+
+            <!-- Accords -->
+            <div class="bento-card col-6">
+                <h3 class="bento-title">🍰 Suggestions d'Accords</h3>
+                <div class="accord-item"><div class="accord-icon">⭐</div><div><div class="accord-label">Idéal</div><div class="accord-desc">V60 le matin pour les arômes floraux</div></div></div>
+                <div class="accord-item"><div class="accord-icon">🥐</div><div><div class="accord-label">Accompagne</div><div class="accord-desc">Viennoiseries, croissant, brioche</div></div></div>
+                <div class="accord-item"><div class="accord-icon">⚠️</div><div><div class="accord-label">À éviter</div><div class="accord-desc">Lait (masque les arômes délicats)</div></div></div>
+            </div>
+
+            <!-- Trust -->
+            <div class="bento-card col-12" style="background: var(--latte);">
+                <div class="trust-grid">
+                    <div class="trust-item"><div class="trust-icon">🚚</div><span>Livraison gratuite dès 40€</span></div>
+                    <div class="trust-item"><div class="trust-icon">✓</div><span>Paiement sécurisé</span></div>
+                    <div class="trust-item"><div class="trust-icon">↻</div><span>Retours sous 14 jours</span></div>
+                    <div class="trust-item"><div class="trust-icon">★</div><span>4.9/5 sur 2.3k avis</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

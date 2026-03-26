@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layout V3 - Sections Progressives</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --espresso: #2d1810;
+            --caramel: #c9a86c;
+            --crema: #f5f0eb;
+            --moka: #6b5344;
+            --latte: #ebe3d9;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--crema);
+            color: var(--espresso);
+            line-height: 1.6;
+        }
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--espresso);
+            font-weight: 500;
+            z-index: 1000;
+        }
+
+        /* NAV STICKY */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background: white;
+            border-bottom: 2px solid var(--latte);
+            z-index: 100;
+            padding: 0 20px;
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 0;
+        }
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            color: var(--moka);
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .nav-link:hover { background: var(--latte); color: var(--espresso); }
+        .nav-link.active { background: var(--espresso); color: white; }
+
+        /* HERO */
+        .hero {
+            height: 65vh;
+            min-height: 450px;
+            background: linear-gradient(rgba(45,24,16,0.6), rgba(45,24,16,0.4)), linear-gradient(135deg, var(--espresso), var(--moka));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+        .hero-content { max-width: 800px; padding: 40px; }
+        .breadcrumb { font-size: 14px; margin-bottom: 16px; opacity: 0.9; }
+        .product-title { font-size: 56px; font-weight: 700; margin-bottom: 12px; line-height: 1.1; }
+        .product-subtitle { font-size: 18px; margin-bottom: 20px; opacity: 0.95; }
+        .hero-badges { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+        .badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .hero-cta { display: inline-flex; gap: 16px; }
+        .btn-primary {
+            padding: 16px 36px;
+            background: white;
+            color: var(--espresso);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn-secondary {
+            padding: 16px 36px;
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn-secondary:hover { background: white; color: var(--espresso); }
+
+        /* PURCHASE SECTION */
+        .section-purchase {
+            background: linear-gradient(135deg, var(--espresso), var(--moka));
+            color: white;
+            padding: 50px 20px;
+        }
+        .purchase-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 36px;
+            align-items: center;
+        }
+        .roast-highlight {
+            text-align: center;
+            padding: 28px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .roast-icon { font-size: 48px; margin-bottom: 12px; }
+        .roast-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 6px; }
+        .roast-date { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+        .roast-optimal { font-size: 14px; opacity: 0.85; }
+        .price-block { text-align: center; }
+        .price-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 6px; }
+        .price-main { font-size: 48px; font-weight: 700; margin-bottom: 6px; }
+        .price-details { font-size: 14px; opacity: 0.85; }
+        .quick-options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            padding: 14px 20px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+        .option-btn:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.5); }
+        .option-btn.active { background: white; color: var(--espresso); border-color: white; }
+        .cta-main {
+            width: 100%;
+            padding: 16px;
+            background: white;
+            color: var(--espresso);
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        /* SECTIONS */
+        .section { padding: 70px 20px; }
+        .section:nth-child(even) { background: white; }
+        .section-container { max-width: 1100px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 40px; }
+        .section-icon { font-size: 40px; margin-bottom: 12px; }
+        .section-title { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+        .section-subtitle { font-size: 16px; color: var(--moka); max-width: 550px; margin: 0 auto; }
+
+        /* Taste */
+        .taste-visual { max-width: 700px; margin: 0 auto; display: grid; gap: 20px; }
+        .taste-row { display: grid; grid-template-columns: 100px 1fr 90px; align-items: center; gap: 16px; }
+        .taste-label { font-weight: 600; color: var(--moka); }
+        .taste-bar { height: 10px; background: var(--latte); border-radius: 5px; overflow: hidden; }
+        .taste-fill { height: 100%; background: linear-gradient(90deg, var(--caramel), var(--espresso)); border-radius: 5px; }
+        .taste-value { font-weight: 600; text-align: right; }
+
+        /* Aroma */
+        .aroma-showcase { max-width: 800px; margin: 0 auto; }
+        .aroma-tier { margin-bottom: 28px; }
+        .tier-label { font-size: 13px; font-weight: 600; color: var(--moka); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; text-align: center; }
+        .tier-tags { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .aroma-tag { padding: 14px 28px; border-radius: 22px; font-size: 16px; font-weight: 500; }
+        .aroma-tag.dominant { background: var(--espresso); color: white; font-size: 20px; padding: 18px 36px; }
+        .aroma-tag.secondary { background: var(--latte); }
+        .aroma-tag.finale { background: var(--caramel); color: white; }
+
+        /* Trace */
+        .trace-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 900px; margin: 0 auto; }
+        .trace-card { background: var(--latte); padding: 24px; border-radius: 12px; text-align: center; }
+        .trace-icon { font-size: 32px; margin-bottom: 10px; }
+        .trace-label { font-size: 12px; font-weight: 600; color: var(--moka); text-transform: uppercase; margin-bottom: 6px; }
+        .trace-value { font-size: 14px; font-weight: 600; }
+
+        /* Prep */
+        .prep-showcase { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 900px; margin: 0 auto; }
+        .prep-card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            text-align: center;
+            border: 2px solid var(--latte);
+        }
+        .prep-card.recommended { border-color: var(--espresso); background: linear-gradient(135deg, var(--latte), white); }
+        .prep-icon { font-size: 40px; margin-bottom: 12px; }
+        .prep-name { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+        .prep-badge { display: inline-block; background: var(--espresso); color: white; padding: 4px 12px; border-radius: 10px; font-size: 11px; margin-bottom: 10px; }
+        .prep-details { font-size: 13px; color: var(--moka); line-height: 1.7; }
+
+        /* Timeline */
+        .timeline-flow { max-width: 800px; margin: 0 auto; }
+        .timeline-point { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; margin-bottom: 36px; }
+        .timeline-content-left { text-align: right; }
+        .timeline-content-right { text-align: left; }
+        .timeline-marker {
+            width: 90px;
+            height: 90px;
+            background: var(--espresso);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .timeline-marker.optimal { background: var(--caramel); width: 110px; height: 110px; font-size: 17px; }
+        .timeline-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+        .timeline-desc { font-size: 14px; color: var(--moka); }
+
+        /* Accords */
+        .accords-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 900px; margin: 0 auto; }
+        .accord-card { background: white; padding: 28px; border-radius: 14px; text-align: center; border: 2px solid var(--latte); }
+        .accord-card.ideal { border-color: #10b981; background: linear-gradient(135deg, rgba(16,185,129,0.1), white); }
+        .accord-card.avoid { border-color: #ef4444; background: linear-gradient(135deg, rgba(239,68,68,0.1), white); }
+        .accord-icon { font-size: 48px; margin-bottom: 12px; }
+        .accord-label { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+        .accord-desc { font-size: 13px; color: var(--moka); }
+
+        /* Footer CTA */
+        .footer-cta { background: linear-gradient(135deg, var(--espresso), var(--moka)); color: white; padding: 50px 20px; text-align: center; }
+        .footer-cta h2 { font-size: 36px; margin-bottom: 12px; }
+        .footer-cta p { font-size: 16px; margin-bottom: 28px; opacity: 0.9; }
+
+        @media (max-width: 1024px) {
+            .purchase-container, .trace-grid, .prep-showcase, .accords-grid { grid-template-columns: 1fr; }
+            .timeline-point { grid-template-columns: 1fr; }
+            .timeline-content-left { text-align: center; }
+            .timeline-content-right { text-align: center; }
+            .timeline-marker { margin: 0 auto; }
+        }
+        @media (max-width: 768px) {
+            .product-title { font-size: 36px; }
+            .section-title { font-size: 26px; }
+            .taste-row { grid-template-columns: 1fr; gap: 6px; }
+            .taste-value { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Retour aux designs</a>
+
+    <!-- NAV STICKY -->
+    <nav class="sticky-nav">
+        <div class="nav-container">
+            <a href="#hero" class="nav-link active">Vue d'ensemble</a>
+            <a href="#purchase" class="nav-link">Commander</a>
+            <a href="#taste" class="nav-link">Profil</a>
+            <a href="#aroma" class="nav-link">Arômes</a>
+            <a href="#trace" class="nav-link">Traçabilité</a>
+            <a href="#prep" class="nav-link">Préparation</a>
+            <a href="#timeline" class="nav-link">Timeline</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="hero" class="hero">
+        <div class="hero-content">
+            <div class="breadcrumb">Café > Éthiopie > Yirgacheffe</div>
+            <h1 class="product-title">Yirgacheffe Bio</h1>
+            <p class="product-subtitle">🇪🇹 Éthiopie • 1900-2200m • Torréfaction artisanale</p>
+            <div class="hero-badges">
+                <span class="badge">SCA 86/100</span>
+                <span class="badge">🌱 Bio Certifié</span>
+                <span class="badge">🤝 Commerce Équitable</span>
+            </div>
+            <div class="hero-cta">
+                <a href="#purchase" class="btn-primary">Commander 12,90€</a>
+                <a href="#taste" class="btn-secondary">Découvrir</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- PURCHASE SECTION -->
+    <section id="purchase" class="section-purchase">
+        <div class="purchase-container">
+            <div class="roast-highlight">
+                <div class="roast-icon">🔥</div>
+                <div class="roast-label">Torréfié le</div>
+                <div class="roast-date">24 Déc 2024</div>
+                <div class="roast-optimal">Optimal: 31 Déc → 14 Jan</div>
+            </div>
+            <div class="price-block">
+                <div class="price-label">À partir de</div>
+                <div class="price-main">12,90€</div>
+                <div class="price-details">250g • 51,60€/kg</div>
+            </div>
+            <div class="quick-options">
+                <button class="option-btn active"><span>250g - Grains</span><span>12,90€</span></button>
+                <button class="option-btn"><span>500g - Grains</span><span>23,90€ (-7%)</span></button>
+                <button class="option-btn"><span>1kg - Grains</span><span>44,90€ (-13%)</span></button>
+                <button class="cta-main">Ajouter au panier</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- TASTE -->
+    <section id="taste" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-icon">👅</div>
+                <h2 class="section-title">Profil Dégustatif</h2>
+                <p class="section-subtitle">Un café léger et floral, parfait pour la méthode douce</p>
+            </div>
+            <div class="taste-visual">
+                <div class="taste-row"><span class="taste-label">Acidité</span><div class="taste-bar"><div class="taste-fill" style="width: 80%;"></div></div><span class="taste-value">Vive (4/5)</span></div>
+                <div class="taste-row"><span class="taste-label">Corps</span><div class="taste-bar"><div class="taste-fill" style="width: 40%;"></div></div><span class="taste-value">Léger (2/5)</span></div>
+                <div class="taste-row"><span class="taste-label">Sucrosité</span><div class="taste-bar"><div class="taste-fill" style="width: 80%;"></div></div><span class="taste-value">Élevée (4/5)</span></div>
+                <div class="taste-row"><span class="taste-label">Finale</span><div class="taste-bar"><div class="taste-fill" style="width: 80%;"></div></div><span class="taste-value">Longue (4/5)</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AROMA -->
+    <section id="aroma" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-icon">🌸</div>
+                <h2 class="section-title">Notes Aromatiques</h2>
+                <p class="section-subtitle">Une explosion florale unique de la région de Yirgacheffe</p>
+            </div>
+            <div class="aroma-showcase">
+                <div class="aroma-tier"><div class="tier-label">Notes Dominantes</div><div class="tier-tags"><span class="aroma-tag dominant">Jasmin</span><span class="aroma-tag dominant">Bergamote</span></div></div>
+                <div class="aroma-tier"><div class="tier-label">Notes Secondaires</div><div class="tier-tags"><span class="aroma-tag secondary">Myrtille</span><span class="aroma-tag secondary">Miel d'acacia</span></div></div>
+                <div class="aroma-tier"><div class="tier-label">En Finale</div><div class="tier-tags"><span class="aroma-tag finale">Cacao fin</span></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRACE -->
+    <section id="trace" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-icon">📍</div>
+                <h2 class="section-title">Traçabilité Complète</h2>
+                <p class="section-subtitle">De la cerise à votre tasse, chaque étape est documentée</p>
+            </div>
+            <div class="trace-grid">
+                <div class="trace-card"><div class="trace-icon">🏔️</div><div class="trace-label">Altitude</div><div class="trace-value">1900-2200m</div></div>
+                <div class="trace-card"><div class="trace-icon">👨‍🌾</div><div class="trace-label">Coopérative</div><div class="trace-value">Yirgacheffe Coffee Farmers</div></div>
+                <div class="trace-card"><div class="trace-icon">👥</div><div class="trace-label">Producteurs</div><div class="trace-value">600 familles</div></div>
+                <div class="trace-card"><div class="trace-icon">🌾</div><div class="trace-label">Récolte</div><div class="trace-value">Oct-Déc 2024</div></div>
+                <div class="trace-card"><div class="trace-icon">☀️</div><div class="trace-label">Séchage</div><div class="trace-value">Lits africains</div></div>
+                <div class="trace-card"><div class="trace-icon">💧</div><div class="trace-label">Process</div><div class="trace-value">Lavé (Washed)</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PREP -->
+    <section id="prep" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-icon">⚙️</div>
+                <h2 class="section-title">Comment le Préparer</h2>
+                <p class="section-subtitle">Trois méthodes pour révéler son potentiel</p>
+            </div>
+            <div class="prep-showcase">
+                <div class="prep-card recommended"><div class="prep-icon">☕</div><div class="prep-name">V60</div><div class="prep-badge">Recommandé</div><div class="prep-details">15g pour 250ml<br>Eau à 93°C<br>Extraction 2min30</div></div>
+                <div class="prep-card"><div class="prep-icon">☕</div><div class="prep-name">Espresso</div><div class="prep-details">18g de café<br>Extraction 25-30s<br>Notes intenses</div></div>
+                <div class="prep-card"><div class="prep-icon">☕</div><div class="prep-name">Piston</div><div class="prep-details">60g par litre<br>Infusion 4 minutes<br>Corps développé</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section id="timeline" class="section">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-icon">📅</div>
+                <h2 class="section-title">Timeline de Dégustation</h2>
+                <p class="section-subtitle">Comment le café évolue après la torréfaction</p>
+            </div>
+            <div class="timeline-flow">
+                <div class="timeline-point">
+                    <div class="timeline-content-left"><div class="timeline-title">Arômes Explosifs</div><div class="timeline-desc">Notes florales très prononcées, acidité vive</div></div>
+                    <div class="timeline-marker">J+3-7</div>
+                    <div class="timeline-content-right"></div>
+                </div>
+                <div class="timeline-point">
+                    <div class="timeline-content-left"></div>
+                    <div class="timeline-marker optimal">J+7-21<br>⭐</div>
+                    <div class="timeline-content-right"><div class="timeline-title">Équilibre Optimal</div><div class="timeline-desc">Harmonie parfaite entre tous les arômes</div></div>
+                </div>
+                <div class="timeline-point">
+                    <div class="timeline-content-left"><div class="timeline-title">Rondeur Accrue</div><div class="timeline-desc">Développement de la sucrosité, notes douces</div></div>
+                    <div class="timeline-marker">J+21-45</div>
+                    <div class="timeline-content-right"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER CTA -->
+    <section class="footer-cta">
+        <h2>Prêt à Découvrir ce Café ?</h2>
+        <p>Torréfié à la commande • Livraison gratuite dès 40€ • Satisfaction garantie</p>
+        <a href="#purchase" class="btn-primary">Commander maintenant - 12,90€</a>
+    </section>
+</body>
+</html>

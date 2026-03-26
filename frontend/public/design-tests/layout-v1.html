@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layout V1 - Sidebar Sticky 60/40</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --espresso: #2d1810;
+            --caramel: #c9a86c;
+            --crema: #f5f0eb;
+            --moka: #6b5344;
+            --latte: #ebe3d9;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--crema);
+            color: var(--espresso);
+            line-height: 1.6;
+        }
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--espresso);
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 50px;
+        }
+
+        /* MAIN CONTENT */
+        .main-content { padding-right: 20px; }
+        .breadcrumb { color: var(--moka); font-size: 14px; margin-bottom: 20px; }
+        .product-header { margin-bottom: 28px; }
+        h1 { font-size: 42px; font-weight: 700; margin-bottom: 12px; line-height: 1.2; }
+        .product-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+        .badge { background: var(--latte); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+        .badge.primary { background: var(--espresso); color: white; }
+
+        .gallery {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        .main-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, var(--latte), var(--caramel));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 100px;
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .section-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+        /* Taste Profile */
+        .taste-item { display: flex; align-items: center; margin-bottom: 12px; }
+        .taste-label { min-width: 90px; font-weight: 500; color: var(--moka); font-size: 14px; }
+        .taste-bar { flex: 1; height: 8px; background: var(--latte); border-radius: 4px; margin: 0 12px; overflow: hidden; }
+        .taste-fill { height: 100%; background: linear-gradient(90deg, var(--caramel), var(--espresso)); border-radius: 4px; }
+        .taste-value { min-width: 70px; font-size: 13px; color: var(--moka); text-align: right; }
+
+        /* Aroma */
+        .aroma-group { margin-bottom: 12px; }
+        .aroma-label { font-size: 12px; font-weight: 600; color: var(--moka); text-transform: uppercase; margin-bottom: 8px; }
+        .aroma-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .aroma-tag { background: var(--latte); padding: 6px 14px; border-radius: 16px; font-size: 13px; }
+        .aroma-tag.dominant { background: var(--espresso); color: white; }
+
+        /* Trace */
+        .trace-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--latte); font-size: 14px; }
+        .trace-row:last-child { border: none; }
+        .trace-label { color: var(--moka); }
+        .trace-value { font-weight: 500; }
+
+        /* Timeline */
+        .timeline-item { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+        .timeline-marker { min-width: 60px; padding: 6px 10px; background: var(--espresso); color: white; border-radius: 6px; font-weight: 600; font-size: 13px; text-align: center; }
+        .timeline-marker.optimal { background: var(--caramel); }
+        .timeline-title { font-weight: 600; font-size: 14px; }
+        .timeline-desc { font-size: 13px; color: var(--moka); }
+
+        /* SIDEBAR STICKY */
+        .sidebar { position: sticky; top: 100px; height: fit-content; }
+        .purchase-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+            border: 2px solid var(--latte);
+        }
+
+        /* Roast Date */
+        .roast-date {
+            background: linear-gradient(135deg, var(--espresso), var(--moka));
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .roast-date-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 6px; }
+        .roast-date-value { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .roast-date-optimal { font-size: 13px; opacity: 0.85; }
+
+        /* Price */
+        .price-section { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 2px solid var(--latte); }
+        .price-main { font-size: 36px; font-weight: 700; margin-bottom: 4px; }
+        .price-unit { font-size: 14px; color: var(--moka); }
+        .price-per-kg { display: inline-block; background: var(--latte); padding: 4px 12px; border-radius: 6px; font-size: 13px; margin-top: 8px; }
+
+        /* Options */
+        .option-label { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--moka); }
+        .option-buttons { display: grid; gap: 8px; margin-bottom: 20px; }
+        .option-btn {
+            padding: 14px;
+            border: 2px solid var(--latte);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+        }
+        .option-btn:hover { border-color: var(--caramel); }
+        .option-btn.active { border-color: var(--espresso); background: var(--espresso); color: white; }
+        .option-economy { font-size: 12px; color: #10b981; }
+        .option-btn.active .option-economy { color: #6ee7b7; }
+
+        .grind-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+        .grind-btn {
+            padding: 12px;
+            border: 2px solid var(--latte);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .grind-btn:hover { border-color: var(--caramel); }
+        .grind-btn.active { border-color: var(--espresso); background: var(--espresso); color: white; }
+
+        .cta-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--caramel), #b89960);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .cta-button:hover { transform: translateY(-2px); }
+        .cta-secondary {
+            width: 100%;
+            padding: 14px;
+            background: white;
+            color: var(--espresso);
+            border: 2px solid var(--espresso);
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .trust-badges { margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--latte); }
+        .trust-item { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 14px; }
+        .trust-icon { width: 24px; height: 24px; background: var(--latte); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+
+        @media (max-width: 1024px) {
+            .container { grid-template-columns: 1fr; }
+            .sidebar { position: relative; top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Retour aux designs</a>
+
+    <div class="container">
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <div class="breadcrumb">Café > Éthiopie > Yirgacheffe</div>
+            <div class="product-header">
+                <h1>Yirgacheffe Bio</h1>
+                <div class="product-meta">
+                    <span class="badge">🇪🇹 Éthiopie • 1900-2200m</span>
+                    <span class="badge primary">SCA 86/100</span>
+                    <span class="badge">🌱 Bio</span>
+                    <span class="badge">🤝 Commerce Équitable</span>
+                </div>
+            </div>
+
+            <div class="gallery"><div class="main-image">☕</div></div>
+
+            <div class="info-section">
+                <h2 class="section-title">☕ Description</h2>
+                <p style="color: var(--moka);">Ce café d'exception révèle toute la finesse de la région de Yirgacheffe. Cultivé entre 1900 et 2200 mètres d'altitude, il bénéficie d'un terroir unique. La torréfaction claire (Filter Roast) préserve ses notes florales délicates.</p>
+            </div>
+
+            <div class="info-section">
+                <h2 class="section-title">👅 Profil Dégustatif</h2>
+                <div class="taste-item"><span class="taste-label">Acidité</span><div class="taste-bar"><div class="taste-fill" style="width: 80%;"></div></div><span class="taste-value">Vive (4/5)</span></div>
+                <div class="taste-item"><span class="taste-label">Corps</span><div class="taste-bar"><div class="taste-fill" style="width: 40%;"></div></div><span class="taste-value">Léger (2/5)</span></div>
+                <div class="taste-item"><span class="taste-label">Sucrosité</span><div class="taste-bar"><div class="taste-fill" style="width: 80%;"></div></div><span class="taste-value">Élevée (4/5)</span></div>
+                <div class="taste-item"><span class="taste-label">Finale</span><div class="taste-bar"><div class="taste-fill" style="width: 80%;"></div></div><span class="taste-value">Longue (4/5)</span></div>
+            </div>
+
+            <div class="info-section">
+                <h2 class="section-title">🌸 Notes Aromatiques</h2>
+                <div class="aroma-group"><div class="aroma-label">Dominantes</div><div class="aroma-tags"><span class="aroma-tag dominant">Jasmin</span><span class="aroma-tag dominant">Bergamote</span></div></div>
+                <div class="aroma-group"><div class="aroma-label">Secondaires</div><div class="aroma-tags"><span class="aroma-tag">Myrtille</span><span class="aroma-tag">Miel d'acacia</span></div></div>
+                <div class="aroma-group"><div class="aroma-label">Finale</div><div class="aroma-tags"><span class="aroma-tag">Cacao fin</span></div></div>
+            </div>
+
+            <div class="info-section">
+                <h2 class="section-title">📍 Traçabilité</h2>
+                <div class="trace-row"><span class="trace-label">Coopérative</span><span class="trace-value">Yirgacheffe Coffee Farmers (600 producteurs)</span></div>
+                <div class="trace-row"><span class="trace-label">Récolte</span><span class="trace-value">Oct-Déc 2024</span></div>
+                <div class="trace-row"><span class="trace-label">Séchage</span><span class="trace-value">Lits africains</span></div>
+                <div class="trace-row"><span class="trace-label">Process</span><span class="trace-value">Lavé (Washed)</span></div>
+                <div class="trace-row"><span class="trace-label">Torréfaction</span><span class="trace-value">Claire (Filter Roast)</span></div>
+            </div>
+
+            <div class="info-section">
+                <h2 class="section-title">📅 Timeline de Dégustation</h2>
+                <div class="timeline-item"><div class="timeline-marker">J+3-7</div><div><div class="timeline-title">Arômes explosifs</div><div class="timeline-desc">Notes florales très prononcées</div></div></div>
+                <div class="timeline-item"><div class="timeline-marker optimal">J+7-21</div><div><div class="timeline-title">Équilibre optimal ⭐</div><div class="timeline-desc">Harmonie parfaite des arômes</div></div></div>
+                <div class="timeline-item"><div class="timeline-marker">J+21-45</div><div><div class="timeline-title">Rondeur accrue</div><div class="timeline-desc">Notes plus douces</div></div></div>
+            </div>
+
+            <div class="info-section">
+                <h2 class="section-title">⚙️ Conseils de Préparation</h2>
+                <div class="trace-row"><span class="trace-label">V60 (Recommandé)</span><span class="trace-value">15g/250ml • 93°C</span></div>
+                <div class="trace-row"><span class="trace-label">Espresso</span><span class="trace-value">18g • 25-30s</span></div>
+                <div class="trace-row"><span class="trace-label">Piston</span><span class="trace-value">60g/L • 4min</span></div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR STICKY -->
+        <aside class="sidebar">
+            <div class="purchase-card">
+                <div class="roast-date">
+                    <div class="roast-date-label">🔥 Torréfié le</div>
+                    <div class="roast-date-value">24 Décembre 2024</div>
+                    <div class="roast-date-optimal">Optimal: 31 Déc → 14 Jan</div>
+                </div>
+
+                <div class="price-section">
+                    <div class="price-main">12,90 €</div>
+                    <div class="price-unit">pour 250g</div>
+                    <div class="price-per-kg">51,60 € / kg</div>
+                </div>
+
+                <div class="option-label">Format</div>
+                <div class="option-buttons">
+                    <button class="option-btn active"><span>250g</span><span>12,90 €</span></button>
+                    <button class="option-btn"><span>500g</span><span>23,90 € <span class="option-economy">-7%</span></span></button>
+                    <button class="option-btn"><span>1kg</span><span>44,90 € <span class="option-economy">-13%</span></span></button>
+                </div>
+
+                <div class="option-label">Mouture</div>
+                <div class="grind-grid">
+                    <button class="grind-btn active">Grains</button>
+                    <button class="grind-btn">V60</button>
+                    <button class="grind-btn">Espresso</button>
+                    <button class="grind-btn">Piston</button>
+                </div>
+
+                <button class="cta-button">Ajouter au panier</button>
+                <button class="cta-secondary">♡ Ajouter aux favoris</button>
+
+                <div class="trust-badges">
+                    <div class="trust-item"><div class="trust-icon">🚚</div><span>Livraison gratuite dès 40€</span></div>
+                    <div class="trust-item"><div class="trust-icon">✓</div><span>Paiement sécurisé</span></div>
+                    <div class="trust-item"><div class="trust-icon">↻</div><span>Retours sous 14 jours</span></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</body>
+</html>

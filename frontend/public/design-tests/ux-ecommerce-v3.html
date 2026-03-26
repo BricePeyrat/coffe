@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UX E-commerce V3 - Technique Connaisseurs</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0a0806;
+            --surface: #1a1410;
+            --border: #2d1810;
+            --accent: #c9a86c;
+            --text: #f5f0eb;
+            --muted: #999;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--surface);
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--accent);
+            font-weight: 500;
+            z-index: 1000;
+            border: 1px solid var(--border);
+        }
+
+        /* Header Bar */
+        .header-bar {
+            background: var(--surface);
+            border-bottom: 2px solid var(--border);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .product-meta {
+            display: flex;
+            gap: 24px;
+        }
+        .meta-item { display: flex; flex-direction: column; gap: 4px; }
+        .meta-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); font-weight: 600; }
+        .meta-value { font-family: 'SF Mono', monospace; font-size: 14px; font-weight: 600; }
+        .cert-badges { display: flex; gap: 8px; }
+        .cert-badge {
+            padding: 6px 12px;
+            background: var(--border);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 50px;
+        }
+
+        /* Sidebar */
+        .sidebar { position: sticky; top: 40px; height: fit-content; }
+        .product-image-box {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 24px;
+        }
+        .product-visual {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, var(--border), var(--surface));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            border: 1px solid #3d2810;
+        }
+
+        .tech-specs {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .spec-title { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 16px; font-weight: 700; }
+        .spec-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .spec-row:last-child { border: none; }
+        .spec-label { font-size: 13px; color: var(--muted); }
+        .spec-value { font-family: 'SF Mono', monospace; font-weight: 600; font-size: 13px; }
+
+        .purchase-box {
+            background: linear-gradient(135deg, var(--accent), #b89960);
+            border-radius: 12px;
+            padding: 28px;
+            color: #1a1410;
+        }
+        .price-large { font-family: 'SF Mono', monospace; font-size: 42px; font-weight: 700; margin-bottom: 8px; }
+        .price-detail { font-size: 14px; opacity: 0.8; margin-bottom: 24px; }
+        .config-section { margin-bottom: 20px; }
+        .config-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 8px; display: block; }
+        .config-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .config-btn {
+            padding: 12px;
+            background: rgba(26,20,16,0.3);
+            border: 2px solid rgba(26,20,16,0.4);
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            color: #1a1410;
+        }
+        .config-btn.active { background: #1a1410; border-color: #1a1410; color: var(--accent); }
+        .btn-purchase {
+            width: 100%;
+            padding: 18px;
+            background: #1a1410;
+            color: var(--accent);
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Main Content */
+        .main-content h1 { font-size: 48px; margin-bottom: 12px; }
+        .product-subtitle { font-size: 18px; color: var(--accent); font-weight: 600; margin-bottom: 24px; }
+        .rating-box {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+        .stars { color: var(--accent); font-size: 18px; }
+        .rating-stats { font-family: 'SF Mono', monospace; font-size: 13px; color: var(--muted); }
+        .score-sca { margin-left: auto; padding: 8px 16px; background: var(--border); border-radius: 6px; font-family: 'SF Mono', monospace; font-weight: 700; color: var(--accent); }
+
+        /* Alert */
+        .alert-critical {
+            background: linear-gradient(135deg, #ff6f00, #e65100);
+            border-left: 4px solid #bf360c;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 32px;
+        }
+        .alert-title { font-weight: 700; font-size: 16px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .alert-table { background: rgba(0,0,0,0.2); border-radius: 6px; overflow: hidden; }
+        .alert-row { display: grid; grid-template-columns: 120px 1fr; padding: 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .alert-row:last-child { border: none; }
+        .alert-label { font-family: 'SF Mono', monospace; font-size: 12px; font-weight: 600; }
+        .alert-value { font-size: 13px; }
+        .optimal-mark { display: inline-block; padding: 2px 8px; background: #4caf50; border-radius: 3px; font-size: 11px; font-weight: 700; margin-left: 8px; }
+
+        /* Sections */
+        .content-section { margin-bottom: 48px; }
+        .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+        .section-icon { font-size: 28px; }
+        .section-title { font-size: 28px; }
+
+        /* Data Cards */
+        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .data-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .data-card-title { font-size: 14px; color: var(--accent); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
+
+        .metric { margin-bottom: 20px; }
+        .metric:last-child { margin-bottom: 0; }
+        .metric-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .metric-name { font-weight: 600; font-size: 14px; }
+        .metric-score { font-family: 'SF Mono', monospace; font-weight: 700; color: var(--accent); }
+        .metric-bar-container { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+        .metric-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #b89960); border-radius: 3px; }
+        .metric-note { font-size: 11px; color: var(--muted); font-family: 'SF Mono', monospace; }
+
+        /* Aroma Chart */
+        .aroma-chart {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+        }
+        .aroma-level-section { margin-bottom: 20px; }
+        .level-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .level-number { width: 28px; height: 28px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #1a1410; }
+        .level-name { font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+        .aroma-list { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 40px; }
+        .aroma-chip { padding: 8px 14px; background: var(--border); border: 1px solid #3d2810; border-radius: 6px; font-size: 13px; font-family: 'SF Mono', monospace; }
+        .aroma-chip.dominant { background: var(--accent); color: #1a1410; border-color: var(--accent); font-weight: 600; }
+
+        /* Brewing Matrix */
+        .matrix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .method-card {
+            background: var(--border);
+            border: 2px solid #3d2810;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .method-card.recommended { border-color: var(--accent); background: linear-gradient(135deg, var(--border), #3d2810); }
+        .method-header-row { display: flex; justify-content: space-between; margin-bottom: 12px; }
+        .method-name-tech { font-weight: 700; font-size: 16px; }
+        .recommended-badge { padding: 4px 10px; background: var(--accent); color: #1a1410; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+        .param-row { display: grid; grid-template-columns: 80px 1fr; padding: 6px 0; border-bottom: 1px solid #3d2810; font-size: 13px; }
+        .param-row:last-child { border: none; }
+        .param-label { color: var(--muted); }
+        .param-value { font-weight: 600; }
+        .warning-label { color: #ff6f00; font-weight: 700; font-size: 12px; margin-top: 12px; text-transform: uppercase; }
+
+        /* Trace Grid */
+        .trace-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .trace-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .trace-icon-large { font-size: 36px; margin-bottom: 12px; }
+        .trace-key { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 8px; font-weight: 700; }
+        .trace-data { font-family: 'SF Mono', monospace; font-size: 13px; font-weight: 600; line-height: 1.6; }
+
+        @media (max-width: 1200px) {
+            .container { grid-template-columns: 1fr; }
+            .sidebar { position: relative; }
+            .data-grid, .matrix-grid, .trace-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Retour aux designs</a>
+
+    <!-- Header Bar -->
+    <div class="header-bar">
+        <div class="product-meta">
+            <div class="meta-item">
+                <div class="meta-label">Lot #</div>
+                <div class="meta-value">ETH-2024-YRG-086</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Récolte</div>
+                <div class="meta-value">OCT-DEC 2024</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Altitude</div>
+                <div class="meta-value">2000m</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Process</div>
+                <div class="meta-value">WASHED</div>
+            </div>
+        </div>
+        <div class="cert-badges">
+            <span class="cert-badge">Bio</span>
+            <span class="cert-badge">SCA 86</span>
+            <span class="cert-badge">Fair Trade</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="product-image-box">
+                <div class="product-visual">☕</div>
+            </div>
+
+            <div class="tech-specs">
+                <div class="spec-title">Spécifications Techniques</div>
+                <div class="spec-row"><span class="spec-label">Variété</span><span class="spec-value">Heirloom</span></div>
+                <div class="spec-row"><span class="spec-label">Process</span><span class="spec-value">Fully Washed</span></div>
+                <div class="spec-row"><span class="spec-label">Station</span><span class="spec-value">Gedeb</span></div>
+                <div class="spec-row"><span class="spec-label">Séchage</span><span class="spec-value">Lits africains</span></div>
+                <div class="spec-row"><span class="spec-label">Torréfaction</span><span class="spec-value">Filter Roast</span></div>
+            </div>
+
+            <div class="purchase-box">
+                <div class="price-large">12,90 €</div>
+                <div class="price-detail">250g • 51,60 €/kg</div>
+                <div class="config-section">
+                    <label class="config-label">Grammage</label>
+                    <div class="config-options">
+                        <div class="config-btn active">250g</div>
+                        <div class="config-btn">500g</div>
+                        <div class="config-btn">1kg</div>
+                        <div class="config-btn">2kg</div>
+                    </div>
+                </div>
+                <div class="config-section">
+                    <label class="config-label">Mouture</label>
+                    <div class="config-options">
+                        <div class="config-btn active">Grains</div>
+                        <div class="config-btn">Filtre</div>
+                        <div class="config-btn">Espresso</div>
+                        <div class="config-btn">Piston</div>
+                    </div>
+                </div>
+                <button class="btn-purchase">Commander</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h1>Yirgacheffe Bio</h1>
+            <div class="product-subtitle">Ethiopia • Gedeo Zone • Micro-lot Washed</div>
+
+            <div class="rating-box">
+                <div class="stars">★★★★★</div>
+                <div class="rating-stats">4.8 / 5 • 127 reviews</div>
+                <div class="score-sca">SCA: 86/100</div>
+            </div>
+
+            <!-- Critical Alert -->
+            <div class="alert-critical">
+                <div class="alert-title">⏰ Fraîcheur Maximale - Torréfaction à la commande</div>
+                <div class="alert-table">
+                    <div class="alert-row"><div class="alert-label">Torréfaction:</div><div class="alert-value">Commande + 24h</div></div>
+                    <div class="alert-row"><div class="alert-label">Dégazage:</div><div class="alert-value">J+3 à J+7 • Arômes explosifs</div></div>
+                    <div class="alert-row"><div class="alert-label">Optimal:</div><div class="alert-value">J+7 à J+21 <span class="optimal-mark">PEAK</span></div></div>
+                    <div class="alert-row"><div class="alert-label">Maturation:</div><div class="alert-value">J+21 à J+45 • Rondeur accrue</div></div>
+                </div>
+            </div>
+
+            <!-- Sensory Analysis -->
+            <div class="content-section">
+                <div class="section-header">
+                    <div class="section-icon">📊</div>
+                    <h2 class="section-title">Analyse Sensorielle</h2>
+                </div>
+                <div class="data-grid">
+                    <div class="data-card">
+                        <div class="data-card-title">Profil Gustatif</div>
+                        <div class="metric">
+                            <div class="metric-header"><span class="metric-name">Acidité</span><span class="metric-score">8/10</span></div>
+                            <div class="metric-bar-container"><div class="metric-bar" style="width: 80%"></div></div>
+                            <div class="metric-note">Vive et fruitée • Citrique</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-header"><span class="metric-name">Corps</span><span class="metric-score">4/10</span></div>
+                            <div class="metric-bar-container"><div class="metric-bar" style="width: 40%"></div></div>
+                            <div class="metric-note">Léger • Soyeux • Tea-like</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-header"><span class="metric-name">Sucrosité</span><span class="metric-score">8/10</span></div>
+                            <div class="metric-bar-container"><div class="metric-bar" style="width: 80%"></div></div>
+                            <div class="metric-note">Miel d'acacia</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-header"><span class="metric-name">Finale</span><span class="metric-score">8/10</span></div>
+                            <div class="metric-bar-container"><div class="metric-bar" style="width: 80%"></div></div>
+                            <div class="metric-note">Longue • Notes florales</div>
+                        </div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-card-title">Scores Cupping SCA</div>
+                        <div class="metric">
+                            <div class="metric-header"><span class="metric-name">Fragrance/Aroma</span><span class="metric-score">8.5/10</span></div>
+                            <div class="metric-bar-container"><div class="metric-bar" style="width: 85%"></div></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-header"><span class="metric-name">Flavor</span><span class="metric-score">8.75/10</span></div>
+                            <div class="metric-bar-container"><div class="metric-bar" style="width: 87.5%"></div></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-header"><span class="metric-name">Aftertaste</span><span class="metric-score">8.5/10</span></div>
+                            <div class="metric-bar-container"><div class="metric-bar" style="width: 85%"></div></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-header"><span class="metric-name">Balance</span><span class="metric-score">8.25/10</span></div>
+                            <div class="metric-bar-container"><div class="metric-bar" style="width: 82.5%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aromatic Profile -->
+            <div class="content-section">
+                <div class="section-header">
+                    <div class="section-icon">🌸</div>
+                    <h2 class="section-title">Profil Aromatique</h2>
+                </div>
+                <div class="aroma-chart">
+                    <div class="data-card-title">Hiérarchie des Arômes</div>
+                    <div class="aroma-level-section">
+                        <div class="level-header"><div class="level-number">1</div><div class="level-name">Notes Dominantes</div></div>
+                        <div class="aroma-list">
+                            <div class="aroma-chip dominant">Jasmin</div>
+                            <div class="aroma-chip dominant">Bergamote</div>
+                        </div>
+                    </div>
+                    <div class="aroma-level-section">
+                        <div class="level-header"><div class="level-number">2</div><div class="level-name">Notes Secondaires</div></div>
+                        <div class="aroma-list">
+                            <div class="aroma-chip">Myrtille</div>
+                            <div class="aroma-chip">Miel d'acacia</div>
+                        </div>
+                    </div>
+                    <div class="aroma-level-section">
+                        <div class="level-header"><div class="level-number">3</div><div class="level-name">Finale</div></div>
+                        <div class="aroma-list">
+                            <div class="aroma-chip">Cacao fin</div>
+                            <div class="aroma-chip">Fleur d'oranger</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brewing Protocols -->
+            <div class="content-section">
+                <div class="section-header">
+                    <div class="section-icon">⚗️</div>
+                    <h2 class="section-title">Protocoles d'Extraction</h2>
+                </div>
+                <div class="data-card">
+                    <div class="data-card-title">Méthodes Recommandées</div>
+                    <div class="matrix-grid">
+                        <div class="method-card recommended">
+                            <div class="method-header-row"><div class="method-name-tech">V60 / Chemex</div><div class="recommended-badge">Optimal</div></div>
+                            <div class="param-row"><div class="param-label">Dose:</div><div class="param-value">15g</div></div>
+                            <div class="param-row"><div class="param-label">Eau:</div><div class="param-value">250ml</div></div>
+                            <div class="param-row"><div class="param-label">Temp:</div><div class="param-value">93°C</div></div>
+                        </div>
+                        <div class="method-card recommended">
+                            <div class="method-header-row"><div class="method-name-tech">Espresso</div><div class="recommended-badge">Optimal</div></div>
+                            <div class="param-row"><div class="param-label">Dose:</div><div class="param-value">18g</div></div>
+                            <div class="param-row"><div class="param-label">Yield:</div><div class="param-value">36g</div></div>
+                            <div class="param-row"><div class="param-label">Temps:</div><div class="param-value">25-30s</div></div>
+                        </div>
+                        <div class="method-card">
+                            <div class="method-header-row"><div class="method-name-tech">French Press</div></div>
+                            <div class="param-row"><div class="param-label">Dose:</div><div class="param-value">60g/L</div></div>
+                            <div class="param-row"><div class="param-label">Infusion:</div><div class="param-value">4:00</div></div>
+                        </div>
+                        <div class="method-card" style="opacity: 0.5;">
+                            <div class="method-header-row"><div class="method-name-tech">Machine Auto</div></div>
+                            <div class="warning-label">⚠️ Non Recommandé</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Traceability -->
+            <div class="content-section">
+                <div class="section-header">
+                    <div class="section-icon">🌍</div>
+                    <h2 class="section-title">Traçabilité Complète</h2>
+                </div>
+                <div class="trace-grid">
+                    <div class="trace-card"><div class="trace-icon-large">🤝</div><div class="trace-key">Coopérative</div><div class="trace-data">Yirgacheffe<br>Coffee Farmers<br>600 producteurs</div></div>
+                    <div class="trace-card"><div class="trace-icon-large">👨‍🌾</div><div class="trace-key">Production</div><div class="trace-data">Récolte manuelle<br>Oct-Dec 2024<br>Heirloom</div></div>
+                    <div class="trace-card"><div class="trace-icon-large">🏭</div><div class="trace-key">Station</div><div class="trace-data">Gedeb<br>Fully Washed</div></div>
+                    <div class="trace-card"><div class="trace-icon-large">☀️</div><div class="trace-key">Séchage</div><div class="trace-data">15-21 jours<br>Lits africains</div></div>
+                    <div class="trace-card"><div class="trace-icon-large">⛰️</div><div class="trace-key">Terroir</div><div class="trace-data">Altitude: 2000m<br>Gedeo Zone</div></div>
+                    <div class="trace-card"><div class="trace-icon-large">🔥</div><div class="trace-key">Torréfaction</div><div class="trace-data">Filter Roast<br>Arômes préservés</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

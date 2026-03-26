@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Option C - Hero Image + Barre flottante</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --espresso: #2D2926;
+      --roast: #1A1A1A;
+      --crema: #F7F5F3;
+      --caramel: #C4956A;
+      --copper: #B87333;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --bg: #f5f0eb;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--espresso); }
+    h1, h2, h3 { font-family: 'DM Serif Display', serif; font-weight: 400; }
+
+    .demo-badge {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: linear-gradient(135deg, #7C3AED, #DB2777);
+      color: white; text-align: center; padding: 12px; font-size: 14px; font-weight: 600;
+    }
+    .demo-badge span { opacity: 0.7; font-weight: 400; }
+
+    header {
+      background: white; padding: 16px 24px; display: flex; align-items: center;
+      justify-content: space-between; margin-top: 44px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-family: 'DM Serif Display', serif; font-size: 22px; }
+    .logo-icon { width: 36px; height: 36px; background: var(--espresso); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+
+    /* === OPTION C : Hero image full-width + barre flottante fixe === */
+
+    .hero-product {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      background: white; border-radius: 20px; overflow: hidden; margin-top: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    .hero-image {
+      background: linear-gradient(135deg, #ebe3d9, #d4c5b0);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 420px; position: relative;
+    }
+    .badge-bio {
+      position: absolute; top: 16px; left: 16px;
+      background: #059669; color: white; padding: 4px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+    }
+
+    .hero-info {
+      padding: 40px 36px; display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .product-name { font-size: 32px; margin-bottom: 8px; line-height: 1.15; }
+
+    .rating-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 14px; }
+    .stars { color: #F59E0B; font-size: 16px; }
+
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .meta-pill {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 14px; background: var(--bg); border-radius: 20px;
+      font-size: 13px; color: var(--muted);
+    }
+    .meta-pill i { color: var(--caramel); font-size: 12px; }
+
+    .hero-desc {
+      font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 20px;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .flavor-notes { display: flex; gap: 6px; margin-bottom: 20px; }
+    .flavor-note { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; background: var(--espresso); color: white; }
+    .flavor-note.extra { background: var(--bg); color: var(--espresso); }
+
+    /* Quick stats bar */
+    .quick-stats {
+      display: flex; gap: 0; border-top: 1px solid var(--border); margin-top: auto;
+    }
+    .quick-stat {
+      flex: 1; text-align: center; padding: 14px 8px;
+      border-right: 1px solid var(--border);
+    }
+    .quick-stat:last-child { border-right: none; }
+    .quick-stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .quick-stat-value { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+    /* === Floating CTA bar === */
+    .floating-bar {
+      position: sticky; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: white; border-top: 2px solid var(--border);
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+      padding: 14px 0;
+    }
+    .floating-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .floating-price { font-size: 28px; font-weight: 700; white-space: nowrap; }
+    .floating-unit { font-size: 12px; color: var(--muted); font-weight: 400; }
+    .floating-formats { display: flex; gap: 6px; }
+    .format-chip {
+      padding: 8px 16px; border: 2px solid var(--border); border-radius: 8px;
+      background: none; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s;
+    }
+    .format-chip.active { border-color: var(--espresso); background: var(--espresso); color: white; }
+    .floating-cta { display: flex; align-items: center; gap: 8px; }
+    .qty-control {
+      display: flex; align-items: center; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+    }
+    .qty-control button { width: 36px; height: 40px; border: none; background: none; cursor: pointer; color: var(--muted); }
+    .qty-control span { width: 28px; text-align: center; font-weight: 700; font-size: 14px; }
+    .btn-add {
+      background: linear-gradient(135deg, var(--caramel), var(--copper)); color: white;
+      border: none; padding: 12px 28px; border-radius: 10px; font-weight: 700; cursor: pointer;
+      font-size: 15px; transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-add:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(196,149,106,0.4); }
+    .btn-fav-small {
+      width: 40px; height: 40px; border: 2px solid var(--border); border-radius: 10px;
+      background: none; cursor: pointer; color: var(--muted); font-size: 16px;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .btn-fav-small:hover { border-color: #F43F5E; color: #F43F5E; }
+
+    /* Below fold sections */
+    .sections { max-width: 1200px; margin: 24px auto; padding: 0 24px 100px; }
+
+    details { background: white; border-radius: 12px; margin-bottom: 8px; }
+    details summary {
+      padding: 16px 20px; cursor: pointer; font-weight: 600; font-size: 15px;
+      display: flex; align-items: center; justify-content: space-between; list-style: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary .icon { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+    details[open] summary .icon { transform: rotate(180deg); }
+    details .content { padding: 0 20px 20px; }
+
+    .fold-line {
+      max-width: 1200px; margin: 20px auto; padding: 0 24px;
+      border-bottom: 2px dashed var(--caramel); position: relative;
+    }
+    .fold-label {
+      position: absolute; right: 24px; top: -10px; background: var(--bg);
+      padding: 0 8px; font-size: 11px; color: var(--caramel); font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.1em;
+    }
+
+    @media (max-width: 768px) {
+      .hero-product { grid-template-columns: 1fr; }
+      .hero-image { min-height: 280px; }
+      .floating-formats { display: none; }
+      .floating-inner { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-badge">
+    OPTION C : Barre flottante <span>| Image hero + info dedans + CTA toujours visible en bas</span>
+  </div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-mug-hot"></i></div>
+      La Brulerie
+    </div>
+    <div style="display:flex;gap:16px;color:var(--muted);">
+      <i class="fas fa-heart"></i>
+      <i class="fas fa-shopping-bag"></i>
+    </div>
+  </header>
+
+  <!-- Hero product card -->
+  <div style="max-width:1200px;margin:16px auto;padding:0 24px;">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+      <a href="#" style="color:var(--muted);text-decoration:none">Accueil</a> &rsaquo;
+      <a href="#" style="color:var(--muted);text-decoration:none">Cafes</a> &rsaquo;
+      <strong style="color:var(--espresso)">Ethiopie Yirgacheffe</strong>
+    </div>
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+    <div class="hero-product">
+      <div class="hero-image">
+        <div class="badge-bio"><i class="fas fa-leaf"></i> BIO</div>
+        <div style="width:260px;height:260px;background:linear-gradient(135deg,#d4c5b0,#c9a86c);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:100px;">
+          &#9749;
+        </div>
+      </div>
+
+      <div class="hero-info">
+        <h1 class="product-name">Ethiopie Yirgacheffe</h1>
+
+        <div class="rating-row">
+          <span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span>
+          <span style="font-weight:600">4.2</span>
+          <a href="#avis" style="color:var(--muted);text-decoration:underline;font-size:13px">(38 avis)</a>
+        </div>
+
+        <div class="meta-pills">
+          <span class="meta-pill"><i class="fas fa-map-marker-alt"></i> Ethiopie</span>
+          <span class="meta-pill"><i class="fas fa-fire"></i> Torrefaction claire</span>
+          <span class="meta-pill"><i class="fas fa-leaf" style="color:#059669"></i> BIO</span>
+        </div>
+
+        <p class="hero-desc">
+          Ne d'un terroir d'exception, ce cafe Yirgacheffe offre des notes florales et fruitees exceptionnelles. Cultive entre 1800 et 2200m d'altitude par des petits producteurs ethiopiens, ce cafe lave revele des aromes de jasmin, bergamote et fruits rouges.
+        </p>
+
+        <div class="flavor-notes">
+          <span class="flavor-note">Jasmin</span>
+          <span class="flavor-note">Bergamote</span>
+          <span class="flavor-note extra">Fruits rouges</span>
+          <span class="flavor-note extra">+1</span>
+        </div>
+
+        <div class="quick-stats">
+          <div class="quick-stat">
+            <div class="quick-stat-label">Acidite</div>
+            <div class="quick-stat-value">4/5</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-label">Corps</div>
+            <div class="quick-stat-value">2/5</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-label">Sucrosite</div>
+            <div class="quick-stat-value">4/5</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-label">Intensite</div>
+            <div class="quick-stat-value">6/10</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fold indicator -->
+  <div class="fold-line"><span class="fold-label">&#8595; Scroll &#8595;</span></div>
+
+  <!-- Below fold -->
+  <div class="sections">
+    <details open>
+      <summary><span>&#128069; Profil degustatif</span><i class="fas fa-chevron-down icon"></i></summary>
+      <div class="content">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="width:80px;font-size:13px;color:var(--muted)">Acidite</span>
+            <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+              <div style="width:80%;height:100%;background:linear-gradient(to right,var(--caramel),var(--espresso));border-radius:4px"></div>
+            </div>
+            <span style="font-size:13px;color:var(--muted)">4/5</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="width:80px;font-size:13px;color:var(--muted)">Corps</span>
+            <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+              <div style="width:40%;height:100%;background:linear-gradient(to right,var(--caramel),var(--espresso));border-radius:4px"></div>
+            </div>
+            <span style="font-size:13px;color:var(--muted)">2/5</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="width:80px;font-size:13px;color:var(--muted)">Sucrosite</span>
+            <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+              <div style="width:80%;height:100%;background:linear-gradient(to right,var(--caramel),var(--espresso));border-radius:4px"></div>
+            </div>
+            <span style="font-size:13px;color:var(--muted)">4/5</span>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Notes aromatiques</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span style="padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;background:var(--espresso);color:white">Jasmin</span>
+            <span style="padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;background:var(--espresso);color:white">Bergamote</span>
+            <span style="padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;background:var(--bg);color:var(--espresso)">Fruits rouges</span>
+            <span style="padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;background:var(--bg);color:var(--espresso)">Miel</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary><span>&#127757; Tracabilite</span><i class="fas fa-chevron-down icon"></i></summary>
+      <div class="content">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="display:flex;justify-content:space-between;padding:10px;background:var(--bg);border-radius:8px;font-size:13px">
+            <span style="color:var(--muted)">Process</span><span style="font-weight:600">Lave</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:10px;background:var(--bg);border-radius:8px;font-size:13px">
+            <span style="color:var(--muted)">Altitude</span><span style="font-weight:600">1800-2200m</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:10px;background:var(--bg);border-radius:8px;font-size:13px">
+            <span style="color:var(--muted)">Variete</span><span style="font-weight:600">Arabica</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:10px;background:var(--bg);border-radius:8px;font-size:13px">
+            <span style="color:var(--muted)">Recolte</span><span style="font-weight:600">2024</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary><span>&#9749; Preparation</span><i class="fas fa-chevron-down icon"></i></summary>
+      <div class="content">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <div style="text-align:center;padding:16px;background:var(--espresso);color:white;border-radius:12px">
+            <div style="font-size:24px;margin-bottom:4px">&#9749;</div>
+            <div style="font-weight:600;font-size:13px">Espresso</div>
+            <div style="font-size:11px;opacity:0.7;margin-top:4px">18g &rarr; 36ml<br>92-96&deg;C</div>
+            <div style="font-size:9px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:4px;margin-top:6px;display:inline-block">Recommande</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:12px">
+            <div style="font-size:24px;margin-bottom:4px">&#128315;</div>
+            <div style="font-weight:600;font-size:13px">V60</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">15g / 250ml</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:12px">
+            <div style="font-size:24px;margin-bottom:4px">&#129482;</div>
+            <div style="font-weight:600;font-size:13px">French Press</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">30g / 500ml</div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Floating CTA bar -->
+  <div class="floating-bar">
+    <div class="floating-inner">
+      <div>
+        <span class="floating-price">9.90&euro;</span>
+        <span class="floating-unit"> / 250g</span>
+      </div>
+
+      <div class="floating-formats">
+        <button class="format-chip active">250g</button>
+        <button class="format-chip">500g</button>
+        <button class="format-chip">1kg</button>
+      </div>
+
+      <div class="floating-cta">
+        <div class="qty-control">
+          <button>-</button>
+          <span>1</span>
+          <button>+</button>
+        </div>
+        <button class="btn-add">
+          <i class="fas fa-shopping-bag" style="margin-right:6px"></i> Ajouter au panier
+        </button>
+        <button class="btn-fav-small">
+          <i class="far fa-heart"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

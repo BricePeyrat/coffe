@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparaison Designs - Page Produit Café</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f5f0eb 0%, #ebe3d9 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      color: #2d1810;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #6b5344;
+      margin-bottom: 1rem;
+    }
+
+    /* Expert feedback banner */
+    .expert-banner {
+      background: linear-gradient(135deg, #2d1810, #6b5344);
+      color: white;
+      padding: 24px 32px;
+      border-radius: 16px;
+      margin-bottom: 3rem;
+      max-width: 1000px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .expert-banner h2 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .expert-points {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+    .expert-point {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.95;
+    }
+
+    /* Section headers */
+    .section-header {
+      text-align: center;
+      margin: 3rem 0 1.5rem;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      color: #2d1810;
+      margin-bottom: 0.5rem;
+    }
+    .section-subtitle {
+      color: #6b5344;
+      font-size: 0.95rem;
+    }
+
+    .designs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 24px;
+      margin-bottom: 2rem;
+    }
+    .design-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(45, 24, 16, 0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .design-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 60px rgba(45, 24, 16, 0.15);
+    }
+    .card-preview {
+      height: 220px;
+      background: #f5f0eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid #ebe3d9;
+      overflow: hidden;
+      position: relative;
+    }
+    .card-preview iframe {
+      width: 200%;
+      height: 200%;
+      transform: scale(0.5);
+      transform-origin: top left;
+      border: none;
+      pointer-events: none;
+    }
+    .card-content {
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      color: #2d1810;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-title .badge {
+      font-size: 0.65rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .badge-original { background: #e8ddd4; color: #6b5344; }
+    .badge-ux { background: #c9a86c; color: white; }
+    .badge-layout { background: #2d1810; color: white; }
+    .card-desc {
+      color: #6b5344;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+    .card-features {
+      list-style: none;
+      margin-bottom: 16px;
+    }
+    .card-features li {
+      padding: 4px 0;
+      color: #4a3728;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-features li::before {
+      content: "✓";
+      color: #c9a86c;
+      font-weight: bold;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px 20px;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+    }
+    .btn-primary {
+      background: #c9a86c;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #b8975b;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 2px solid #ebe3d9;
+      color: #6b5344;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Comparaison des Designs</h1>
+    <p class="subtitle">9 propositions de page produit café - Cliquez pour voir en plein écran</p>
+
+    <!-- Expert Café Recommendations Banner -->
+    <div class="expert-banner">
+      <h2>☕ Recommandations Expert Café intégrées</h2>
+      <div class="expert-points">
+        <div class="expert-point">🔥 Date de torréfaction visible</div>
+        <div class="expert-point">📅 Timeline J+7 à J+45</div>
+        <div class="expert-point">👅 Profil: Acidité, Corps, Sucrosité, Finale</div>
+        <div class="expert-point">🌸 Notes hiérarchisées</div>
+        <div class="expert-point">📍 Traçabilité complète</div>
+        <div class="expert-point">⚙️ Conseils préparation</div>
+      </div>
+    </div>
+
+    <!-- DESIGNS ORIGINAUX -->
+    <div class="section-header">
+      <h2 class="section-title">Designs Originaux</h2>
+      <p class="section-subtitle">3 propositions initiales avant feedback expert</p>
+    </div>
+
+    <div class="designs-grid">
+      <div class="design-card">
+        <div class="card-preview">
+          <iframe src="design-v1.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Design Classique
+            <span class="badge badge-original">V1</span>
+          </h2>
+          <p class="card-desc">Layout équilibré 50/50 avec navigation par onglets.</p>
+          <ul class="card-features">
+            <li>Layout symétrique image/infos</li>
+            <li>Navigation par onglets</li>
+            <li>CTA bien visible</li>
+          </ul>
+          <a href="design-v1.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+
+      <div class="design-card">
+        <div class="card-preview">
+          <iframe src="design-v2.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Design Premium
+            <span class="badge badge-original">V2</span>
+          </h2>
+          <p class="card-desc">Expérience immersive avec grande image hero.</p>
+          <ul class="card-features">
+            <li>Grande image immersive</li>
+            <li>Storytelling mis en avant</li>
+            <li>Focus sur l'émotion</li>
+          </ul>
+          <a href="design-v2.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+
+      <div class="design-card">
+        <div class="card-preview">
+          <iframe src="design-v3.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Design Moderne
+            <span class="badge badge-original">V3</span>
+          </h2>
+          <p class="card-desc">Design compact optimisé conversion.</p>
+          <ul class="card-features">
+            <li>Tout visible sans scroll</li>
+            <li>Densité d'information haute</li>
+            <li>CTA toujours visible</li>
+          </ul>
+          <a href="design-v3.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESIGNS UX E-COMMERCE -->
+    <div class="section-header">
+      <h2 class="section-title">🛒 Designs UX/UI E-commerce</h2>
+      <p class="section-subtitle">Par l'agent UX/UI Designer E-commerce - Focus conversion & expérience</p>
+    </div>
+
+    <div class="designs-grid">
+      <div class="design-card">
+        <div class="card-preview">
+          <iframe src="ux-ecommerce-v1.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Conversion First
+            <span class="badge badge-ux">UX-1</span>
+          </h2>
+          <p class="card-desc">Layout classique 2 colonnes optimisé pour la conversion.</p>
+          <ul class="card-features">
+            <li>CTA sticky en bas</li>
+            <li>Date torréfaction mise en avant</li>
+            <li>Timeline dégustation</li>
+            <li>Traçabilité complète</li>
+          </ul>
+          <a href="ux-ecommerce-v1.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+
+      <div class="design-card">
+        <div class="card-preview">
+          <iframe src="ux-ecommerce-v2.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Storytelling & Émotion
+            <span class="badge badge-ux">UX-2</span>
+          </h2>
+          <p class="card-desc">Hero immersif avec voyage sensoriel et histoire producteur.</p>
+          <ul class="card-features">
+            <li>Hero immersif</li>
+            <li>Cercle aromatique central</li>
+            <li>Rituel de préparation</li>
+            <li>Section origine séparée</li>
+          </ul>
+          <a href="ux-ecommerce-v2.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+
+      <div class="design-card">
+        <div class="card-preview">
+          <iframe src="ux-ecommerce-v3.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Technique Connaisseurs
+            <span class="badge badge-ux">UX-3</span>
+          </h2>
+          <p class="card-desc">Thème sombre, data-driven pour experts café.</p>
+          <ul class="card-features">
+            <li>Dark mode élégant</li>
+            <li>Specs techniques détaillées</li>
+            <li>Scores SCA cupping</li>
+            <li>Protocoles d'extraction</li>
+          </ul>
+          <a href="ux-ecommerce-v3.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HYBRID DESIGN -->
+    <div class="section-header">
+      <h2 class="section-title">🎯 Design Hybride (Recommandé)</h2>
+      <p class="section-subtitle">Combine le meilleur de Conversion First + Design Classique</p>
+    </div>
+
+    <div class="designs-grid" style="max-width: 600px; margin: 0 auto 2rem;">
+      <div class="design-card" style="border: 3px solid #c9a86c;">
+        <div class="card-preview">
+          <iframe src="hybrid-v1.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Conversion First + Compact
+            <span class="badge badge-ux" style="background: linear-gradient(135deg, #c9a86c, #b89960);">HYBRID</span>
+          </h2>
+          <p class="card-desc">Le style elegant de UX-1 avec moins de scroll grace aux onglets.</p>
+          <ul class="card-features">
+            <li>Sidebar sticky avec CTA</li>
+            <li>Date torrefaction prioritaire</li>
+            <li>Image + Resume visible above-fold</li>
+            <li>Onglets pour infos detaillees (moins de scroll!)</li>
+            <li>Profil gustatif en apercu compact</li>
+          </ul>
+          <a href="hybrid-v1.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESIGNS LAYOUT MASTER -->
+    <div class="section-header">
+      <h2 class="section-title">📐 Designs Layout Master</h2>
+      <p class="section-subtitle">Par l'agent UX/UI Layout Master - Focus above-the-fold & hiérarchie</p>
+    </div>
+
+    <div class="designs-grid">
+      <div class="design-card">
+        <div class="card-preview">
+          <iframe src="layout-v1.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Sidebar Sticky
+            <span class="badge badge-layout">Layout-1</span>
+          </h2>
+          <p class="card-desc">Layout 60/40 avec sidebar CTA toujours visible.</p>
+          <ul class="card-features">
+            <li>CTA sticky 100% visible</li>
+            <li>Date torréfaction dans sidebar</li>
+            <li>Contenu scrollable à gauche</li>
+            <li>Parfait pour desktop</li>
+          </ul>
+          <a href="layout-v1.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+
+      <div class="design-card">
+        <div class="card-preview">
+          <iframe src="layout-v2.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Bento Grid
+            <span class="badge badge-layout">Layout-2</span>
+          </h2>
+          <p class="card-desc">Densité maximale avec grille modulaire 12 colonnes.</p>
+          <ul class="card-features">
+            <li>Hero compact + Bento grid</li>
+            <li>Toutes infos visibles rapidement</li>
+            <li>Hiérarchie par taille de cartes</li>
+            <li>Excellent mobile</li>
+          </ul>
+          <a href="layout-v2.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+
+      <div class="design-card">
+        <div class="card-preview">
+          <iframe src="layout-v3.html"></iframe>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">
+            Sections Progressives
+            <span class="badge badge-layout">Layout-3</span>
+          </h2>
+          <p class="card-desc">Full-width avec navigation sticky et scroll smooth.</p>
+          <ul class="card-features">
+            <li>Hero 70vh immersif</li>
+            <li>Nav sticky accès rapide</li>
+            <li>Timeline visuelle unique</li>
+            <li>Découverte guidée</li>
+          </ul>
+          <a href="layout-v3.html" class="btn btn-primary">Voir ce design →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Tous les designs intègrent les recommandations de l'Expert Café ☕</p>
+      <p style="margin-top: 8px; font-size: 0.85rem;">Date torréfaction • Profil dégustatif corrigé • Notes hiérarchisées • Traçabilité • Conseils préparation</p>
+    </div>
+  </div>
+</body>
+</html>

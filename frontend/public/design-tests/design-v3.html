@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design V3 - Moderne Compact</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --espresso: #2d1810;
+      --caramel: #c9a86c;
+      --crema: #f5f0eb;
+      --moka: #6b5344;
+      --latte: #ebe3d9;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: white;
+      color: var(--espresso);
+    }
+    .back-link {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: var(--espresso);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      z-index: 100;
+      transition: background 0.2s;
+    }
+    .back-link:hover { background: var(--moka); }
+
+    /* Header Bar */
+    .header-bar {
+      background: var(--espresso);
+      color: white;
+      padding: 8px 20px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+    }
+    .header-bar span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.9;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    /* Top Section - All Above Fold */
+    .top-section {
+      display: grid;
+      grid-template-columns: 55% 45%;
+      gap: 40px;
+      min-height: calc(100vh - 120px);
+    }
+
+    /* Left - Image + Quick Info */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .image-wrapper {
+      position: relative;
+      background: var(--crema);
+      border-radius: 20px;
+      padding: 30px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-image {
+      width: 100%;
+      max-height: 350px;
+      object-fit: contain;
+    }
+    .image-placeholder {
+      font-size: 8rem;
+      opacity: 0.8;
+    }
+
+    /* Floating Elements */
+    .badge-row {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .badge-cert {
+      display: flex;
+      gap: 8px;
+    }
+    .cert-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .cert-bio { background: #059669; color: white; }
+    .cert-fair { background: #2563eb; color: white; }
+    .cert-rain { background: #16a34a; color: white; }
+    .badge-score {
+      background: var(--espresso);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    /* Quick Stats Below Image */
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat-item {
+      background: var(--crema);
+      padding: 14px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .stat-value {
+      font-weight: 700;
+      color: var(--espresso);
+      font-size: 1rem;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--moka);
+      margin-top: 2px;
+    }
+
+    /* Right Panel - All Key Info */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Category & Title */
+    .product-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--caramel);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .product-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--espresso);
+      margin-bottom: 4px;
+    }
+    .product-origin {
+      color: var(--moka);
+      margin-bottom: 16px;
+    }
+
+    /* Price & Rating Row */
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-top: 1px solid var(--latte);
+      border-bottom: 1px solid var(--latte);
+      margin-bottom: 16px;
+    }
+    .price-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .price-main {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--caramel);
+    }
+    .price-per-kg {
+      font-size: 0.85rem;
+      color: var(--moka);
+    }
+    .rating-group {
+      text-align: right;
+    }
+    .stars {
+      color: var(--caramel);
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+    }
+    .rating-count {
+      font-size: 0.8rem;
+      color: var(--moka);
+    }
+
+    /* Compact Description */
+    .description {
+      color: var(--moka);
+      line-height: 1.6;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    /* Mini Flavor Tags */
+    .flavor-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .flavor-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      background: var(--crema);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: var(--espresso);
+    }
+
+    /* Compact Weight Selector */
+    .weight-section {
+      margin-bottom: 16px;
+    }
+    .weight-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--espresso);
+      margin-bottom: 8px;
+    }
+    .weight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .weight-btn {
+      padding: 12px 8px;
+      border: 2px solid var(--latte);
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .weight-btn:hover {
+      border-color: var(--caramel);
+    }
+    .weight-btn.active {
+      border-color: var(--caramel);
+      background: linear-gradient(135deg, #fef9f3, #fdf6ed);
+    }
+    .weight-btn .grams {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--espresso);
+    }
+    .weight-btn .price {
+      font-size: 0.8rem;
+      color: var(--moka);
+    }
+
+    /* CTA Area */
+    .cta-area {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn-cart {
+      flex: 1;
+      padding: 16px;
+      background: var(--caramel);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-cart:hover {
+      background: #b8975b;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(201,168,108,0.3);
+    }
+    .btn-secondary {
+      padding: 16px 20px;
+      background: white;
+      border: 2px solid var(--latte);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--caramel);
+    }
+
+    /* Trust Strip */
+    .trust-strip {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-top: 1px solid var(--latte);
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--moka);
+    }
+    .trust-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--crema);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+    .trust-icon.green { background: #dcfce7; }
+
+    /* Bottom Section - Expandable Details */
+    .bottom-section {
+      margin-top: 40px;
+      padding-top: 40px;
+      border-top: 1px solid var(--latte);
+    }
+
+    /* Accordion Style */
+    .accordion-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .accordion-item {
+      background: var(--crema);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .accordion-header {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .accordion-header:hover {
+      background: var(--latte);
+    }
+    .accordion-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      color: var(--espresso);
+    }
+    .accordion-icon {
+      width: 36px;
+      height: 36px;
+      background: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .accordion-arrow {
+      font-size: 1.2rem;
+      color: var(--moka);
+      transition: transform 0.3s;
+    }
+    .accordion-content {
+      padding: 0 20px 20px;
+    }
+
+    /* Tasting Profile Compact */
+    .taste-mini {
+      display: grid;
+      gap: 10px;
+    }
+    .taste-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .taste-name {
+      width: 80px;
+      font-size: 0.85rem;
+      color: var(--moka);
+    }
+    .taste-bar {
+      flex: 1;
+      height: 6px;
+      background: white;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .taste-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--caramel), #b8975b);
+      border-radius: 3px;
+    }
+    .taste-level {
+      width: 60px;
+      font-size: 0.8rem;
+      color: var(--espresso);
+      text-align: right;
+    }
+
+    /* Char Grid Compact */
+    .char-mini {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .char-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .char-label { color: var(--moka); }
+    .char-value { font-weight: 600; color: var(--espresso); }
+
+    /* Prep Tips */
+    .prep-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .prep-card {
+      background: white;
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .prep-icon { font-size: 1.5rem; margin-bottom: 6px; }
+    .prep-method { font-weight: 600; font-size: 0.85rem; color: var(--espresso); }
+    .prep-dose { font-size: 0.75rem; color: var(--moka); }
+
+    /* Reviews Summary */
+    .reviews-summary {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .review-score {
+      text-align: center;
+    }
+    .review-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--caramel);
+      line-height: 1;
+    }
+    .review-stars {
+      color: var(--caramel);
+      letter-spacing: 2px;
+    }
+    .review-count {
+      font-size: 0.8rem;
+      color: var(--moka);
+    }
+    .review-bars {
+      flex: 1;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .bar-label {
+      width: 20px;
+      font-size: 0.75rem;
+      color: var(--moka);
+    }
+    .bar-track {
+      flex: 1;
+      height: 6px;
+      background: white;
+      border-radius: 3px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--caramel);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-link">← Retour aux designs</a>
+
+  <!-- Top Banner -->
+  <div class="header-bar">
+    <span>✓ En stock</span>
+    <span>🔥 Torréfié sur commande</span>
+    <span>🚚 Livraison 24-48h</span>
+    <span>↩️ Satisfait ou remboursé</span>
+  </div>
+
+  <div class="main-container">
+    <!-- Above the Fold Section -->
+    <section class="top-section">
+      <!-- Left Panel -->
+      <div class="left-panel">
+        <div class="image-wrapper">
+          <div class="badge-row">
+            <div class="badge-cert">
+              <div class="cert-icon cert-bio" title="Bio">🌱</div>
+              <div class="cert-icon cert-fair" title="Commerce Équitable">⚖</div>
+            </div>
+            <div class="badge-score">SCA 86/100</div>
+          </div>
+          <div class="image-placeholder">☕</div>
+        </div>
+
+        <div class="quick-stats">
+          <div class="stat-item">
+            <div class="stat-value">Éthiopie</div>
+            <div class="stat-label">Origine</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">1900m+</div>
+            <div class="stat-label">Altitude</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">Lavé</div>
+            <div class="stat-label">Process</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">Légère</div>
+            <div class="stat-label">Torréfaction</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="right-panel">
+        <div class="product-category">
+          <span>☕</span> Café de Spécialité
+        </div>
+        <h1 class="product-title">Yirgacheffe Bio</h1>
+        <p class="product-origin">Éthiopie • Région de Yirgacheffe</p>
+
+        <div class="price-row">
+          <div class="price-group">
+            <span class="price-main">12,90€</span>
+            <span class="price-per-kg">51,60€/kg</span>
+          </div>
+          <div class="rating-group">
+            <div class="stars">★★★★★</div>
+            <div class="rating-count">127 avis</div>
+          </div>
+        </div>
+
+        <p class="description">
+          Un café d'exception aux notes florales et fruitées. Sa complexité aromatique
+          révèle des nuances de jasmin, bergamote et fruits rouges.
+        </p>
+
+        <div class="flavor-row">
+          <span class="flavor-tag">🌸 Jasmin</span>
+          <span class="flavor-tag">🍋 Bergamote</span>
+          <span class="flavor-tag">🫐 Myrtille</span>
+          <span class="flavor-tag">🍫 Cacao</span>
+        </div>
+
+        <div class="weight-section">
+          <div class="weight-label">Grammage</div>
+          <div class="weight-grid">
+            <button class="weight-btn">
+              <div class="grams">250g</div>
+              <div class="price">12,90€</div>
+            </button>
+            <button class="weight-btn active">
+              <div class="grams">500g</div>
+              <div class="price">23,90€</div>
+            </button>
+            <button class="weight-btn">
+              <div class="grams">1kg</div>
+              <div class="price">44,90€</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="cta-area">
+          <button class="btn-cart">
+            <span>🛒</span> Ajouter au panier
+          </button>
+          <button class="btn-secondary">♡</button>
+          <button class="btn-secondary">⇄</button>
+        </div>
+
+        <div class="trust-strip">
+          <div class="trust-item">
+            <span class="trust-icon green">✓</span>
+            En stock
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon">🔥</span>
+            Torréfié sur commande
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon">🚚</span>
+            24-48h
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Below Fold - Expandable Details -->
+    <section class="bottom-section">
+      <div class="accordion-grid">
+        <!-- Tasting Profile -->
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <div class="accordion-title">
+              <span class="accordion-icon">🎯</span>
+              Profil Dégustatif
+            </div>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-content">
+            <div class="taste-mini">
+              <div class="taste-row">
+                <span class="taste-name">Acidité</span>
+                <div class="taste-bar"><div class="taste-fill" style="width:85%"></div></div>
+                <span class="taste-level">Vive</span>
+              </div>
+              <div class="taste-row">
+                <span class="taste-name">Corps</span>
+                <div class="taste-bar"><div class="taste-fill" style="width:40%"></div></div>
+                <span class="taste-level">Léger</span>
+              </div>
+              <div class="taste-row">
+                <span class="taste-name">Amertume</span>
+                <div class="taste-bar"><div class="taste-fill" style="width:30%"></div></div>
+                <span class="taste-level">Douce</span>
+              </div>
+              <div class="taste-row">
+                <span class="taste-name">Intensité</span>
+                <div class="taste-bar"><div class="taste-fill" style="width:60%"></div></div>
+                <span class="taste-level">Modérée</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Characteristics -->
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <div class="accordion-title">
+              <span class="accordion-icon">📋</span>
+              Caractéristiques
+            </div>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-content">
+            <div class="char-mini">
+              <div class="char-row">
+                <span class="char-label">Région</span>
+                <span class="char-value">Yirgacheffe</span>
+              </div>
+              <div class="char-row">
+                <span class="char-label">Variété</span>
+                <span class="char-value">Heirloom</span>
+              </div>
+              <div class="char-row">
+                <span class="char-label">Altitude</span>
+                <span class="char-value">1900-2200m</span>
+              </div>
+              <div class="char-row">
+                <span class="char-label">Récolte</span>
+                <span class="char-value">2024</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preparation -->
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <div class="accordion-title">
+              <span class="accordion-icon">☕</span>
+              Préparation
+            </div>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-content">
+            <div class="prep-grid">
+              <div class="prep-card">
+                <div class="prep-icon">☕</div>
+                <div class="prep-method">Filtre</div>
+                <div class="prep-dose">60g/L</div>
+              </div>
+              <div class="prep-card">
+                <div class="prep-icon">🫖</div>
+                <div class="prep-method">V60</div>
+                <div class="prep-dose">15g/250ml</div>
+              </div>
+              <div class="prep-card">
+                <div class="prep-icon">⚡</div>
+                <div class="prep-method">Espresso</div>
+                <div class="prep-dose">18g</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <div class="accordion-title">
+              <span class="accordion-icon">⭐</span>
+              Avis (127)
+            </div>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-content">
+            <div class="reviews-summary">
+              <div class="review-score">
+                <div class="review-number">4.8</div>
+                <div class="review-stars">★★★★★</div>
+                <div class="review-count">127 avis</div>
+              </div>
+              <div class="review-bars">
+                <div class="bar-row">
+                  <span class="bar-label">5</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:85%"></div></div>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">4</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:10%"></div></div>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">3</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:3%"></div></div>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">2</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:1%"></div></div>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">1</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:1%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
