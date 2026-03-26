@@ -27,7 +27,6 @@ export default function AdminSettingsPage() {
     storePostalCode: '',
     freeShippingThreshold: 0,
     standardShippingCost: 0,
-    expressShippingCost: 0,
     loyaltyPointsPerEuro: 0,
     loyaltyPointsRedemptionRate: 0,
     orderNotificationEmail: '',
@@ -52,7 +51,6 @@ export default function AdminSettingsPage() {
         storePostalCode: storeSettings.storePostalCode,
         freeShippingThreshold: storeSettings.freeShippingThreshold,
         standardShippingCost: storeSettings.standardShippingCost,
-        expressShippingCost: storeSettings.expressShippingCost,
         loyaltyPointsPerEuro: storeSettings.loyaltyPointsPerEuro,
         loyaltyPointsRedemptionRate: storeSettings.loyaltyPointsRedemptionRate,
         orderNotificationEmail: storeSettings.orderNotificationEmail,
@@ -334,29 +332,6 @@ export default function AdminSettingsPage() {
                   </div>
                 </div>
 
-                <div className="p-6 bg-crema rounded-xl">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
-                      <i className="fas fa-bolt text-warning"></i>
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-espresso">Livraison express</h3>
-                      <p className="text-sm text-muted">Tarif express</p>
-                    </div>
-                  </div>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      name="expressShippingCost"
-                      value={formData.expressShippingCost}
-                      onChange={handleInputChange}
-                      min="0"
-                      step="0.01"
-                      className="w-full px-4 py-3 pr-8 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-caramel/30 focus:border-caramel"
-                    />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted">€</span>
-                  </div>
-                </div>
               </div>
             </div>
           )}

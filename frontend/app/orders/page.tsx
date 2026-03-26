@@ -424,7 +424,7 @@ export default function OrdersPage() {
                               </div>
                             )}
                             <div className="flex justify-between">
-                              <span className="text-muted">Livraison ({order.shippingMethod})</span>
+                              <span className="text-muted">Livraison</span>
                               <span className="text-espresso">
                                 {order.shippingCost === 0 ? 'Gratuit' : `${order.shippingCost.toFixed(2)}€`}
                               </span>

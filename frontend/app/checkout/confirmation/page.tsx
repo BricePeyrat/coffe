@@ -15,7 +15,6 @@ interface OrderData {
   paymentIntentId: string;
   items: any[];
   shippingAddress: any;
-  shippingMethod: string;
   subtotal: number;
   discount: number;
   discountAmount: number;
@@ -257,12 +256,10 @@ export default function ConfirmationPage() {
                   </h3>
                   <div className="text-sm text-muted space-y-1">
                     <p className="font-medium text-espresso">
-                      {orderData.shippingMethod === 'express' ? 'Livraison Express' : 'Livraison Standard'}
+                      Livraison Standard
                     </p>
                     <p>
-                      {orderData.shippingMethod === 'express'
-                        ? 'Délai: 24-48h'
-                        : 'Délai: 3-5 jours ouvrés'}
+                      Délai: 3-5 jours ouvrés
                     </p>
                     <p className="mt-2">
                       <i className="far fa-calendar-alt mr-2"></i>

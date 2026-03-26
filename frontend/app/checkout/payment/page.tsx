@@ -16,7 +16,7 @@ import UserMenu from '@/components/UserMenu';
 export default function PaymentPage() {
   const router = useRouter();
   const { items, getSubtotal, getItemCount, discount, promoCode } = useCartStore();
-  const { shippingAddress, shippingMethod, getShippingCost } = useCheckoutStore();
+  const { shippingAddress, getShippingCost } = useCheckoutStore();
   const { isAuthenticated, user, logout } = useAuthStore();
   const [stripePromise, setStripePromise] = useState<any>(null);
   const [mounted, setMounted] = useState(false);
@@ -54,7 +54,7 @@ export default function PaymentPage() {
 
   const subtotal = getSubtotal();
   const discountAmount = (subtotal * discount) / 100;
-  const shippingCost = getShippingCost();
+  const shippingCost = getShippingCost(subtotal);
   const total = subtotal - discountAmount + shippingCost;
 
   const handlePaymentSuccess = async (paymentIntentId: string) => {
@@ -78,7 +78,6 @@ export default function PaymentPage() {
       paymentIntentId,
       items,
       shippingAddress,
-      shippingMethod,
       subtotal,
       discount,
       discountAmount,
@@ -200,10 +199,8 @@ export default function PaymentPage() {
                   </p>
                   <div className="mt-3 pt-3 border-t border-border">
                     <p className="text-sm">
-                      <span className="font-medium">Mode de livraison:</span>{' '}
-                      <span className="text-muted">
-                        {shippingMethod === 'express' ? 'Express (24-48h)' : 'Standard (3-5 jours)'}
-                      </span>
+                      <span className="font-medium">Livraison:</span>{' '}
+                      <span className="text-muted">Standard (3-5 jours)</span>
                     </p>
                   </div>
                 </div>

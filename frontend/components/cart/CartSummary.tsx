@@ -25,7 +25,7 @@ export default function CartSummary({ showCheckoutButton = true }: CartSummaryPr
 
   const subtotal = getSubtotal();
   const discountAmount = (subtotal * discount) / 100;
-  const shippingCost = subtotal >= 50 ? 0 : 5.99;
+  const shippingCost = subtotal >= 50 ? 0 : 2.90;
   const total = getTotal();
 
   return (

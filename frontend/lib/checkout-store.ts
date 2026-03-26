@@ -17,21 +17,17 @@ export interface BillingAddress extends ShippingAddress {
   sameAsShipping: boolean;
 }
 
-export type ShippingMethod = 'standard' | 'express';
-
 interface CheckoutState {
   shippingAddress: ShippingAddress | null;
   billingAddress: BillingAddress | null;
-  shippingMethod: ShippingMethod;
 
   // Actions
   setShippingAddress: (address: ShippingAddress) => void;
   setBillingAddress: (address: BillingAddress) => void;
-  setShippingMethod: (method: ShippingMethod) => void;
   clearCheckout: () => void;
 
   // Getters
-  getShippingCost: () => number;
+  getShippingCost: (subtotal: number) => number;
   isShippingComplete: () => boolean;
 }
 
@@ -40,7 +36,6 @@ export const useCheckoutStore = create<CheckoutState>()(
     (set, get) => ({
       shippingAddress: null,
       billingAddress: null,
-      shippingMethod: 'standard',
 
       setShippingAddress: (address) => {
         set({ shippingAddress: address });
@@ -50,21 +45,15 @@ export const useCheckoutStore = create<CheckoutState>()(
         set({ billingAddress: address });
       },
 
-      setShippingMethod: (method) => {
-        set({ shippingMethod: method });
-      },
-
       clearCheckout: () => {
         set({
           shippingAddress: null,
           billingAddress: null,
-          shippingMethod: 'standard',
         });
       },
 
-      getShippingCost: () => {
-        const method = get().shippingMethod;
-        return method === 'express' ? 9.99 : 0; // Free standard shipping
+      getShippingCost: (subtotal: number) => {
+        return subtotal >= 50 ? 0 : 2.90;
       },
 
       isShippingComplete: () => {

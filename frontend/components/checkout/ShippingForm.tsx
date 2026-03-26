@@ -10,7 +10,7 @@ interface ShippingFormProps {
 }
 
 export default function ShippingForm({ onSubmit }: ShippingFormProps) {
-  const { shippingAddress, setShippingAddress, shippingMethod, setShippingMethod } = useCheckoutStore();
+  const { shippingAddress, setShippingAddress } = useCheckoutStore();
   const { addresses, addAddress, getDefaultAddress } = useAddressStore();
   const { user } = useAuthStore();
 
@@ -492,60 +492,6 @@ export default function ShippingForm({ onSubmit }: ShippingFormProps) {
           </div>
         </>
       )}
-
-      {/* Shipping Method */}
-      <div className="bg-white rounded-2xl p-6 shadow-soft">
-        <h2 className="font-display text-xl text-espresso mb-6 flex items-center gap-2">
-          <i className="fas fa-truck text-caramel"></i>
-          Mode de livraison
-        </h2>
-
-        <div className="space-y-3">
-          <label className={`flex items-center justify-between p-4 border-2 rounded-xl cursor-pointer transition-all ${
-            shippingMethod === 'standard'
-              ? 'border-caramel bg-caramel/5'
-              : 'border-border hover:border-caramel/50'
-          }`}>
-            <div className="flex items-center gap-4">
-              <input
-                type="radio"
-                name="shippingMethod"
-                value="standard"
-                checked={shippingMethod === 'standard'}
-                onChange={() => setShippingMethod('standard')}
-                className="w-5 h-5 text-caramel focus:ring-caramel"
-              />
-              <div>
-                <p className="font-semibold text-espresso">Livraison Standard</p>
-                <p className="text-sm text-muted">Délai: 3-5 jours ouvrés</p>
-              </div>
-            </div>
-            <span className="font-bold text-success">GRATUIT</span>
-          </label>
-
-          <label className={`flex items-center justify-between p-4 border-2 rounded-xl cursor-pointer transition-all ${
-            shippingMethod === 'express'
-              ? 'border-caramel bg-caramel/5'
-              : 'border-border hover:border-caramel/50'
-          }`}>
-            <div className="flex items-center gap-4">
-              <input
-                type="radio"
-                name="shippingMethod"
-                value="express"
-                checked={shippingMethod === 'express'}
-                onChange={() => setShippingMethod('express')}
-                className="w-5 h-5 text-caramel focus:ring-caramel"
-              />
-              <div>
-                <p className="font-semibold text-espresso">Livraison Express</p>
-                <p className="text-sm text-muted">Délai: 24-48h</p>
-              </div>
-            </div>
-            <span className="font-bold text-espresso">9,99€</span>
-          </label>
-        </div>
-      </div>
 
       {/* Submit Button */}
       <button

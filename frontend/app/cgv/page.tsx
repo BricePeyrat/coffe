@@ -98,7 +98,7 @@ export default function CGVPage() {
                 Les produits sont livres a l&apos;adresse
                 indiquee par le client lors de la commande. Les delais de livraison sont donnes
                 a titre indicatif. La livraison standard est effectuee sous 3 a 5 jours ouvrables.
-                La livraison express est effectuee sous 24 a 48 heures.
+                Les frais de livraison sont de 2,90€ pour toute commande inferieure a 50€. La livraison est offerte a partir de 50€ d&apos;achat.
               </p>
             </section>
 
