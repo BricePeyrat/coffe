@@ -61,7 +61,14 @@ class OrderController extends AbstractController
         $order->setUser($user);
         $order->setShippingAddress(json_encode($shippingAddress));
         $order->setBillingAddress(json_encode($data['billingAddress'] ?? $shippingAddress));
-        $order->setShippingCost($data['shippingCost'] ?? '0.00');
+        // Compute shipping cost server-side: free if cart subtotal >= 50€, else 2.90€
+        $cartSubtotal = '0.00';
+        foreach ($cart->getItems() as $item) {
+            $itemTotal = bcmul((string)$item->getPrice(), (string)$item->getQuantity(), 2);
+            $cartSubtotal = bcadd($cartSubtotal, $itemTotal, 2);
+        }
+        $shippingCost = bccomp($cartSubtotal, '50.00', 2) >= 0 ? '0.00' : '2.90';
+        $order->setShippingCost($shippingCost);
         $order->setDiscountAmount($data['discountAmount'] ?? '0.00');
         $order->setPaymentMethod($data['paymentMethod'] ?? 'card');
         $order->setPaymentIntentId($data['paymentIntentId'] ?? null);
