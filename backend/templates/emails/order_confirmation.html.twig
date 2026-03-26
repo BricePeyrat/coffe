@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmation de commande {{ orderNumber }}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F9F5F0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #2D2926;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #F9F5F0;">
+        <tr>
+            <td align="center" style="padding: 40px 20px;">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+
+                    {# ===== HEADER ===== #}
+                    <tr>
+                        <td style="background-color: #2D2926; padding: 32px 40px; text-align: center;">
+                            <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #C17F3B; letter-spacing: 2px;">
+                                La Brulerie
+                            </h1>
+                            <p style="margin: 8px 0 0; font-size: 13px; color: #F9F5F0; letter-spacing: 1px; text-transform: uppercase;">
+                                Torrefacteur artisanal
+                            </p>
+                        </td>
+                    </tr>
+
+                    {# ===== GREETING ===== #}
+                    <tr>
+                        <td style="padding: 40px 40px 24px;">
+                            <h2 style="margin: 0 0 12px; font-size: 22px; color: #2D2926;">
+                                Merci pour votre commande !
+                            </h2>
+                            <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5A5450;">
+                                Votre commande <strong style="color: #C17F3B;">{{ orderNumber }}</strong> a bien ete enregistree.
+                                Nous preparons vos produits avec soin.
+                            </p>
+                        </td>
+                    </tr>
+
+                    {# ===== ORDER ITEMS ===== #}
+                    <tr>
+                        <td style="padding: 0 40px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
+                                <tr>
+                                    <td colspan="4" style="padding: 16px 0 8px; border-bottom: 2px solid #2D2926;">
+                                        <strong style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #2D2926;">
+                                            Detail de la commande
+                                        </strong>
+                                    </td>
+                                </tr>
+
+                                {# Table header #}
+                                <tr style="background-color: #F9F5F0;">
+                                    <td style="padding: 10px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #5A5450;">
+                                        Produit
+                                    </td>
+                                    <td style="padding: 10px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #5A5450; text-align: center;">
+                                        Qte
+                                    </td>
+                                    <td style="padding: 10px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #5A5450; text-align: center;">
+                                        Poids
+                                    </td>
+                                    <td style="padding: 10px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #5A5450; text-align: right;">
+                                        Prix
+                                    </td>
+                                </tr>
+
+                                {# Items #}
+                                {% for item in items %}
+                                <tr>
+                                    <td style="padding: 14px 8px; font-size: 14px; color: #2D2926; border-bottom: 1px solid #EDE8E2;">
+                                        {{ item.name }}
+                                    </td>
+                                    <td style="padding: 14px 8px; font-size: 14px; color: #5A5450; text-align: center; border-bottom: 1px solid #EDE8E2;">
+                                        {{ item.quantity }}
+                                    </td>
+                                    <td style="padding: 14px 8px; font-size: 14px; color: #5A5450; text-align: center; border-bottom: 1px solid #EDE8E2;">
+                                        {{ item.weight }}
+                                    </td>
+                                    <td style="padding: 14px 8px; font-size: 14px; color: #2D2926; text-align: right; border-bottom: 1px solid #EDE8E2;">
+                                        {{ item.subtotal }} &euro;
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </table>
+                        </td>
+                    </tr>
+
+                    {# ===== TOTALS ===== #}
+                    <tr>
+                        <td style="padding: 24px 40px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="padding: 8px 0; font-size: 14px; color: #5A5450;">
+                                        Sous-total
+                                    </td>
+                                    <td style="padding: 8px 0; font-size: 14px; color: #2D2926; text-align: right;">
+                                        {{ subtotal }} &euro;
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0; font-size: 14px; color: #5A5450;">
+                                        Frais de livraison
+                                    </td>
+                                    <td style="padding: 8px 0; font-size: 14px; color: #2D2926; text-align: right;">
+                                        {% if shippingCost == '0.00' %}
+                                            <span style="color: #4a8c5c; font-weight: 600;">Offerts</span>
+                                        {% else %}
+                                            {{ shippingCost }} &euro;
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding: 0;">
+                                        <div style="border-top: 2px solid #C17F3B; margin: 8px 0;"></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0; font-size: 18px; font-weight: 700; color: #2D2926;">
+                                        Total
+                                    </td>
+                                    <td style="padding: 8px 0; font-size: 18px; font-weight: 700; color: #C17F3B; text-align: right;">
+                                        {{ totalAmount }} &euro;
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {# ===== SHIPPING ADDRESS ===== #}
+                    <tr>
+                        <td style="padding: 32px 40px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #F9F5F0; border-radius: 6px;">
+                                <tr>
+                                    <td style="padding: 20px 24px;">
+                                        <strong style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #2D2926; display: block; margin-bottom: 12px;">
+                                            Adresse de livraison
+                                        </strong>
+                                        <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #5A5450;">
+                                            {{ shippingAddress.firstName ?? '' }} {{ shippingAddress.lastName ?? '' }}<br>
+                                            {{ shippingAddress.address ?? shippingAddress.street ?? '' }}<br>
+                                            {% if shippingAddress.addressComplement is defined and shippingAddress.addressComplement %}
+                                                {{ shippingAddress.addressComplement }}<br>
+                                            {% endif %}
+                                            {{ shippingAddress.postalCode ?? shippingAddress.zipCode ?? '' }} {{ shippingAddress.city ?? '' }}<br>
+                                            {{ shippingAddress.country ?? 'France' }}
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {# ===== FOOTER ===== #}
+                    <tr>
+                        <td style="padding: 40px 40px 32px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="border-top: 1px solid #EDE8E2; padding-top: 24px; text-align: center;">
+                                        <p style="margin: 0 0 8px; font-size: 14px; color: #2D2926; font-weight: 600;">
+                                            La Brulerie
+                                        </p>
+                                        <p style="margin: 0 0 4px; font-size: 13px; color: #5A5450;">
+                                            Une question ? Contactez-nous :
+                                        </p>
+                                        <p style="margin: 0 0 4px; font-size: 13px;">
+                                            <a href="mailto:contact@labrulerie.fr" style="color: #C17F3B; text-decoration: none;">contact@labrulerie.fr</a>
+                                        </p>
+                                        <p style="margin: 0; font-size: 13px; color: #5A5450;">
+                                            Tel : 01 23 45 67 89
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
