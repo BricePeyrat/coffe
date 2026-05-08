@@ -3,6 +3,27 @@ import { persist } from 'zustand/middleware';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api';
 
+async function mergeAndHydrateFavorites(token: string): Promise<void> {
+  const { useFavoritesStore } = await import('./favorites-store');
+  const localIds = useFavoritesStore.getState().getLocalProductIds();
+
+  try {
+    const res = await fetch(`${API_URL}/favorites/merge`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ productIds: localIds }),
+    });
+    if (!res.ok) return;
+    const data: { favorites: Array<{ product: { id: number } & Record<string, unknown> }> } = await res.json();
+    useFavoritesStore.getState().replaceFromServer(data.favorites.map((f) => f.product as never));
+  } catch {
+    // best-effort
+  }
+}
+
 // Helper to decode JWT and check expiration
 function isTokenExpired(token: string | null): boolean {
   if (!token || token === 'demo-admin-token') return false;
@@ -64,7 +85,7 @@ interface AuthState {
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   setUser: (user: User, token: string) => void;
   updateProfile: (data: Partial<User>) => void;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
@@ -143,6 +164,7 @@ export const useAuthStore = create<AuthState>()(
             isAuthenticated: true,
             isAdmin: data.user?.roles?.includes('ROLE_ADMIN') || false,
           });
+          await mergeAndHydrateFavorites(data.token);
         } catch (error) {
           throw error;
         }
@@ -169,12 +191,15 @@ export const useAuthStore = create<AuthState>()(
             token: responseData.token,
             isAuthenticated: true,
           });
+          await mergeAndHydrateFavorites(responseData.token);
         } catch (error) {
           throw error;
         }
       },
 
-      logout: () => {
+      logout: async () => {
+        const { useFavoritesStore } = await import('./favorites-store');
+        useFavoritesStore.getState().clearFavorites();
         set({
           user: null,
           token: null,
