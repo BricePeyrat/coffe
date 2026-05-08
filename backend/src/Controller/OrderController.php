@@ -6,12 +6,15 @@ use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Entity\Cart;
 use App\Entity\Product;
+use App\Entity\PromoCode;
 use App\Http\JsonRequestParser;
 use App\Repository\CartRepository;
 use App\Repository\OrderRepository;
+use App\Repository\PromoCodeRepository;
 use App\Repository\ProductVariantRepository;
 use App\Repository\StockReservationRepository;
 use App\Service\CaisseStockClient;
+use App\Service\PromoCodeService;
 use App\Validator\ShippingAddressValidator;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +34,8 @@ class OrderController extends AbstractController
         private ProductVariantRepository $variantRepository,
         private StockReservationRepository $reservationRepository,
         private CaisseStockClient $caisseStockClient,
+        private PromoCodeRepository $promoCodes,
+        private PromoCodeService $promoService,
     ) {}
 
     /**
@@ -114,6 +119,21 @@ class OrderController extends AbstractController
         $order->setStatus('paid');
         $order->setPaidAt(new \DateTimeImmutable());
 
+        // Optional promo code: dry-run validation before we commit Stripe state.
+        // The final atomic apply (with row lock) happens inside the transaction below.
+        $rawPromoCode = is_string($data['promoCode'] ?? null) ? trim((string) $data['promoCode']) : null;
+        $promoForApply = null;
+        if ($rawPromoCode !== null && $rawPromoCode !== '') {
+            $cartSubtotalFloat = (float) $cartSubtotal;
+            $preValidation = $this->promoService->validate($rawPromoCode, $cartSubtotalFloat, $user);
+            if (!$preValidation['valid']) {
+                return $this->json(
+                    ['error' => $preValidation['error'] ?? 'Code promo invalide'],
+                    Response::HTTP_BAD_REQUEST
+                );
+            }
+        }
+
         // Pre-fetch caisse stock in bulk (single HTTP call) before per-line check below.
         // The client memoizes per-request, so subsequent per-variant lookups are free.
         if ($this->caisseStockClient->isEnabled()) {
@@ -185,6 +205,44 @@ class OrderController extends AbstractController
                 // Deduct from global stock in grams
                 $gramsToDeduct = $quantity * $variant->getWeightInGrams();
                 $product->deductStockGrams($gramsToDeduct);
+            }
+
+            // Apply promo code atomically: re-validate against the locked row,
+            // mutate order totals (or add a free gift line), record usage.
+            if ($rawPromoCode !== null && $rawPromoCode !== '') {
+                $cartSubtotalFloat = (float) $cartSubtotal;
+                $promo = $this->promoCodes->findActiveByCodeForUpdate($rawPromoCode, $this->em);
+                $finalCheck = $this->promoService->validateAgainst($promo, $cartSubtotalFloat, $user);
+                if (!$finalCheck['valid']) {
+                    $this->em->rollback();
+                    return $this->json(
+                        ['error' => $finalCheck['error'] ?? 'Code promo invalide'],
+                        Response::HTTP_BAD_REQUEST
+                    );
+                }
+
+                /** @var PromoCode $promo */
+                $promoForApply = $promo;
+                $type = $finalCheck['type'];
+
+                if ($type === PromoCode::TYPE_PERCENTAGE || $type === PromoCode::TYPE_FIXED) {
+                    $order->setDiscountAmount(number_format((float) $finalCheck['discount'], 2, '.', ''));
+                } elseif ($type === PromoCode::TYPE_FREE_SHIPPING) {
+                    $order->setShippingCost('0.00');
+                } elseif ($type === PromoCode::TYPE_FREE_GIFT && $promo->getFreeGiftProduct()) {
+                    $giftItem = new OrderItem();
+                    $giftItem->setProduct($promo->getFreeGiftProduct());
+                    $giftItem->setQuantity(1);
+                    $giftItem->setPrice('0.00');
+                    $giftItem->setWeight('250g');
+                    $order->addItem($giftItem);
+                }
+
+                $order->setPromoCode($promo);
+                $order->setAppliedPromoCode($promo->getCode());
+                $order->setAppliedPromoLabel($this->promoService->labelFor($promo));
+
+                $this->promoService->recordUsage($promo, $order, $user);
             }
 
             // Calculate totals
