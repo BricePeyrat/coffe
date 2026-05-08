@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Http\JsonRequestParser;
 use App\Service\EmailService;
+use App\Service\EmailVerificationService;
 use App\Service\PasswordResetService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,6 +31,7 @@ class AuthenticationController extends AbstractController
         private LoggerInterface $logger,
         private RateLimiterFactory $forgotPasswordIpLimiter,
         private RateLimiterFactory $forgotPasswordEmailLimiter,
+        private EmailVerificationService $emailVerification,
     ) {
     }
 
@@ -84,6 +86,18 @@ class AuthenticationController extends AbstractController
         // Save user
         $this->entityManager->persist($user);
         $this->entityManager->flush();
+
+        // Issue email verification token + send mail (non-fatal if mailer down)
+        try {
+            $verifyToken = $this->emailVerification->issueToken($user);
+            $this->entityManager->flush();
+            $this->emailService->sendEmailVerification($user, $verifyToken);
+        } catch (\Throwable $e) {
+            $this->logger->error('Email verification send failed at register', [
+                'email' => $user->getEmail(),
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         // Generate JWT token
         $token = $this->jwtManager->create($user);
@@ -177,5 +191,61 @@ class AuthenticationController extends AbstractController
         }
 
         return $this->json($payload, Response::HTTP_OK);
+    }
+
+    #[Route('/api/auth/verify-email', name: 'api_auth_verify_email', methods: ['POST'])]
+    public function verifyEmail(Request $request): JsonResponse
+    {
+        $data = JsonRequestParser::decode($request);
+        $token = $data['token'] ?? null;
+
+        if (!is_string($token) || $token === '') {
+            return $this->json(['error' => 'Token manquant'], Response::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            $user = $this->emailVerification->consumeToken($token);
+        } catch (\DomainException $e) {
+            return $this->json(['error' => 'Lien invalide ou expire'], Response::HTTP_BAD_REQUEST);
+        }
+
+        return $this->json([
+            'message' => 'Email verifie',
+            'user' => [
+                'id' => $user->getId(),
+                'email' => $user->getEmail(),
+                'isVerified' => true,
+            ],
+        ]);
+    }
+
+    #[Route('/api/auth/verify-email/send', name: 'api_auth_verify_email_send', methods: ['POST'])]
+    public function resendVerificationEmail(): JsonResponse
+    {
+        /** @var User|null $user */
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->json(['error' => 'Non authentifie'], Response::HTTP_UNAUTHORIZED);
+        }
+        if ($user->isVerified()) {
+            return $this->json(['message' => 'Email deja verifie']);
+        }
+        if (!$this->emailVerification->canResend($user)) {
+            return $this->json(
+                ['error' => 'Patientez 5 minutes avant de redemander un email'],
+                Response::HTTP_TOO_MANY_REQUESTS
+            );
+        }
+
+        try {
+            $token = $this->emailVerification->issueToken($user);
+            $this->entityManager->flush();
+            $this->emailService->sendEmailVerification($user, $token);
+        } catch (\Throwable $e) {
+            $this->logger->error('Email verification resend failed', ['error' => $e->getMessage()]);
+            return $this->json(['error' => 'Envoi impossible'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+
+        return $this->json(['message' => 'Email envoye']);
     }
 }
