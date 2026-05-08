@@ -21,12 +21,14 @@ echo "OK: registered user, got JWT"
 
 P1=$(curl -s "$API/products?itemsPerPage=2" | python3 -c '
 import json,sys
-items = json.load(sys.stdin).get("hydra:member") or []
+d = json.load(sys.stdin)
+items = d.get("hydra:member") or d.get("member") or []
 print(items[0]["id"] if items else "")
 ')
 P2=$(curl -s "$API/products?itemsPerPage=2" | python3 -c '
 import json,sys
-items = json.load(sys.stdin).get("hydra:member") or []
+d = json.load(sys.stdin)
+items = d.get("hydra:member") or d.get("member") or []
 print(items[1]["id"] if len(items) > 1 else "")
 ')
 [ -n "$P1" ] && [ -n "$P2" ] || { echo "FAIL: need at least 2 products in DB"; exit 1; }
