@@ -16,7 +16,7 @@ import Link from 'next/link';
 
 export default function AdminProductsPage() {
   const router = useRouter();
-  const { isAuthenticated, isAdmin } = useAuthStore();
+  const { isAuthenticated, isAdmin, checkTokenValidity } = useAuthStore();
   const { isDisabled, toggleProduct, disabledProductIds } = useDisabledProductsStore();
   const { overrides, getOverride } = useProductOverridesStore();
   const [products, setProducts] = useState<Product[]>([]);
@@ -37,10 +37,14 @@ export default function AdminProductsPage() {
   }, []);
 
   useEffect(() => {
-    if (mounted && (!isAuthenticated || !isAdmin)) {
-      router.push('/login?redirect=/admin/products');
+    if (mounted) {
+      // Check token validity - will auto-logout if expired
+      const isValid = checkTokenValidity();
+      if (!isValid || !isAuthenticated || !isAdmin) {
+        router.push('/login?redirect=/admin/products');
+      }
     }
-  }, [isAuthenticated, isAdmin, router, mounted]);
+  }, [isAuthenticated, isAdmin, router, mounted, checkTokenValidity]);
 
   useEffect(() => {
     if (mounted) {
@@ -348,13 +352,21 @@ export default function AdminProductsPage() {
                           <div className="flex items-center gap-4">
                             <div className="w-14 h-14 rounded-xl bg-crema overflow-hidden flex-shrink-0">
                               {product.images.length > 0 ? (
-                                <Image
-                                  src={product.images[0]}
-                                  alt={product.name}
-                                  width={56}
-                                  height={56}
-                                  className="object-contain w-full h-full p-1"
-                                />
+                                product.images[0]?.includes('localhost') ? (
+                                  <img
+                                    src={product.images[0]}
+                                    alt={product.name}
+                                    className="object-contain w-full h-full p-1"
+                                  />
+                                ) : (
+                                  <Image
+                                    src={product.images[0]}
+                                    alt={product.name}
+                                    width={56}
+                                    height={56}
+                                    className="object-contain w-full h-full p-1"
+                                  />
+                                )
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center">
                                   <i className="fas fa-mug-hot text-xl text-muted/30"></i>

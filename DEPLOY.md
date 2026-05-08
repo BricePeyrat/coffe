@@ -1,5 +1,31 @@
 # Guide de Deploiement - La Brulerie
 
+## Checklist pre-deploiement (CRITIQUE)
+
+Avant tout deploiement prod, valider que ces secrets ne sont **jamais** des
+placeholders ni les valeurs commitees en `.env` :
+
+- [ ] `JWT_PASSPHRASE` — regenerer avec `openssl rand -base64 32`. Doit matcher
+      le passphrase utilise pour generer `config/jwt/private.pem`. **Une desync
+      casse 100% des tokens (500 silencieux).**
+- [ ] `APP_SECRET` — `openssl rand -hex 32`.
+- [ ] `STRIPE_SECRET_KEY` — `sk_live_...` (depuis Stripe Dashboard > API Keys).
+- [ ] `STRIPE_WEBHOOK_SECRET` — `whsec_...` (depuis Stripe Dashboard > Webhooks > Signing secret).
+- [ ] `MEILI_MASTER_KEY` — `openssl rand -hex 32`.
+- [ ] `MINIO_ROOT_PASSWORD` — `openssl rand -base64 32`.
+- [ ] `DB_PASSWORD`, `REDIS_PASSWORD` — strong randoms.
+- [ ] `CAISSE_API_TOKEN` — recuperer aupres de Yannick (POS dev).
+- [ ] `CAISSE_API_URL` — endpoint reel de la caisse, pas `caisse.local`.
+- [ ] `CAISSE_STOCK_FALLBACK=unavailable` — defensif en prod (vs `available` en dev).
+- [ ] `CORS_ALLOW_ORIGIN` — restreindre au domaine prod (`^https://(www\.)?spireat\.fr$`).
+- [ ] `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — depuis Google Cloud Console.
+
+Le script `./deploy.sh --check` valide automatiquement les formats (regex sur
+DOMAIN, ACME_EMAIL, STRIPE_*) et bloque le deploiement si un placeholder
+subsiste.
+
+---
+
 ## Prerequis sur votre VPS OVH
 
 - Ubuntu 22.04 LTS (ou Debian 11+)

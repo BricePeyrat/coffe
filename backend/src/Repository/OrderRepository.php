@@ -31,6 +31,21 @@ class OrderRepository extends ServiceEntityRepository
     }
 
     /**
+     * Find orders by user with items + products eagerly loaded (avoids N+1 on serialize).
+     */
+    public function findByUserWithItems(User $user): array
+    {
+        return $this->createQueryBuilder('o')
+            ->leftJoin('o.items', 'i')->addSelect('i')
+            ->leftJoin('i.product', 'p')->addSelect('p')
+            ->where('o.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('o.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Find recent orders
      */
     public function findRecent(int $limit = 10): array

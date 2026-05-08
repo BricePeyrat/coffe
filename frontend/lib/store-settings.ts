@@ -20,6 +20,7 @@ export interface StoreSettings {
   // Shipping
   freeShippingThreshold: number;
   standardShippingCost: number;
+  expressShippingCost: number;
 
   // Promotions
   promoCodes: PromoCode[];
@@ -56,7 +57,8 @@ const defaultSettings: StoreSettings = {
   storePostalCode: '56400',
 
   freeShippingThreshold: 50,
-  standardShippingCost: 2.90,
+  standardShippingCost: 0,
+  expressShippingCost: 9.99,
 
   // Promotions
   promoCodes: [

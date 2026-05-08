@@ -86,6 +86,51 @@ class Order
     #[Groups(['order:read'])]
     private ?string $paymentIntentId = null;
 
+    #[ORM\Column(length: 20)]
+    #[Assert\Choice(choices: ['web', 'shopcaisse'])]
+    #[Groups(['order:read'])]
+    private string $source = 'web';
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['order:read'])]
+    private ?string $externalId = null;
+
+    #[ORM\Column(length: 30)]
+    #[Assert\Choice(choices: ['standard', 'mondial_relay', 'retrait'])]
+    #[Groups(['order:read', 'order:write'])]
+    private string $deliveryType = 'standard';
+
+    #[ORM\Column(length: 30)]
+    #[Groups(['order:read'])]
+    private string $deliveryStatus = 'pending';
+
+    #[ORM\Column(length: 50, nullable: true)]
+    #[Groups(['order:read', 'order:write'])]
+    private ?string $pickupPointId = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['order:read'])]
+    private ?string $pickupPointName = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['order:read'])]
+    private ?string $pickupPointAddress = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    #[Groups(['order:read'])]
+    private ?string $pickupPointCity = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    #[Groups(['order:read'])]
+    private ?string $pickupPointZipCode = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    #[Groups(['order:read'])]
+    private ?string $trackingNumber = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $shippingLabelPath = null;
+
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['order:read', 'order:item'])]
     private ?string $customerNotes = null;
@@ -300,6 +345,127 @@ class Order
     public function setPaymentIntentId(?string $paymentIntentId): static
     {
         $this->paymentIntentId = $paymentIntentId;
+        return $this;
+    }
+
+    public function getSource(): string
+    {
+        return $this->source;
+    }
+
+    public function setSource(string $source): static
+    {
+        $this->source = $source;
+        return $this;
+    }
+
+    public function getExternalId(): ?string
+    {
+        return $this->externalId;
+    }
+
+    public function setExternalId(?string $externalId): static
+    {
+        $this->externalId = $externalId;
+        return $this;
+    }
+
+    public function getDeliveryType(): string
+    {
+        return $this->deliveryType;
+    }
+
+    public function setDeliveryType(string $deliveryType): static
+    {
+        $this->deliveryType = $deliveryType;
+        return $this;
+    }
+
+    public function getDeliveryStatus(): string
+    {
+        return $this->deliveryStatus;
+    }
+
+    public function setDeliveryStatus(string $deliveryStatus): static
+    {
+        $this->deliveryStatus = $deliveryStatus;
+        return $this;
+    }
+
+    public function getPickupPointId(): ?string
+    {
+        return $this->pickupPointId;
+    }
+
+    public function setPickupPointId(?string $pickupPointId): static
+    {
+        $this->pickupPointId = $pickupPointId;
+        return $this;
+    }
+
+    public function getPickupPointName(): ?string
+    {
+        return $this->pickupPointName;
+    }
+
+    public function setPickupPointName(?string $pickupPointName): static
+    {
+        $this->pickupPointName = $pickupPointName;
+        return $this;
+    }
+
+    public function getPickupPointAddress(): ?string
+    {
+        return $this->pickupPointAddress;
+    }
+
+    public function setPickupPointAddress(?string $pickupPointAddress): static
+    {
+        $this->pickupPointAddress = $pickupPointAddress;
+        return $this;
+    }
+
+    public function getPickupPointCity(): ?string
+    {
+        return $this->pickupPointCity;
+    }
+
+    public function setPickupPointCity(?string $pickupPointCity): static
+    {
+        $this->pickupPointCity = $pickupPointCity;
+        return $this;
+    }
+
+    public function getPickupPointZipCode(): ?string
+    {
+        return $this->pickupPointZipCode;
+    }
+
+    public function setPickupPointZipCode(?string $pickupPointZipCode): static
+    {
+        $this->pickupPointZipCode = $pickupPointZipCode;
+        return $this;
+    }
+
+    public function getTrackingNumber(): ?string
+    {
+        return $this->trackingNumber;
+    }
+
+    public function setTrackingNumber(?string $trackingNumber): static
+    {
+        $this->trackingNumber = $trackingNumber;
+        return $this;
+    }
+
+    public function getShippingLabelPath(): ?string
+    {
+        return $this->shippingLabelPath;
+    }
+
+    public function setShippingLabelPath(?string $shippingLabelPath): static
+    {
+        $this->shippingLabelPath = $shippingLabelPath;
         return $this;
     }
 

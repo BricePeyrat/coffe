@@ -360,11 +360,15 @@ export default function AdminOrderDetailPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-caramel/10 flex items-center justify-center">
-                      <i className="fas fa-truck text-caramel text-lg"></i>
+                      <i className={`fas ${order.shippingMethod === 'express' ? 'fa-shipping-fast' : 'fa-truck'} text-caramel text-lg`}></i>
                     </div>
                     <div>
-                      <p className="font-semibold text-espresso">Livraison Standard</p>
-                      <p className="text-sm text-muted">Délai: 3-5 jours ouvrés</p>
+                      <p className="font-semibold text-espresso">
+                        {order.shippingMethod === 'express' ? 'Livraison Express' : 'Livraison Standard'}
+                      </p>
+                      <p className="text-sm text-muted">
+                        {order.shippingMethod === 'express' ? 'Délai: 24-48h' : 'Délai: 3-5 jours ouvrés'}
+                      </p>
                     </div>
                   </div>
                   <p className="text-lg font-bold text-espresso">

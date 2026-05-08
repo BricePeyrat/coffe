@@ -10,6 +10,9 @@ services:
     _defaults:
         autowire: true      # Automatically injects dependencies in your services.
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        bind:
+            $forgotPasswordIpLimiter: '@limiter.forgot_password_ip'
+            $forgotPasswordEmailLimiter: '@limiter.forgot_password_email'
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name
@@ -20,5 +23,42 @@ services:
             - '../src/Entity/'
             - '../src/Kernel.php'
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    # Mondial Relay
+    App\Service\MondialRelayService:
+        arguments:
+            $codeEnseigne: '%env(MONDIAL_RELAY_CODE_ENSEIGNE)%'
+            $privateKey: '%env(MONDIAL_RELAY_PRIVATE_KEY)%'
+            $codeMarque: '%env(MONDIAL_RELAY_CODE_MARQUE)%'
+            $shopName: '%env(SHOP_NAME)%'
+            $shopAddress: '%env(SHOP_ADDRESS)%'
+            $shopCity: '%env(SHOP_CITY)%'
+            $shopZipCode: '%env(SHOP_ZIP_CODE)%'
+            $shopCountry: '%env(SHOP_COUNTRY)%'
+            $shopPhone: '%env(SHOP_PHONE)%'
+            $shopEmail: '%env(SHOP_EMAIL)%'
+            $appEnv: '%kernel.environment%'
+
+    # Import Caisse Controller
+    App\Controller\ImportCaisseController:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
+
+    # Stripe Service
+    App\Service\StripeService:
+        arguments:
+            $stripeSecretKey: '%env(STRIPE_SECRET_KEY)%'
+            $stripeWebhookSecret: '%env(STRIPE_WEBHOOK_SECRET)%'
+
+    # Email Service
+    App\Service\EmailService:
+        arguments:
+            $frontendUrl: '%env(FRONTEND_URL)%'
+
+    # Caisse Stock Client
+    App\Service\CaisseStockClient:
+        arguments:
+            $caisseClient: '@caisse.client'
+            $caisseStockCache: '@cache.caisse_stock'
+            $fallbackMode: '%env(CAISSE_STOCK_FALLBACK)%'
+            $threshold: '%env(float:CAISSE_STOCK_THRESHOLD)%'
+            $enabled: '%env(bool:CAISSE_STOCK_ENABLED)%'

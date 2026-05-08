@@ -1,13 +1,4 @@
 import Link from 'next/link';
-import { Metadata } from 'next';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://spireat.fr';
-
-export const metadata: Metadata = {
-  title: 'Conditions Générales de Vente',
-  description: 'Conditions générales de vente de La Brûlerie - Cafés et thés d\'exception.',
-  alternates: { canonical: `${SITE_URL}/cgv` },
-};
 
 export default function CGVPage() {
   return (
@@ -57,7 +48,7 @@ export default function CGVPage() {
                 Article 1 - Objet
               </h2>
               <p className="text-muted leading-relaxed">
-                Les presentes conditions generales de vente
+                [A remplacer par le texte legal reel] Les presentes conditions generales de vente
                 regissent les relations contractuelles entre La Brulerie et ses clients dans le
                 cadre de la vente en ligne de cafes, thes et accessoires via le site labrulerie.fr.
               </p>
@@ -69,7 +60,7 @@ export default function CGVPage() {
                 Article 2 - Prix
               </h2>
               <p className="text-muted leading-relaxed">
-                Les prix sont indiques en euros toutes taxes
+                [A remplacer par le texte legal reel] Les prix sont indiques en euros toutes taxes
                 comprises (TTC). La Brulerie se reserve le droit de modifier ses prix a tout moment,
                 etant entendu que le prix figurant sur le site au jour de la commande sera le seul
                 applicable a l&apos;acheteur.
@@ -82,7 +73,7 @@ export default function CGVPage() {
                 Article 3 - Commande
               </h2>
               <p className="text-muted leading-relaxed">
-                Le client passe commande sur le site
+                [A remplacer par le texte legal reel] Le client passe commande sur le site
                 labrulerie.fr. La validation de la commande implique l&apos;acceptation integrale
                 des presentes conditions generales de vente. Un email de confirmation est envoye
                 au client apres chaque commande validee.
@@ -95,10 +86,10 @@ export default function CGVPage() {
                 Article 4 - Livraison
               </h2>
               <p className="text-muted leading-relaxed">
-                Les produits sont livres a l&apos;adresse
+                [A remplacer par le texte legal reel] Les produits sont livres a l&apos;adresse
                 indiquee par le client lors de la commande. Les delais de livraison sont donnes
                 a titre indicatif. La livraison standard est effectuee sous 3 a 5 jours ouvrables.
-                Les frais de livraison sont de 2,90€ pour toute commande inferieure a 50€. La livraison est offerte a partir de 50€ d&apos;achat.
+                La livraison express est effectuee sous 24 a 48 heures.
               </p>
             </section>
 
@@ -108,7 +99,7 @@ export default function CGVPage() {
                 Article 5 - Retours et retractation
               </h2>
               <p className="text-muted leading-relaxed">
-                Conformement a la legislation en vigueur,
+                [A remplacer par le texte legal reel] Conformement a la legislation en vigueur,
                 le client dispose d&apos;un delai de 14 jours a compter de la reception de sa
                 commande pour exercer son droit de retractation. Les produits doivent etre retournes
                 dans leur emballage d&apos;origine, non ouverts et en parfait etat.
@@ -121,7 +112,7 @@ export default function CGVPage() {
                 Article 6 - Garanties
               </h2>
               <p className="text-muted leading-relaxed">
-                Tous les produits vendus sur le site
+                [A remplacer par le texte legal reel] Tous les produits vendus sur le site
                 beneficient de la garantie legale de conformite et de la garantie des vices caches.
                 En cas de produit non conforme ou defectueux, le client peut demander le
                 remplacement ou le remboursement du produit.
@@ -134,7 +125,7 @@ export default function CGVPage() {
                 Article 7 - Responsabilite
               </h2>
               <p className="text-muted leading-relaxed">
-                La Brulerie ne saurait etre tenue responsable
+                [A remplacer par le texte legal reel] La Brulerie ne saurait etre tenue responsable
                 des dommages resultant d&apos;une mauvaise utilisation des produits achetes. La
                 responsabilite de La Brulerie est limitee au montant de la commande concernee.
               </p>
@@ -146,7 +137,7 @@ export default function CGVPage() {
                 Article 8 - Donnees personnelles
               </h2>
               <p className="text-muted leading-relaxed">
-                Les donnees personnelles collectees lors de
+                [A remplacer par le texte legal reel] Les donnees personnelles collectees lors de
                 la commande sont necessaires au traitement de celle-ci. Elles sont traitees
                 conformement a notre{' '}
                 <Link href="/confidentialite" className="text-caramel hover:underline">
@@ -163,7 +154,7 @@ export default function CGVPage() {
                 Article 9 - Droit applicable
               </h2>
               <p className="text-muted leading-relaxed">
-                Les presentes conditions generales de vente
+                [A remplacer par le texte legal reel] Les presentes conditions generales de vente
                 sont soumises au droit francais. En cas de litige, les tribunaux francais seront
                 seuls competents. Le client est informe qu&apos;il peut recourir a une mediation
                 conventionnelle ou a tout autre mode alternatif de reglement des differends.

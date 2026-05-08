@@ -286,8 +286,8 @@ export default function FavoritesPage() {
               <span className="font-display text-xl">La Brûlerie</span>
             </div>
             <div className="flex items-center gap-8 text-sm text-white/60">
-              <Link href="/retours" className="hover:text-caramel transition-colors">Retours</Link>
-              <a href="mailto:contact@labrulerie.fr" className="hover:text-caramel transition-colors">Contact</a>
+              <Link href="#" className="hover:text-caramel transition-colors">FAQ</Link>
+              <Link href="#" className="hover:text-caramel transition-colors">Contact</Link>
               <Link href="/cgv" className="hover:text-caramel transition-colors">CGV</Link>
             </div>
           </div>

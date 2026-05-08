@@ -16,8 +16,8 @@ import UserMenu from '@/components/UserMenu';
 export default function PaymentPage() {
   const router = useRouter();
   const { items, getSubtotal, getItemCount, discount, promoCode } = useCartStore();
-  const { shippingAddress, getShippingCost } = useCheckoutStore();
-  const { isAuthenticated, user, logout } = useAuthStore();
+  const { shippingAddress, shippingMethod, getShippingCost } = useCheckoutStore();
+  const { isAuthenticated, user, logout, token } = useAuthStore();
   const [stripePromise, setStripePromise] = useState<any>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -54,7 +54,7 @@ export default function PaymentPage() {
 
   const subtotal = getSubtotal();
   const discountAmount = (subtotal * discount) / 100;
-  const shippingCost = getShippingCost(subtotal);
+  const shippingCost = getShippingCost();
   const total = subtotal - discountAmount + shippingCost;
 
   const handlePaymentSuccess = async (paymentIntentId: string) => {
@@ -78,6 +78,7 @@ export default function PaymentPage() {
       paymentIntentId,
       items,
       shippingAddress,
+      shippingMethod,
       subtotal,
       discount,
       discountAmount,
@@ -163,53 +164,24 @@ export default function PaymentPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Payment Form */}
             <div className="lg:col-span-2">
-              {/* Shipping Summary */}
-              <div className="bg-white rounded-2xl p-6 shadow-soft mb-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-display text-lg text-espresso flex items-center gap-2">
-                    <i className="fas fa-truck text-caramel"></i>
-                    Adresse de livraison
-                  </h2>
-                  <Link
-                    href="/checkout/shipping"
-                    className="text-sm text-muted hover:text-caramel transition-colors"
-                  >
-                    Modifier
-                  </Link>
+              {/* Shipping Summary (compact) */}
+              <div className="bg-white rounded-2xl p-4 shadow-soft mb-6 flex items-center justify-between">
+                <div className="flex items-center gap-3 text-sm">
+                  <i className="fas fa-truck text-caramel"></i>
+                  <span className="text-espresso">
+                    <span className="font-medium">{shippingAddress.firstname} {shippingAddress.lastname}</span>
+                    <span className="text-muted"> — {shippingAddress.postalCode} {shippingAddress.city}</span>
+                  </span>
                 </div>
-                <div className="text-espresso">
-                  <p className="font-medium">
-                    {shippingAddress.firstname} {shippingAddress.lastname}
-                  </p>
-                  <p className="text-sm text-muted mt-1">
-                    {shippingAddress.address1}
-                    {shippingAddress.address2 && `, ${shippingAddress.address2}`}
-                  </p>
-                  <p className="text-sm text-muted">
-                    {shippingAddress.postalCode} {shippingAddress.city}
-                  </p>
-                  <p className="text-sm text-muted">{shippingAddress.country}</p>
-                  <p className="text-sm text-muted mt-2">
-                    <i className="fas fa-envelope mr-2"></i>
-                    {shippingAddress.email}
-                  </p>
-                  <p className="text-sm text-muted">
-                    <i className="fas fa-phone mr-2"></i>
-                    {shippingAddress.phone}
-                  </p>
-                  <div className="mt-3 pt-3 border-t border-border">
-                    <p className="text-sm">
-                      <span className="font-medium">Livraison:</span>{' '}
-                      <span className="text-muted">Standard (3-5 jours)</span>
-                    </p>
-                  </div>
-                </div>
+                <Link href="/checkout/shipping" className="text-sm text-caramel hover:underline">
+                  Modifier
+                </Link>
               </div>
 
               {/* Payment Form with Stripe */}
               {stripePromise && (
                 <Elements stripe={stripePromise}>
-                  <PaymentForm amount={total} onSuccess={handlePaymentSuccess} />
+                  <PaymentForm amount={total} onSuccess={handlePaymentSuccess} token={token || ''} />
                 </Elements>
               )}
             </div>
@@ -306,9 +278,9 @@ export default function PaymentPage() {
               <span className="font-display text-xl">La Brûlerie</span>
             </div>
             <div className="flex items-center gap-6 text-sm text-white/60">
-              <Link href="/retours" className="hover:text-caramel transition-colors">Retours</Link>
-              <a href="mailto:contact@labrulerie.fr" className="hover:text-caramel transition-colors">Contact</a>
               <Link href="/cgv" className="hover:text-caramel transition-colors">CGV</Link>
+              <Link href="/confidentialite" className="hover:text-caramel transition-colors">Confidentialité</Link>
+              <Link href="/retours" className="hover:text-caramel transition-colors">Retours</Link>
             </div>
           </div>
           <div className="text-center mt-6 text-sm text-white/40">

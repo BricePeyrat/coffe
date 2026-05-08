@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
-import ProductDetailPage from './ProductDetailClient';
+import ProductDetailClient from './ProductDetailClient';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api';
 
 async function getProduct(id: string) {
   try {
@@ -16,28 +16,20 @@ async function getProduct(id: string) {
   }
 }
 
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const product = await getProduct(id);
 
   if (!product) {
-    return { title: 'Produit introuvable' };
+    return { title: 'Produit introuvable | La Brulerie' };
   }
 
   const rawDesc = product.shortDescription || product.description?.substring(0, 160) || '';
-  const description = stripHtml(rawDesc);
-  const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://spireat.fr';
+  const description = rawDesc.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
 
   return {
-    title: product.name,
+    title: `${product.name} | La Brulerie`,
     description,
-    alternates: {
-      canonical: `${SITE_URL}/product/${id}`,
-    },
     openGraph: {
       title: product.name,
       description,
@@ -53,5 +45,5 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default function ProductPage() {
-  return <ProductDetailPage />;
+  return <ProductDetailClient />;
 }

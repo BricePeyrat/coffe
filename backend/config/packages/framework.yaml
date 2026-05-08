@@ -9,6 +9,16 @@ framework:
     #esi: true
     #fragments: true
 
+    http_client:
+        scoped_clients:
+            caisse.client:
+                base_uri: '%env(CAISSE_API_URL)%'
+                auth_bearer: '%env(CAISSE_API_TOKEN)%'
+                timeout: 5
+                max_duration: 8
+                headers:
+                    Accept: 'application/json'
+
 when@test:
     framework:
         test: true

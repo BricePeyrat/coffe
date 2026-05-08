@@ -1,7 +1,53 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api';
+
+// Helper to decode JWT and check expiration
+function isTokenExpired(token: string | null): boolean {
+  if (!token || token === 'demo-admin-token') return false;
+
+  try {
+    // JWT is base64 encoded: header.payload.signature
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+
+    // Decode payload (second part)
+    const payload = JSON.parse(atob(parts[1]));
+
+    // Check expiration (exp is in seconds)
+    if (payload.exp) {
+      const expirationTime = payload.exp * 1000; // Convert to milliseconds
+      const now = Date.now();
+      // Consider token expired 1 minute before actual expiration for safety
+      return now >= (expirationTime - 60000);
+    }
+
+    return false;
+  } catch {
+    // If we can't decode, consider it expired
+    return true;
+  }
+}
+
+// Helper to get remaining token time in minutes
+function getTokenRemainingMinutes(token: string | null): number | null {
+  if (!token || token === 'demo-admin-token') return null;
+
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+
+    const payload = JSON.parse(atob(parts[1]));
+    if (payload.exp) {
+      const remainingMs = (payload.exp * 1000) - Date.now();
+      return Math.max(0, Math.floor(remainingMs / 60000));
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 interface User {
   id: number;
@@ -23,6 +69,7 @@ interface AuthState {
   updateProfile: (data: Partial<User>) => void;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   checkTokenValidity: () => boolean;
+  getTokenRemainingTime: () => number | null;
 }
 
 // Compte admin de démonstration (désactivé - utiliser l'API)
@@ -49,7 +96,7 @@ interface RegisterData {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       token: null,
       isAuthenticated: false,
@@ -154,26 +201,38 @@ export const useAuthStore = create<AuthState>()(
         // En production : appel API pour changer le mot de passe
         await new Promise(resolve => setTimeout(resolve, 500));
       },
+
       checkTokenValidity: () => {
-        const state = useAuthStore.getState();
-        if (!state.token || !state.isAuthenticated) return false;
-        // Simple check: if token exists and user is authenticated, consider valid
-        // In production, decode JWT and check expiration
-        try {
-          const payload = JSON.parse(atob(state.token.split('.')[1]));
-          if (payload.exp && payload.exp * 1000 < Date.now()) {
-            // Token expired - logout
-            state.logout();
-            return false;
-          }
-        } catch {
-          // If token can't be decoded, still consider valid (demo token)
+        const { token, isAuthenticated, logout } = get();
+        if (!token || !isAuthenticated) {
+          return false;
         }
+
+        if (isTokenExpired(token)) {
+          // Token expired - logout automatically
+          logout();
+          return false;
+        }
+
         return true;
+      },
+
+      getTokenRemainingTime: () => {
+        const { token } = get();
+        return getTokenRemainingMinutes(token);
       },
     }),
     {
       name: 'auth-storage',
+      // Add onRehydrateStorage to check token validity when store is loaded
+      onRehydrateStorage: () => (state) => {
+        if (state && state.token && state.isAuthenticated) {
+          if (isTokenExpired(state.token)) {
+            // Token expired - reset state
+            state.logout();
+          }
+        }
+      },
     }
   )
 );

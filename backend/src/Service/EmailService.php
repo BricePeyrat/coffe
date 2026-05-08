@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Order;
+use App\Entity\User;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
@@ -13,7 +14,38 @@ final class EmailService
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly Environment $twig,
+        private readonly string $frontendUrl,
     ) {}
+
+    public function sendCaisseActivationEmail(User $user, string $resetToken): void
+    {
+        $email = (new TemplatedEmail())
+            ->from(new Address('contact@spireat.fr', 'La Brulerie'))
+            ->to($user->getEmail())
+            ->subject('Bienvenue chez La Brulerie - activez votre compte')
+            ->htmlTemplate('emails/caisse_activation.html.twig')
+            ->context([
+                'firstName' => $user->getFirstName(),
+                'resetUrl' => rtrim($this->frontendUrl, '/') . '/reset-password?token=' . $resetToken,
+            ]);
+
+        $this->mailer->send($email);
+    }
+
+    public function sendPasswordResetEmail(User $user, string $resetToken): void
+    {
+        $email = (new TemplatedEmail())
+            ->from(new Address('contact@spireat.fr', 'La Brulerie'))
+            ->to($user->getEmail())
+            ->subject('Reinitialisation de votre mot de passe')
+            ->htmlTemplate('emails/password_reset.html.twig')
+            ->context([
+                'firstName' => $user->getFirstName(),
+                'resetUrl' => rtrim($this->frontendUrl, '/') . '/reset-password?token=' . $resetToken,
+            ]);
+
+        $this->mailer->send($email);
+    }
 
     public function sendOrderConfirmation(Order $order): void
     {

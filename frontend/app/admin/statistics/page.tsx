@@ -280,7 +280,7 @@ export default function AdminStatisticsPage() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !isAdmin) {
     return null;
   }
 

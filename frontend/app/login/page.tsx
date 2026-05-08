@@ -8,7 +8,7 @@ import { useAuthStore } from '@/lib/auth-store';
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const login = useAuthStore((state) => state.login);
+  const { login } = useAuthStore();
   const redirectUrl = searchParams.get('redirect') || '/';
 
   const [formData, setFormData] = useState({
@@ -53,7 +53,8 @@ function LoginContent() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.href = 'http://localhost:8080/api/connect/google';
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api').replace(/\/api$/, '');
+    window.location.href = `${apiBase}/api/connect/google`;
   };
 
   return (
@@ -142,9 +143,10 @@ function LoginContent() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-espresso transition-colors"
                   >
-                    <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                    <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
                   </button>
                 </div>
                 {errors.password && (
@@ -164,9 +166,9 @@ function LoginContent() {
                   />
                   <span className="text-sm text-muted">Se souvenir de moi</span>
                 </label>
-                <a href="#" className="text-sm text-caramel hover:text-copper transition-colors">
+                <Link href="/forgot-password" className="text-sm text-caramel hover:text-copper transition-colors">
                   Mot de passe oublié ?
-                </a>
+                </Link>
               </div>
 
               {/* Submit */}

@@ -10,7 +10,7 @@ services:
       POSTGRES_USER: teabrew
       POSTGRES_PASSWORD: teabrew_password
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -21,7 +21,7 @@ services:
     image: redis:7.2-alpine
     container_name: teabrew_redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     networks:
@@ -35,7 +35,7 @@ services:
       MEILI_MASTER_KEY: teabrew_master_key_change_in_production
       MEILI_ENV: development
     ports:
-      - "7700:7700"
+      - "127.0.0.1:7700:7700"
     volumes:
       - meilisearch_data:/meili_data
     networks:
@@ -50,8 +50,8 @@ services:
       MINIO_ROOT_USER: teabrew_minio
       MINIO_ROOT_PASSWORD: teabrew_minio_password
     ports:
-      - "9010:9000"
-      - "9011:9001"
+      - "127.0.0.1:9010:9000"
+      - "127.0.0.1:9011:9001"
     volumes:
       - minio_data:/data
     networks:
@@ -62,8 +62,8 @@ services:
     image: axllent/mailpit:latest
     container_name: teabrew_mailpit
     ports:
-      - "1025:1025"  # SMTP
-      - "8025:8025"  # Web UI
+      - "127.0.0.1:1027:1025"  # SMTP
+      - "127.0.0.1:8027:8025"  # Web UI
     networks:
       - teabrew_network
 
@@ -112,8 +112,8 @@ services:
       - ./frontend:/app
       - /app/node_modules
     ports:
-      - "3111:3000"
-    command: sh -c "npm install && npm run dev"
+      - "127.0.0.1:3111:3000"
+    command: sh -c "npm ci && npm run dev"
     environment:
       NEXT_PUBLIC_API_URL: "http://localhost:3112/api"
     networks:

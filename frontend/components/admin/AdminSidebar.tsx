@@ -13,11 +13,12 @@ export default function AdminSidebar() {
     { icon: 'fa-chart-bar', label: 'Statistiques', href: '/admin/statistics' },
     { icon: 'fa-shopping-cart', label: 'Commandes', href: '/admin/orders' },
     { icon: 'fa-box', label: 'Produits', href: '/admin/products' },
-    { icon: 'fa-tags', label: 'Catégories', href: '/admin/categories' },
+    { icon: 'fa-tags', label: 'Categories', href: '/admin/categories' },
+    { icon: 'fa-certificate', label: 'Certifications', href: '/admin/certifications' },
     { icon: 'fa-weight-hanging', label: 'Grammages', href: '/admin/weights' },
     { icon: 'fa-percent', label: 'Promotions', href: '/admin/promotions' },
     { icon: 'fa-users', label: 'Clients', href: '/admin/customers' },
-    { icon: 'fa-cog', label: 'Paramètres', href: '/admin/settings' },
+    { icon: 'fa-cog', label: 'Parametres', href: '/admin/settings' },
   ];
 
   return (

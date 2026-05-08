@@ -2,46 +2,30 @@
 
 import { useAuthStore } from '@/lib/auth-store';
 import { useCartStore } from '@/lib/cart-store';
+import { useFavoritesStore } from '@/lib/favorites-store';
 import { useStoreSettings } from '@/lib/store-settings';
 import { fetchProducts, Product, fetchFeaturedOrigin, FeaturedOrigin } from '@/lib/api';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import UserMenu from '@/components/UserMenu';
-
-/**
- * Get the display price for a product.
- * If the product has enabled variants, return the cheapest variant price.
- * Otherwise, fall back to finalPrice.
- */
-function getDisplayPrice(product: Product): string {
-  const enabledVariants = product.variants?.filter(v => v.enabled && v.inStock);
-  if (enabledVariants && enabledVariants.length > 0) {
-    const cheapest = enabledVariants.reduce((min, v) =>
-      parseFloat(v.finalPrice) < parseFloat(min.finalPrice) ? v : min
-    );
-    return cheapest.finalPrice;
-  }
-  // Check stocks (older format)
-  const enabledStocks = product.stocks?.filter(s => s.quantity > 0 && s.enabled);
-  if (enabledStocks && enabledStocks.length > 0) {
-    const cheapest = enabledStocks.reduce((min, s) =>
-      parseFloat(s.price) < parseFloat(min.price) ? s : min
-    );
-    return cheapest.price;
-  }
-  return product.finalPrice;
-}
+import ProductImage from '@/components/ProductImage';
 
 export default function Home() {
   const { isAuthenticated, user, logout } = useAuthStore();
   const { getItemCount } = useCartStore();
+  const { getFavoritesCount } = useFavoritesStore();
+  const [mobileSearch, setMobileSearch] = useState('');
   const storeSettings = useStoreSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bestsellers, setBestsellers] = useState<Product[]>([]);
+  const [coffeeProducts, setCoffeeProducts] = useState<Product[]>([]);
+  const [teaProducts, setTeaProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [totalProducts, setTotalProducts] = useState(0);
+  const [coffeeCount, setCoffeeCount] = useState(0);
+  const [teaCount, setTeaCount] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [featuredCoffee, setFeaturedCoffee] = useState<FeaturedOrigin | null>(null);
@@ -80,10 +64,16 @@ export default function Home() {
         const productList = data['hydra:member'] || data.member || [];
         const total = data['hydra:totalItems'] || data.totalItems || 0;
         setTotalProducts(total);
-        const inStock = productList
-          .filter((p: Product) => p.inStock && !p.name.toLowerCase().includes('xxx'))
-          .slice(0, 6);
+        const inStock = productList.filter((p: Product) => p.inStock).slice(0, 6);
         setBestsellers(inStock);
+
+        // Split products by type for category section
+        const coffees = productList.filter((p: Product) => p.type === 'coffee' && p.inStock);
+        const teas = productList.filter((p: Product) => p.type === 'tea' && p.inStock);
+        setCoffeeProducts(coffees.slice(0, 2));
+        setTeaProducts(teas.slice(0, 2));
+        setCoffeeCount(coffees.length);
+        setTeaCount(teas.length);
       } catch (error) {
         console.error('Error loading bestsellers:', error);
       } finally {
@@ -110,29 +100,15 @@ export default function Home() {
     loadFeaturedOrigins();
   }, []);
 
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "La Brûlerie",
-    "description": "Torréfacteur artisanal de cafés de spécialité et thés d'exception.",
-    "url": "https://spireat.fr",
-    "telephone": "+33123456789",
-    "email": "contact@labrulerie.fr",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "12 Rue du Café",
-      "addressLocality": "Paris",
-      "postalCode": "75001",
-      "addressCountry": "FR",
-    },
-    "sameAs": [],
-    "priceRange": "€€",
-  };
+  const stats = [
+    { value: `${totalProducts || '20'}+`, label: 'Références' },
+    { value: '98%', label: 'Satisfaits' },
+    { value: '48h', label: 'Livraison' },
+    { value: '3000+', label: 'Clients' },
+  ];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
-
       {/* Promo Banner */}
       {showPromoBanner && (
         <div className="bg-burgundy text-white py-2.5 px-4 relative">
@@ -169,16 +145,16 @@ export default function Home() {
               <span className="w-10 h-10 bg-espresso rounded-full flex items-center justify-center group-hover:bg-roast transition-colors">
                 <i className="fas fa-mug-hot text-white text-lg"></i>
               </span>
-              <span className="font-display text-2xl text-espresso">La Brûlerie</span>
+              <span className="font-display text-2xl text-espresso">La Br&ucirc;lerie</span>
             </Link>
 
             {/* Navigation Desktop */}
             <nav className="hidden lg:flex items-center gap-8">
               <Link href="/products?type=coffee" className="text-espresso hover:text-caramel transition-colors font-medium">
-                Cafés
+                Caf&eacute;s
               </Link>
               <Link href="/products?type=tea" className="text-espresso hover:text-tea transition-colors font-medium">
-                Thés
+                Th&eacute;s
               </Link>
               <Link href="/products" className="text-muted hover:text-caramel transition-colors font-medium">
                 Tous les produits
@@ -221,325 +197,389 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Mobile Menu */}
+          {/* Mobile Menu Sheet (slide from right) */}
           {mobileMenuOpen && (
-            <div className="lg:hidden mt-4 pb-4 border-t border-border pt-4 animate-slide-down">
-              <nav className="flex flex-col gap-1">
-                <Link href="/products?type=coffee" className="px-4 py-3 text-espresso hover:bg-crema rounded-lg font-medium">Cafés</Link>
-                <Link href="/products?type=tea" className="px-4 py-3 text-espresso hover:bg-crema rounded-lg font-medium">Thés</Link>
-                <Link href="/products" className="px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">Tous les produits</Link>
-                <Link href="/notre-histoire" className="px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">Notre Histoire</Link>
-              </nav>
-            </div>
+            <>
+              <div className="fixed inset-0 bg-black/40 z-40 lg:hidden" onClick={() => setMobileMenuOpen(false)} />
+              <div className="fixed top-0 right-0 bottom-0 w-[300px] max-w-[85vw] bg-white z-50 lg:hidden shadow-xl animate-slide-in overflow-y-auto">
+                <div className="p-6">
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="font-display text-xl text-espresso">Menu</span>
+                    <button onClick={() => setMobileMenuOpen(false)} className="w-10 h-10 flex items-center justify-center text-muted hover:text-espresso">
+                      <i className="fas fa-times text-xl"></i>
+                    </button>
+                  </div>
+
+                  {/* Search */}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (mobileSearch.trim()) {
+                        window.location.href = `/products?search=${encodeURIComponent(mobileSearch.trim())}`;
+                      }
+                    }}
+                    className="mb-6"
+                  >
+                    <div className="relative">
+                      <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm"></i>
+                      <input
+                        type="text"
+                        placeholder="Rechercher..."
+                        value={mobileSearch}
+                        onChange={(e) => setMobileSearch(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-border bg-crema text-sm focus:outline-none focus:border-caramel"
+                      />
+                    </div>
+                  </form>
+
+                  {/* Nav links */}
+                  <nav className="flex flex-col gap-1 mb-6">
+                    <Link href="/products?type=coffee" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-espresso hover:bg-crema rounded-lg font-medium">Caf&eacute;s</Link>
+                    <Link href="/products?type=tea" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-espresso hover:bg-crema rounded-lg font-medium">Th&eacute;s</Link>
+                    <Link href="/products" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">Tous les produits</Link>
+                    <Link href="/notre-histoire" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">Notre Histoire</Link>
+                  </nav>
+
+                  <div className="border-t border-border pt-4 space-y-1">
+                    <Link href="/favorites" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">
+                      <i className="fas fa-heart text-rose-500"></i>
+                      Favoris
+                      {mounted && getFavoritesCount() > 0 && (
+                        <span className="ml-auto w-5 h-5 bg-rose-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
+                          {getFavoritesCount()}
+                        </span>
+                      )}
+                    </Link>
+                    <Link href="/cart" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-4 py-3 text-muted hover:bg-crema rounded-lg font-medium">
+                      <i className="fas fa-shopping-bag text-caramel"></i>
+                      Panier
+                      {mounted && getItemCount() > 0 && (
+                        <span className="ml-auto w-5 h-5 bg-caramel text-white text-xs rounded-full flex items-center justify-center font-bold">
+                          {getItemCount()}
+                        </span>
+                      )}
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </>
           )}
         </div>
       </header>
 
       <main>
-        {/* Hero Section - Lifestyle (Style Verve) */}
-        <section className="relative h-[80vh] min-h-[600px] flex items-center overflow-hidden">
-          {/* Background Image */}
-          <div className="absolute inset-0">
-            <Image
-              src="/images/hero-cafe-the.png"
-              alt="L'art du café et du thé"
-              fill
-              className="object-cover object-center"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-espresso/90 via-espresso/70 to-espresso/40"></div>
-          </div>
-
-          {/* Content */}
-          <div className="container mx-auto px-6 relative z-10">
-            <div className="max-w-2xl">
-              {/* Tagline */}
-              <div className="flex items-center gap-3 mb-8">
-                <span className="w-12 h-px bg-caramel"></span>
-                <span className="text-caramel text-sm font-medium tracking-[0.2em] uppercase">
-                  Torréfaction artisanale
-                </span>
-              </div>
-
-              {/* Main Title */}
-              <h1 className="font-display text-5xl md:text-6xl lg:text-7xl text-white mb-6 leading-[1.1]">
-                L&apos;excellence<br />
-                dans chaque<br />
-                <span className="text-caramel">tasse</span>
-              </h1>
-
-              {/* Subtitle */}
-              <p className="text-white/70 text-lg md:text-xl leading-relaxed mb-10 max-w-lg">
-                Cafés torréfiés à la commande et thés d&apos;exception,
-                sélectionnés avec passion depuis notre atelier parisien.
-              </p>
-
-              {/* CTAs */}
-              <div className="flex flex-wrap items-center gap-4">
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-2 bg-caramel text-white px-8 py-4 rounded-full font-semibold hover:bg-copper transition-colors"
-                >
-                  Découvrir la collection
-                  <i className="fas fa-arrow-right"></i>
-                </Link>
-                <Link
-                  href="/notre-histoire"
-                  className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors font-medium"
-                >
-                  Notre histoire
-                  <i className="fas fa-arrow-right text-sm"></i>
-                </Link>
-              </div>
+        {/* ============================================================
+            HERO EDITORIAL
+            ============================================================ */}
+        <section className="relative">
+          <div className="min-h-[380px] max-h-[480px] h-[60vh] flex flex-col justify-center relative overflow-hidden">
+            {/* Background image */}
+            <div className="absolute inset-0">
+              <Image
+                src="/images/hero-flatlay-premium.png"
+                alt="Cafe et the d'exception"
+                fill
+                className="object-cover"
+                priority
+              />
             </div>
-          </div>
+            {/* Dark overlay for text readability */}
+            <div className="absolute inset-0 bg-gradient-to-r from-espresso/90 via-espresso/75 to-espresso/50" />
 
-          {/* Bottom gradient fade */}
-          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent"></div>
-        </section>
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+              <div className="max-w-2xl">
+                {/* Decorative line */}
+                <div className="w-12 h-[2px] bg-caramel mb-6" />
 
-        {/* Category Cards - Simple & Elegant */}
-        <section className="py-16 bg-white -mt-16 relative z-10">
-          <div className="container mx-auto px-6">
-            <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-              {/* Coffee Card */}
-              <Link
-                href="/products?type=coffee"
-                className="group relative overflow-hidden rounded-2xl bg-crema p-8 hover:shadow-medium transition-all duration-300"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <div className="w-12 h-12 rounded-full bg-caramel/10 flex items-center justify-center mb-4">
-                      <i className="fas fa-mug-hot text-caramel text-xl"></i>
-                    </div>
-                    <h3 className="font-display text-2xl text-espresso mb-2">Nos Cafés</h3>
-                    <p className="text-muted text-sm mb-4">
-                      Grains d&apos;exception torréfiés avec passion
-                    </p>
-                    <span className="inline-flex items-center gap-2 text-caramel font-medium text-sm group-hover:gap-3 transition-all">
-                      Explorer
-                      <i className="fas fa-arrow-right"></i>
-                    </span>
-                  </div>
-                  <span className="text-6xl font-display text-caramel/10 group-hover:text-caramel/20 transition-colors">
-                    01
-                  </span>
-                </div>
-              </Link>
-
-              {/* Tea Card */}
-              <Link
-                href="/products?type=tea"
-                className="group relative overflow-hidden rounded-2xl bg-tea/5 p-8 hover:shadow-medium transition-all duration-300"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <div className="w-12 h-12 rounded-full bg-tea/10 flex items-center justify-center mb-4">
-                      <i className="fas fa-leaf text-tea text-xl"></i>
-                    </div>
-                    <h3 className="font-display text-2xl text-espresso mb-2">Nos Thés</h3>
-                    <p className="text-muted text-sm mb-4">
-                      Feuilles précieuses des meilleurs jardins
-                    </p>
-                    <span className="inline-flex items-center gap-2 text-tea font-medium text-sm group-hover:gap-3 transition-all">
-                      Explorer
-                      <i className="fas fa-arrow-right"></i>
-                    </span>
-                  </div>
-                  <span className="text-6xl font-display text-tea/10 group-hover:text-tea/20 transition-colors">
-                    02
-                  </span>
-                </div>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Trust Badges - Style Blue Bottle: minimaliste */}
-        <section className="py-8 bg-white">
-          <div className="container mx-auto px-6">
-            <div className="flex flex-wrap justify-center gap-8 md:gap-16 text-center">
-              {[
-                { icon: 'fa-fire', text: 'Torréfié à la commande' },
-                { icon: 'fa-truck-fast', text: 'Livraison 24-48h' },
-                { icon: 'fa-leaf', text: 'Commerce équitable' },
-                { icon: 'fa-undo', text: 'Satisfait ou remboursé' },
-              ].map((badge, i) => (
-                <div key={i} className="flex items-center gap-2 text-muted text-sm">
-                  <i className={`fas ${badge.icon} text-caramel`}></i>
-                  <span>{badge.text}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Featured Origin - Dynamic or Fallback */}
-        <section className="py-24 bg-crema">
-          <div className="container mx-auto px-6">
-            <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-              <div className="order-2 lg:order-1">
-                <span className="text-caramel text-xs font-semibold tracking-[0.2em] uppercase">
-                  {featuredCoffee ? 'Origine du mois' : 'Notre sélection'}
-                </span>
-                <h2 className="font-display text-4xl md:text-5xl text-espresso mt-4 mb-6">
-                  {featuredCoffee?.title || 'Éthiopie Yirgacheffe'}
-                </h2>
-                {featuredCoffee?.subtitle && (
-                  <p className="text-lg text-caramel mb-4">{featuredCoffee.subtitle}</p>
-                )}
-                <p className="text-muted leading-relaxed mb-6">
-                  {featuredCoffee?.description ||
-                    "Berceau du café, l'Éthiopie nous offre ce Yirgacheffe aux notes florales et fruitées exceptionnelles. Cultivé entre 1800 et 2200m d'altitude par des petits producteurs, ce café lavé révèle des arômes de jasmin, bergamote et fruits rouges."}
+                <p className="uppercase tracking-[0.2em] text-caramel text-xs font-semibold mb-4">
+                  Torr&eacute;faction artisanale
                 </p>
-                <div className="flex flex-wrap gap-3 mb-8">
-                  {(featuredCoffee?.flavorNotes || ['Jasmin', 'Bergamote', 'Fruits rouges']).map((note, i) => (
-                    <span key={i} className="px-3 py-1.5 bg-white rounded-full text-xs text-espresso">
-                      {note}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-6">
-                  <Link
-                    href={featuredCoffee?.product ? `/product/${featuredCoffee.product.id}` : '/products?type=coffee'}
-                    className="inline-flex items-center gap-2 bg-espresso text-white px-6 py-3 rounded-full font-medium hover:bg-roast transition-colors"
-                  >
-                    Découvrir
+
+                <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-white leading-[1.1] mb-5">
+                  L&apos;excellence dans{' '}
+                  <br className="hidden sm:block" />
+                  chaque <span className="text-caramel">tasse</span>
+                </h1>
+
+                <p className="text-white/70 text-base sm:text-lg max-w-lg mb-8 leading-relaxed">
+                  Des caf&eacute;s de sp&eacute;cialit&eacute; et des th&eacute;s d&apos;exception, torr&eacute;fi&eacute;s et
+                  s&eacute;lectionn&eacute;s avec passion depuis notre atelier.
+                </p>
+
+                <div className="flex flex-wrap gap-4">
+                  <Link href="/products" className="btn-primary-lg">
+                    D&eacute;couvrir la s&eacute;lection
                     <i className="fas fa-arrow-right text-sm"></i>
                   </Link>
-                  {featuredCoffee?.product && (
-                    <span className="text-2xl font-display text-caramel">
-                      {getDisplayPrice(featuredCoffee.product)}€
-                    </span>
-                  )}
+                  <Link
+                    href="/notre-histoire"
+                    className="inline-flex items-center gap-2 text-white/80 border border-white/30 rounded-full px-6 py-3 font-medium text-sm hover:bg-white/10 hover:border-white/50 transition-all"
+                  >
+                    Notre histoire
+                  </Link>
                 </div>
+
+                {/* Product counter */}
+                {totalProducts > 0 && (
+                  <p className="mt-6 text-white/40 text-sm tracking-wide">
+                    Plus de {totalProducts} r&eacute;f&eacute;rences disponibles
+                  </p>
+                )}
               </div>
-              <div className="order-1 lg:order-2 relative">
-                <div className="aspect-square rounded-3xl overflow-hidden bg-white shadow-soft">
-                  <Image
-                    src={featuredCoffee?.image || featuredCoffee?.product?.images?.[0] || "https://storage.googleapis.com/uxpilot-auth.appspot.com/79eea3c270-f4436b4779228f16b2e8.png"}
-                    alt={featuredCoffee?.title || "Café Éthiopie Yirgacheffe"}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                {/* Floating badge - Score or country */}
-                {(featuredCoffee?.score || featuredCoffee?.country) && (
-                  <div className="absolute -bottom-4 -right-4 bg-caramel text-white px-4 py-2 rounded-full text-sm font-semibold shadow-lg">
-                    {featuredCoffee.score ? (
-                      <>
-                        <i className="fas fa-award mr-2"></i>
-                        Note {featuredCoffee.score}/100
-                      </>
-                    ) : (
-                      <>
-                        <i className="fas fa-map-marker-alt mr-2"></i>
-                        {featuredCoffee.country}
-                      </>
-                    )}
-                  </div>
-                )}
-                {!featuredCoffee?.score && !featuredCoffee?.country && (
-                  <div className="absolute -bottom-4 -right-4 bg-caramel text-white px-4 py-2 rounded-full text-sm font-semibold shadow-lg">
-                    <i className="fas fa-award mr-2"></i>
-                    Note 87/100
-                  </div>
-                )}
+            </div>
+
+            {/* Trust badges bar */}
+            <div className="absolute bottom-0 inset-x-0 bg-black/20 backdrop-blur-sm">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs sm:text-sm text-white/80">
+                <span className="flex items-center gap-2">
+                  <i className="fas fa-fire text-caramel"></i>
+                  Torr&eacute;fi&eacute; &agrave; la commande
+                </span>
+                <span className="hidden sm:inline text-white/30">|</span>
+                <span className="flex items-center gap-2">
+                  <i className="fas fa-truck-fast text-caramel"></i>
+                  Livraison 24-48h
+                </span>
+                <span className="hidden sm:inline text-white/30">|</span>
+                <span className="flex items-center gap-2">
+                  <i className="fas fa-handshake text-caramel"></i>
+                  Commerce &eacute;quitable
+                </span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Featured Tea Origin - Only show if we have tea data */}
-        {featuredTea && (
-          <section className="py-24 bg-white">
-            <div className="container mx-auto px-6">
-              <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-                <div className="relative">
-                  <div className="aspect-square rounded-3xl overflow-hidden bg-crema shadow-soft">
-                    <Image
-                      src={featuredTea.image || featuredTea.product?.images?.[0] || "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=800"}
-                      alt={featuredTea.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                  {(featuredTea.score || featuredTea.country) && (
-                    <div className="absolute -bottom-4 -left-4 bg-tea text-white px-4 py-2 rounded-full text-sm font-semibold shadow-lg">
-                      {featuredTea.score ? (
-                        <>
-                          <i className="fas fa-leaf mr-2"></i>
-                          Note {featuredTea.score}/100
-                        </>
-                      ) : (
-                        <>
-                          <i className="fas fa-map-marker-alt mr-2"></i>
-                          {featuredTea.country}
-                        </>
-                      )}
+        {/* ============================================================
+            CATEGORIES + PRODUITS
+            ============================================================ */}
+        <section id="categories" className="bg-white py-16 sm:py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Section title */}
+            <div className="text-center mb-12">
+              <span className="section-label justify-center mb-3">Explorer</span>
+              <h2 className="font-display text-3xl sm:text-display-sm mt-2">Notre s&eacute;lection</h2>
+            </div>
+
+            {/* 3 columns */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {/* --- Cafes --- */}
+              <div className="space-y-4">
+                <Link
+                  href="/products?type=coffee"
+                  className="aspect-[16/10] rounded-2xl relative overflow-hidden group cursor-pointer block"
+                >
+                  <Image
+                    src="/images/texture-grains-cafe.png"
+                    alt="Nos cafes"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="bg-black/40 backdrop-blur-xl border border-white/15 rounded-2xl px-8 py-5 text-center shadow-lg">
+                      <div className="flex items-center justify-center gap-3 mb-2">
+                        <span className="w-8 h-px bg-white/40"></span>
+                        <i className="fas fa-mug-hot text-caramel"></i>
+                        <span className="w-8 h-px bg-white/40"></span>
+                      </div>
+                      <p className="font-display text-2xl text-white">Caf&eacute;s</p>
+                      <p className="text-white/50 text-xs mt-1 tracking-wide">{coffeeCount || ''} produits d&apos;exception</p>
                     </div>
-                  )}
-                </div>
-                <div>
-                  <span className="text-tea text-xs font-semibold tracking-[0.2em] uppercase">Thé du mois</span>
-                  <h2 className="font-display text-4xl md:text-5xl text-espresso mt-4 mb-6">
-                    {featuredTea.title}
-                  </h2>
-                  {featuredTea.subtitle && (
-                    <p className="text-lg text-tea mb-4">{featuredTea.subtitle}</p>
-                  )}
-                  <p className="text-muted leading-relaxed mb-6">
-                    {featuredTea.description}
-                  </p>
-                  {featuredTea.flavorNotes && featuredTea.flavorNotes.length > 0 && (
-                    <div className="flex flex-wrap gap-3 mb-8">
-                      {featuredTea.flavorNotes.map((note, i) => (
-                        <span key={i} className="px-3 py-1.5 bg-tea/10 rounded-full text-xs text-tea">
-                          {note}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <div className="flex items-center gap-6">
-                    <Link
-                      href={featuredTea.product ? `/product/${featuredTea.product.id}` : '/products?type=tea'}
-                      className="inline-flex items-center gap-2 bg-tea text-white px-6 py-3 rounded-full font-medium hover:bg-tea/90 transition-colors"
-                    >
-                      Découvrir
-                      <i className="fas fa-arrow-right text-sm"></i>
-                    </Link>
-                    {featuredTea.product && (
-                      <span className="text-2xl font-display text-tea">
-                        {getDisplayPrice(featuredTea.product)}€
-                      </span>
-                    )}
                   </div>
-                </div>
+                </Link>
+                {coffeeProducts.map((p) => (
+                  <Link key={p.id} href={`/product/${p.id}`} className="block bg-white rounded-xl shadow-sm hover:shadow-md border border-border/50 overflow-hidden transition-all group cursor-pointer">
+                    <div className="flex items-center gap-4 p-3">
+                      <div className="w-20 h-20 rounded-lg bg-crema flex items-center justify-center flex-shrink-0 overflow-hidden relative">
+                        {p.images.length > 0 ? (
+                          <ProductImage
+                            src={p.images[0]}
+                            alt={p.name}
+                            className="object-cover w-full h-full"
+                            fill
+                          />
+                        ) : (
+                          <i className="fas fa-mug-hot text-caramel/40 text-lg"></i>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[11px] text-muted uppercase tracking-wider mb-0.5">
+                          Caf&eacute;{p.origin ? ` \u00b7 ${p.origin}` : ''}
+                        </p>
+                        <p className="text-sm font-semibold text-espresso truncate group-hover:text-caramel transition-colors">{p.name}</p>
+                        <p className="text-caramel font-bold text-base mt-1 price-tag">{p.finalPrice}&euro;</p>
+                      </div>
+                      <i className="fas fa-chevron-right text-xs text-muted/40 group-hover:text-caramel transition-colors mr-1"></i>
+                    </div>
+                  </Link>
+                ))}
+                {coffeeProducts.length === 0 && !loading && (
+                  <>
+                    {[{ name: 'Blend Maison Signature', price: '22,90' }, { name: 'Moka Sidamo Bio', price: '25,50' }].map((p, i) => (
+                      <div key={i} className="block bg-white rounded-xl shadow-sm border border-border/50 overflow-hidden">
+                        <div className="flex items-center gap-4 p-3">
+                          <div className="w-20 h-20 rounded-lg bg-crema flex items-center justify-center flex-shrink-0">
+                            <i className="fas fa-mug-hot text-caramel/40 text-lg"></i>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[11px] text-muted uppercase tracking-wider mb-0.5">Caf&eacute;</p>
+                            <p className="text-sm font-semibold text-espresso truncate">{p.name}</p>
+                            <p className="text-caramel font-bold text-base mt-1 price-tag">{p.price}&euro;</p>
+                          </div>
+                          <i className="fas fa-chevron-right text-xs text-muted/40 mr-1"></i>
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+
+              {/* --- Thes --- */}
+              <div className="space-y-4">
+                <Link
+                  href="/products?type=tea"
+                  className="aspect-[16/10] rounded-2xl relative overflow-hidden group cursor-pointer block"
+                >
+                  <Image
+                    src="/images/texture-feuilles-the.png"
+                    alt="Nos thes"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="bg-black/40 backdrop-blur-xl border border-white/15 rounded-2xl px-8 py-5 text-center shadow-lg">
+                      <div className="flex items-center justify-center gap-3 mb-2">
+                        <span className="w-8 h-px bg-white/40"></span>
+                        <i className="fas fa-leaf text-tea"></i>
+                        <span className="w-8 h-px bg-white/40"></span>
+                      </div>
+                      <p className="font-display text-2xl text-white">Th&eacute;s</p>
+                      <p className="text-white/50 text-xs mt-1 tracking-wide">{teaCount || ''} th&eacute;s d&apos;exception</p>
+                    </div>
+                  </div>
+                </Link>
+                {teaProducts.map((p) => (
+                  <Link key={p.id} href={`/product/${p.id}`} className="block bg-white rounded-xl shadow-sm hover:shadow-md border border-border/50 overflow-hidden transition-all group cursor-pointer">
+                    <div className="flex items-center gap-4 p-3">
+                      <div className="w-20 h-20 rounded-lg bg-[#f2f7f5] flex items-center justify-center flex-shrink-0 overflow-hidden relative">
+                        {p.images.length > 0 ? (
+                          <ProductImage
+                            src={p.images[0]}
+                            alt={p.name}
+                            className="object-cover w-full h-full"
+                            fill
+                          />
+                        ) : (
+                          <i className="fas fa-leaf text-forest/40 text-lg"></i>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[11px] text-muted uppercase tracking-wider mb-0.5">
+                          Th&eacute;{p.origin ? ` \u00b7 ${p.origin}` : ''}
+                        </p>
+                        <p className="text-sm font-semibold text-espresso truncate group-hover:text-forest transition-colors">{p.name}</p>
+                        <p className="text-forest font-bold text-base mt-1 price-tag">{p.finalPrice}&euro;</p>
+                      </div>
+                      <i className="fas fa-chevron-right text-xs text-muted/40 group-hover:text-forest transition-colors mr-1"></i>
+                    </div>
+                  </Link>
+                ))}
+                {teaProducts.length === 0 && !loading && (
+                  <>
+                    {[{ name: 'Sencha Imperial', price: '18,90' }, { name: 'Earl Grey Bergamote', price: '16,50' }].map((p, i) => (
+                      <div key={i} className="block bg-white rounded-xl shadow-sm border border-border/50 overflow-hidden">
+                        <div className="flex items-center gap-4 p-3">
+                          <div className="w-20 h-20 rounded-lg bg-[#f2f7f5] flex items-center justify-center flex-shrink-0">
+                            <i className="fas fa-leaf text-forest/40 text-lg"></i>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[11px] text-muted uppercase tracking-wider mb-0.5">Th&eacute;</p>
+                            <p className="text-sm font-semibold text-espresso truncate">{p.name}</p>
+                            <p className="text-forest font-bold text-base mt-1 price-tag">{p.price}&euro;</p>
+                          </div>
+                          <i className="fas fa-chevron-right text-xs text-muted/40 mr-1"></i>
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+
+              {/* --- Coffrets --- */}
+              <div className="space-y-4">
+                <Link
+                  href="/products"
+                  className="aspect-[16/10] rounded-2xl relative overflow-hidden group cursor-pointer block"
+                >
+                  <Image
+                    src="/images/ambiance-cafe-latte-art.png"
+                    alt="Nos coffrets"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="bg-black/40 backdrop-blur-xl border border-white/15 rounded-2xl px-8 py-5 text-center shadow-lg">
+                      <div className="flex items-center justify-center gap-3 mb-2">
+                        <span className="w-8 h-px bg-white/40"></span>
+                        <i className="fas fa-gift text-white/80"></i>
+                        <span className="w-8 h-px bg-white/40"></span>
+                      </div>
+                      <p className="font-display text-2xl text-white">Coffrets</p>
+                      <p className="text-white/50 text-xs mt-1 tracking-wide">Id&eacute;es cadeaux</p>
+                    </div>
+                  </div>
+                </Link>
+                {bestsellers.slice(0, 2).map((p) => (
+                  <Link key={p.id} href={`/product/${p.id}`} className="block bg-white rounded-xl shadow-sm hover:shadow-md border border-border/50 overflow-hidden transition-all group cursor-pointer">
+                    <div className="flex items-center gap-4 p-3">
+                      <div className="w-20 h-20 rounded-lg bg-burgundy/5 flex items-center justify-center flex-shrink-0 overflow-hidden relative">
+                        {p.images.length > 0 ? (
+                          <ProductImage
+                            src={p.images[0]}
+                            alt={p.name}
+                            className="object-cover w-full h-full"
+                            fill
+                          />
+                        ) : (
+                          <i className="fas fa-gift text-burgundy/40 text-lg"></i>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[11px] text-muted uppercase tracking-wider mb-0.5">
+                          {p.type === 'tea' ? 'Th\u00e9' : 'Caf\u00e9'}{p.origin ? ` \u00b7 ${p.origin}` : ''}
+                        </p>
+                        <p className="text-sm font-semibold text-espresso truncate group-hover:text-burgundy transition-colors">{p.name}</p>
+                        <p className="text-burgundy font-bold text-base mt-1 price-tag">{p.finalPrice}&euro;</p>
+                      </div>
+                      <i className="fas fa-chevron-right text-xs text-muted/40 group-hover:text-burgundy transition-colors mr-1"></i>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </div>
-          </section>
-        )}
+          </div>
+        </section>
 
-        {/* Bestsellers Section - Style Black Fox: Editorial */}
-        <section className="py-24 bg-white">
-          <div className="container mx-auto px-6">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
+        {/* ============================================================
+            BESTSELLERS (remonté en position 3)
+            ============================================================ */}
+        <section id="bestsellers" className="bg-crema py-16 sm:py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Header row */}
+            <div className="flex items-end justify-between mb-10">
               <div>
-                <h2 className="font-display text-4xl md:text-5xl text-espresso">
-                  Nos Best-sellers
-                </h2>
-                <p className="text-muted mt-3 max-w-md">
-                  Les cafés et thés préférés de notre communauté
-                </p>
+                <span className="section-label mb-2">Les plus aim&eacute;s</span>
+                <h2 className="font-display text-3xl sm:text-display-sm mt-2">Bestsellers</h2>
               </div>
-              <Link href="/products" className="mt-6 md:mt-0 text-espresso font-medium hover:text-caramel transition-colors flex items-center gap-2 group">
+              <Link href="/products" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-caramel hover:text-copper transition-colors">
                 Voir tout
-                <i className="fas fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
+                <i className="fas fa-arrow-right text-xs"></i>
               </Link>
             </div>
 
+            {/* Product grid */}
             {loading ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {[...Array(4)].map((_, i) => (
                   <div key={i} className="space-y-4">
                     <div className="aspect-[3/4] skeleton rounded-2xl"></div>
@@ -549,176 +589,324 @@ export default function Home() {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {bestsellers.slice(0, 4).map((product) => (
                   <Link
                     key={product.id}
                     href={`/product/${product.id}`}
-                    className="group"
+                    className="product-card group cursor-pointer"
                   >
-                    <div className="aspect-[3/4] relative overflow-hidden rounded-2xl bg-crema mb-4">
+                    {/* Image */}
+                    <div className="product-image-wrapper aspect-[3/4] flex items-center justify-center relative">
+                      {product.origin && (
+                        <span className="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur-sm rounded-full px-2.5 py-1 text-[10px] font-semibold text-muted">
+                          {product.origin}
+                        </span>
+                      )}
                       {product.images.length > 0 ? (
-                        <Image
-                          src={product.images[0]}
-                          alt={product.name}
-                          fill
-                          className="object-contain p-6 group-hover:scale-105 transition-transform duration-700"
-                        />
+                        product.images[0]?.includes('localhost') ? (
+                          <img
+                            src={product.images[0]}
+                            alt={product.name}
+                            className="object-cover product-image-scale w-full h-full"
+                          />
+                        ) : (
+                          <Image
+                            src={product.images[0]}
+                            alt={product.name}
+                            fill
+                            className="object-cover product-image-scale"
+                          />
+                        )
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <i className="fas fa-mug-hot text-5xl text-muted/20"></i>
+                        <div className="product-image-scale flex items-center justify-center w-full h-full">
+                          <i className={`fas ${product.type === 'tea' ? 'fa-leaf' : 'fa-mug-hot'} text-3xl ${product.type === 'tea' ? 'text-forest/30' : 'text-caramel/30'}`}></i>
                         </div>
                       )}
-                      {/* Quick add button */}
-                      <button className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm text-espresso py-2.5 rounded-full font-medium text-sm opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 hover:bg-caramel hover:text-white">
-                        Ajouter au panier
-                      </button>
+                      <div className="absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                        <span className="btn-add-cart w-full text-xs sm:text-sm flex items-center justify-center gap-2">
+                          <i className="fas fa-plus"></i>
+                          Ajouter
+                        </span>
+                      </div>
                     </div>
-                    <h3 className="font-medium text-espresso group-hover:text-caramel transition-colors line-clamp-1">
-                      {product.name}
-                    </h3>
-                    <p className="text-caramel font-semibold mt-1">{getDisplayPrice(product)}€</p>
+                    <div className="p-3 sm:p-4">
+                      <p className="text-[11px] text-muted uppercase tracking-wider mb-1">
+                        {product.type === 'tea' ? 'Th\u00e9' : 'Caf\u00e9'}{product.origin ? ` \u00b7 ${product.origin}` : ''}
+                      </p>
+                      <p className="font-medium text-sm line-clamp-2 leading-snug mb-1.5 group-hover:text-caramel transition-colors">
+                        {product.name}
+                      </p>
+                      <p className="price-tag text-caramel text-base">
+                        {product.finalPrice}&euro;
+                      </p>
+                    </div>
                   </Link>
                 ))}
               </div>
             )}
+
+            <div className="sm:hidden mt-8 text-center">
+              <Link href="/products" className="inline-flex items-center gap-1.5 text-sm font-semibold text-caramel">
+                Voir tous les produits
+                <i className="fas fa-arrow-right text-xs"></i>
+              </Link>
+            </div>
           </div>
         </section>
 
-        {/* Story Section */}
-        <section id="story" className="py-20 bg-roast text-white overflow-hidden">
-          <div className="container mx-auto px-6">
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <span className="text-caramel text-sm font-semibold tracking-wide uppercase">Notre Savoir-Faire</span>
-                <h2 className="font-display text-4xl md:text-5xl mt-3 mb-6">
-                  La Passion au Service<br />du Goût
-                </h2>
-                <p className="text-white/70 text-lg leading-relaxed mb-8">
-                  Depuis notre atelier, nous sélectionnons les meilleurs cafés et thés des terroirs d&apos;exception. Chaque produit est choisi avec soin pour révéler toute sa richesse aromatique.
-                </p>
-                <div className="grid grid-cols-4 gap-4 mb-8">
-                  {[
-                    { value: `${totalProducts}+`, label: 'Références' },
-                    { value: '20', label: 'Origines' },
-                    { value: '98%', label: 'Satisfaits' },
-                    { value: '48h', label: 'Livraison' },
-                  ].map((stat, i) => (
-                    <div key={i} className="text-center">
-                      <div className="text-2xl font-bold text-caramel mb-1">{stat.value}</div>
-                      <div className="text-white/50 text-xs">{stat.label}</div>
+        {/* ============================================================
+            NOS SELECTIONS DU MOMENT (café + thé fusionnés, fond sombre)
+            ============================================================ */}
+        <section className="relative bg-roast text-white py-16 sm:py-20 overflow-hidden">
+          {/* Texture de fond subtile */}
+          <div className="absolute inset-0">
+            <Image
+              src="/images/texture-grains-cafe.png"
+              alt=""
+              fill
+              className="object-cover opacity-[0.07]"
+            />
+          </div>
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Section header */}
+            <div className="text-center mb-14">
+              <div className="flex items-center justify-center gap-4 mb-4">
+                <span className="w-10 h-px bg-caramel/50"></span>
+                <i className="fas fa-star text-caramel text-sm"></i>
+                <span className="w-10 h-px bg-caramel/50"></span>
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl text-white">Nos s&eacute;lections du moment</h2>
+              <p className="text-white/50 text-sm mt-2">Caf&eacute; et th&eacute; d&apos;exception, choisis ce mois-ci</p>
+            </div>
+
+            {/* Deux colonnes : café à gauche, thé à droite */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+              {/* === Café du mois === */}
+              <div className="bg-white/[0.06] backdrop-blur-sm border border-white/10 rounded-3xl p-6 sm:p-8">
+                <div className="flex items-center gap-3 mb-6">
+                  <span className="w-10 h-10 rounded-full bg-caramel/20 flex items-center justify-center">
+                    <i className="fas fa-mug-hot text-caramel text-sm"></i>
+                  </span>
+                  <div>
+                    <p className="text-xs text-caramel font-semibold tracking-[0.15em] uppercase">Caf&eacute; du mois</p>
+                    <h3 className="font-display text-xl text-white">{featuredCoffee?.title || '&Eacute;thiopie Yirgacheffe'}</h3>
+                  </div>
+                </div>
+
+                {/* Image */}
+                <div className="aspect-[4/3] rounded-2xl overflow-hidden relative mb-6 bg-white/5">
+                  {featuredCoffee?.image || featuredCoffee?.product?.images?.[0] ? (
+                    <Image
+                      src={featuredCoffee.image || featuredCoffee.product!.images[0]}
+                      alt={featuredCoffee.title || "Cafe du mois"}
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <i className="fas fa-mug-hot text-5xl text-white/10"></i>
                     </div>
+                  )}
+                </div>
+
+                {/* Description */}
+                <div
+                  className="text-white/70 text-sm leading-relaxed mb-4 line-clamp-3 [&_p]:m-0"
+                  dangerouslySetInnerHTML={{
+                    __html: featuredCoffee?.description ||
+                      "Un profil aromatique d'une finesse exceptionnelle. Notes florales d\u00e9licates et acidit\u00e9 vive."
+                  }}
+                />
+
+                {/* Flavor notes */}
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {(featuredCoffee?.flavorNotes || ['Jasmin', 'Bergamote']).slice(0, 3).map((note, i) => (
+                    <span key={i} className="px-3 py-1 rounded-full bg-caramel/15 text-caramel text-xs font-medium">
+                      {note}
+                    </span>
                   ))}
                 </div>
+
+                {/* CTA */}
+                <div className="flex items-center justify-between">
+                  <Link
+                    href={featuredCoffee?.product ? `/product/${featuredCoffee.product.id}` : '/products?type=coffee'}
+                    className="inline-flex items-center gap-2 bg-caramel text-espresso px-5 py-2.5 rounded-full font-medium text-sm hover:bg-caramel/90 transition-colors"
+                  >
+                    D&eacute;couvrir
+                    <i className="fas fa-arrow-right text-xs"></i>
+                  </Link>
+                  {featuredCoffee?.product && (
+                    <span className="font-display text-2xl text-caramel">
+                      {featuredCoffee.product.finalPrice}&euro;
+                    </span>
+                  )}
+                </div>
               </div>
-              <div className="relative">
-                <div className="aspect-[4/3] rounded-2xl overflow-hidden">
-                  <Image
-                    src="https://storage.googleapis.com/uxpilot-auth.appspot.com/a5eb8ffbd0-91a7bbad48d529fe8de0.png"
-                    alt="Notre atelier de torréfaction"
-                    fill
-                    className="object-cover"
+
+              {/* === Thé du mois === */}
+              <div className="bg-white/[0.06] backdrop-blur-sm border border-white/10 rounded-3xl p-6 sm:p-8">
+                <div className="flex items-center gap-3 mb-6">
+                  <span className="w-10 h-10 rounded-full bg-tea/20 flex items-center justify-center">
+                    <i className="fas fa-leaf text-tea text-sm"></i>
+                  </span>
+                  <div>
+                    <p className="text-xs text-tea font-semibold tracking-[0.15em] uppercase">Th&eacute; du mois</p>
+                    <h3 className="font-display text-xl text-white">{featuredTea?.title || 'S&eacute;lection th&eacute;'}</h3>
+                  </div>
+                </div>
+
+                {/* Image */}
+                <div className="aspect-[4/3] rounded-2xl overflow-hidden relative mb-6 bg-white/5">
+                  {featuredTea?.image || featuredTea?.product?.images?.[0] ? (
+                    <Image
+                      src={featuredTea.image || featuredTea.product!.images[0]}
+                      alt={featuredTea?.title || "The du mois"}
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <Image
+                      src="/images/ambiance-the-tetsubin.png"
+                      alt="The du mois"
+                      fill
+                      className="object-cover"
+                    />
+                  )}
+                </div>
+
+                {/* Description */}
+                {featuredTea?.description ? (
+                  <div
+                    className="text-white/70 text-sm leading-relaxed mb-4 line-clamp-3 [&_p]:m-0"
+                    dangerouslySetInnerHTML={{ __html: featuredTea.description }}
                   />
+                ) : (
+                  <p className="text-white/70 text-sm leading-relaxed mb-4 line-clamp-3">
+                    Des th&eacute;s s&eacute;lectionn&eacute;s avec soin, aux ar&ocirc;mes d&eacute;licats et aux saveurs authentiques.
+                  </p>
+                )}
+
+                {/* Flavor notes */}
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {(featuredTea?.flavorNotes || ['D&eacute;licat', 'Floral']).slice(0, 3).map((note, i) => (
+                    <span key={i} className="px-3 py-1 rounded-full bg-tea/15 text-tea text-xs font-medium">
+                      {note}
+                    </span>
+                  ))}
+                </div>
+
+                {/* CTA */}
+                <div className="flex items-center justify-between">
+                  <Link
+                    href={featuredTea?.product ? `/product/${featuredTea.product.id}` : '/products?type=tea'}
+                    className="inline-flex items-center gap-2 bg-tea text-white px-5 py-2.5 rounded-full font-medium text-sm hover:bg-tea/90 transition-colors"
+                  >
+                    D&eacute;couvrir
+                    <i className="fas fa-arrow-right text-xs"></i>
+                  </Link>
+                  {featuredTea?.product && (
+                    <span className="font-display text-2xl text-tea">
+                      {featuredTea.product.finalPrice}&euro;
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Subscription CTA - Style Greater Goods */}
-        <section className="py-20 bg-espresso text-white">
-          <div className="container mx-auto px-6">
-            <div className="max-w-4xl mx-auto text-center">
-              <span className="text-caramel text-xs font-semibold tracking-[0.2em] uppercase">Abonnement</span>
-              <h2 className="font-display text-4xl md:text-5xl mt-4 mb-4">
-                Ne manquez jamais<br />votre café du matin
-              </h2>
-              <p className="text-white/60 mb-10 max-w-xl mx-auto">
-                Recevez vos cafés préférés automatiquement, fraîchement torréfiés.
-                Livraison gratuite et -15% sur tous vos abonnements.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4">
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-2 bg-caramel text-white px-8 py-4 rounded-full font-semibold hover:bg-copper transition-colors"
-                >
-                  Créer mon abonnement
-                  <i className="fas fa-arrow-right"></i>
-                </Link>
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-2 bg-white/10 text-white px-8 py-4 rounded-full font-semibold hover:bg-white/20 transition-colors"
-                >
-                  En savoir plus
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Testimonials - Style éditorial */}
-        <section className="py-24 bg-crema">
-          <div className="container mx-auto px-6">
-            <div className="max-w-3xl mx-auto text-center">
-              <div className="flex justify-center gap-1 mb-6">
-                {[...Array(5)].map((_, i) => (
-                  <i key={i} className="fas fa-star text-caramel text-xl"></i>
-                ))}
-              </div>
-              <blockquote className="font-display text-2xl md:text-3xl text-espresso leading-relaxed mb-8">
-                &ldquo;Le meilleur café que j&apos;ai jamais goûté. La fraîcheur de la torréfaction fait toute la différence.
-                Je ne peux plus m&apos;en passer.&rdquo;
+        {/* ============================================================
+            STORYTELLING + REASSURANCE (fond blanc, 2 images café + thé)
+            ============================================================ */}
+        <section id="storytelling" className="bg-white py-16 sm:py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Citation */}
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <blockquote className="font-display italic text-2xl sm:text-3xl leading-snug text-espresso mb-4">
+                &laquo;&nbsp;Du producteur &agrave; votre tasse, nous s&eacute;lectionnons
+                les meilleurs crus de caf&eacute; et de th&eacute; du monde.&nbsp;&raquo;
               </blockquote>
-              <div className="flex items-center justify-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-espresso flex items-center justify-center text-white font-semibold">
-                  MC
+              <p className="text-muted text-sm">La Br&ucirc;lerie &mdash; Torr&eacute;faction artisanale</p>
+            </div>
+
+            {/* 2 images côte à côte */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-14">
+              <div className="aspect-[4/3] rounded-2xl overflow-hidden relative">
+                <Image
+                  src="/images/ambiance-cafe-latte-art.png"
+                  alt="Notre savoir-faire cafe"
+                  fill
+                  className="object-cover"
+                />
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/50 to-transparent p-5">
+                  <p className="font-display text-lg text-white">Caf&eacute;s torr&eacute;fi&eacute;s</p>
+                  <p className="text-white/70 text-sm">Torr&eacute;faction artisanale &agrave; la commande</p>
                 </div>
-                <div className="text-left">
-                  <p className="font-semibold text-espresso">Marie C.</p>
-                  <p className="text-sm text-muted">Cliente depuis 2023</p>
+              </div>
+              <div className="aspect-[4/3] rounded-2xl overflow-hidden relative">
+                <Image
+                  src="/images/ambiance-the-tetsubin.png"
+                  alt="Notre savoir-faire the"
+                  fill
+                  className="object-cover"
+                />
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/50 to-transparent p-5">
+                  <p className="font-display text-lg text-white">Th&eacute;s d&apos;exception</p>
+                  <p className="text-white/70 text-sm">S&eacute;lectionn&eacute;s dans les meilleurs jardins</p>
                 </div>
               </div>
             </div>
 
-            {/* Stats */}
-            <div className="mt-16 pt-16 border-t border-border">
-              <div className="grid grid-cols-3 gap-8 max-w-2xl mx-auto text-center">
-                <div>
-                  <div className="text-4xl font-display text-caramel mb-1">4.9</div>
-                  <div className="text-sm text-muted">Note moyenne</div>
+            {/* Stats + CTA */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 mb-10">
+              {stats.map((s) => (
+                <div key={s.label} className="text-center">
+                  <p className="font-display text-3xl sm:text-4xl text-caramel">{s.value}</p>
+                  <p className="text-muted text-sm mt-1">{s.label}</p>
                 </div>
-                <div>
-                  <div className="text-4xl font-display text-caramel mb-1">2000+</div>
-                  <div className="text-sm text-muted">Avis clients</div>
-                </div>
-                <div>
-                  <div className="text-4xl font-display text-caramel mb-1">98%</div>
-                  <div className="text-sm text-muted">Recommandent</div>
-                </div>
-              </div>
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Link
+                href="/notre-histoire"
+                className="inline-flex items-center gap-2 border border-espresso/30 text-espresso rounded-full px-6 py-3 font-medium text-sm hover:bg-espresso hover:text-white transition-all"
+              >
+                D&eacute;couvrir notre histoire
+                <i className="fas fa-arrow-right text-xs"></i>
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* Newsletter - Minimaliste */}
-        <section className="py-16 bg-white border-t border-border">
-          <div className="container mx-auto px-6">
-            <div className="max-w-xl mx-auto flex flex-col sm:flex-row items-center gap-4">
-              <div className="flex-1 text-center sm:text-left">
-                <p className="font-semibold text-espresso">Newsletter</p>
-                <p className="text-sm text-muted">-10% sur votre première commande</p>
-              </div>
-              <div className="flex gap-2 w-full sm:w-auto">
-                <input
-                  type="email"
-                  placeholder="Votre email"
-                  className="input flex-1 sm:w-64"
-                />
-                <button type="button" className="btn-primary">
-                  <i className="fas fa-arrow-right"></i>
-                </button>
-              </div>
+        {/* ============================================================
+            NEWSLETTER
+            ============================================================ */}
+        <section className="bg-crema py-14 sm:py-16">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
+            <div className="w-12 h-12 rounded-full bg-caramel/10 flex items-center justify-center mx-auto mb-4">
+              <i className="fas fa-envelope text-caramel text-lg"></i>
             </div>
+            <h2 className="font-display text-2xl sm:text-3xl mb-2">Newsletter</h2>
+            <p className="text-muted text-sm sm:text-base mb-6">
+              Recevez nos nouveaut&eacute;s et <span className="font-semibold text-espresso">-10%</span> sur votre premi&egrave;re commande.
+            </p>
+            <form
+              onSubmit={(e) => e.preventDefault()}
+              className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
+            >
+              <input
+                type="email"
+                placeholder="Votre adresse email"
+                className="input flex-1"
+              />
+              <button type="submit" className="btn-primary whitespace-nowrap">
+                S&apos;inscrire
+              </button>
+            </form>
           </div>
         </section>
       </main>
@@ -726,51 +914,31 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-espresso text-white">
         <div className="container mx-auto px-6 py-16">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             {/* Brand */}
-            <div className="md:col-span-1">
+            <div>
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 bg-caramel rounded-full flex items-center justify-center">
                   <i className="fas fa-mug-hot text-espresso text-lg"></i>
                 </div>
-                <span className="font-display text-2xl">La Brûlerie</span>
+                <span className="font-display text-2xl">La Br&ucirc;lerie</span>
               </div>
-              <p className="text-white/60 text-sm leading-relaxed mb-6">
-                Cafés torréfiés et thés d&apos;exception, sélectionnés avec passion.
+              <p className="text-white/60 text-sm leading-relaxed">
+                Caf&eacute;s torr&eacute;fi&eacute;s et th&eacute;s d&apos;exception, s&eacute;lectionn&eacute;s avec passion.
               </p>
-              <div className="flex gap-4">
-                <a href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-caramel transition-colors">
-                  <i className="fab fa-instagram"></i>
-                </a>
-                <a href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-caramel transition-colors">
-                  <i className="fab fa-facebook-f"></i>
-                </a>
-                <a href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-caramel transition-colors">
-                  <i className="fab fa-twitter"></i>
-                </a>
-              </div>
             </div>
 
-            {/* Links */}
-            <div>
-              <h4 className="font-semibold mb-6">Boutique</h4>
-              <ul className="space-y-3">
-                <li><Link href="/products?type=coffee" className="text-white/60 hover:text-caramel transition-colors text-sm">Nos Cafés</Link></li>
-                <li><Link href="/products?type=tea" className="text-white/60 hover:text-tea-light transition-colors text-sm">Nos Thés</Link></li>
-                <li><Link href="/products" className="text-white/60 hover:text-caramel transition-colors text-sm">Tous les produits</Link></li>
-              </ul>
-            </div>
-
+            {/* Aide */}
             <div>
               <h4 className="font-semibold mb-6">Aide</h4>
               <ul className="space-y-3">
-                <li><Link href="/cgv" className="text-white/60 hover:text-caramel transition-colors text-sm">CGV</Link></li>
-                <li><Link href="/confidentialite" className="text-white/60 hover:text-caramel transition-colors text-sm">Confidentialité</Link></li>
-                <li><Link href="/retours" className="text-white/60 hover:text-caramel transition-colors text-sm">Retours</Link></li>
-                <li><a href="mailto:contact@labrulerie.fr" className="text-white/60 hover:text-caramel transition-colors text-sm">Contact</a></li>
+                <li><Link href="/cgv" className="text-white/60 hover:text-caramel transition-colors text-sm">Conditions g&eacute;n&eacute;rales</Link></li>
+                <li><Link href="/confidentialite" className="text-white/60 hover:text-caramel transition-colors text-sm">Confidentialit&eacute;</Link></li>
+                <li><Link href="/retours" className="text-white/60 hover:text-caramel transition-colors text-sm">Retours & remboursements</Link></li>
               </ul>
             </div>
 
+            {/* Contact */}
             <div>
               <h4 className="font-semibold mb-6">Contact</h4>
               <ul className="space-y-3 text-sm text-white/60">
@@ -784,7 +952,7 @@ export default function Home() {
                 </li>
                 <li className="flex items-start gap-3">
                   <i className="fas fa-map-marker-alt text-caramel mt-1"></i>
-                  <span>12 Rue du Café<br />75001 Paris</span>
+                  <span>12 Rue du Caf&eacute;<br />75001 Paris</span>
                 </li>
               </ul>
             </div>
@@ -793,12 +961,11 @@ export default function Home() {
           {/* Bottom */}
           <div className="border-t border-white/10 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-white/40 text-sm">
-              © 2024 La Brûlerie. Tous droits réservés.
+              &copy; 2025 La Br&ucirc;lerie. Tous droits r&eacute;serv&eacute;s.
             </p>
             <div className="flex items-center gap-6">
               <i className="fab fa-cc-visa text-2xl text-white/40"></i>
               <i className="fab fa-cc-mastercard text-2xl text-white/40"></i>
-              <i className="fab fa-cc-paypal text-2xl text-white/40"></i>
               <i className="fas fa-lock text-white/40"></i>
             </div>
           </div>

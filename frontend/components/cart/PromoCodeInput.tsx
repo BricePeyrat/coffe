@@ -69,7 +69,7 @@ export default function PromoCodeInput() {
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-coffee-dark">
+      <label className="block text-sm font-medium text-espresso">
         Code promo
       </label>
       <div className="flex gap-2">
@@ -82,17 +82,17 @@ export default function PromoCodeInput() {
           }}
           onKeyPress={(e) => e.key === 'Enter' && handleApply()}
           placeholder={activePromoCodes[0]?.code || 'CODE'}
-          className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-gold-vintage"
+          className="flex-1 px-4 py-2 border-2 border-border rounded-lg focus:outline-none focus:border-caramel"
         />
         <button
           onClick={handleApply}
-          className="bg-coffee-medium text-vanilla-cream px-6 py-2 rounded-lg font-medium hover:bg-coffee-dark transition-colors"
+          className="bg-muted text-white px-6 py-2 rounded-lg font-medium hover:bg-espresso transition-colors"
         >
           Appliquer
         </button>
       </div>
       {error && (
-        <p className="text-sm text-sienna flex items-center gap-2">
+        <p className="text-sm text-error flex items-center gap-2">
           <i className="fas fa-exclamation-circle"></i>
           {error}
         </p>
@@ -104,7 +104,7 @@ export default function PromoCodeInput() {
         </p>
       )}
       {activePromoCodes.length > 0 && (
-        <div className="text-xs text-coffee-medium mt-2">
+        <div className="text-xs text-muted mt-2">
           <p>
             Codes valides:{' '}
             {activePromoCodes.map((pc, i) => (

@@ -169,12 +169,49 @@ if [ "$MODE" = "prod" ]; then
     ok "Fichier env : $ENV_FILE"
     for var in "${REQUIRED_PROD_VARS[@]}"; do
       if grep -q "^${var}=" "$ENV_FILE" 2>/dev/null; then
-        VALUE=$(grep "^${var}=" "$ENV_FILE" | cut -d'=' -f2-)
+        VALUE=$(grep "^${var}=" "$ENV_FILE" | cut -d'=' -f2- | sed 's/^["'\'']//; s/["'\'']$//')
         # Verifier que ce n'est pas un placeholder
         if [[ "$VALUE" == *"your_"* ]] || [[ "$VALUE" == *"change_"* ]] || [[ "$VALUE" == *"ChangeMe"* ]] || [ -z "$VALUE" ]; then
           warn "$var : valeur placeholder detectee, a remplacer"
         else
-          ok "$var : defini"
+          # Format checks for selected vars
+          case "$var" in
+            DOMAIN)
+              if ! [[ "$VALUE" =~ ^[a-z0-9.-]+\.[a-z]{2,}$ ]]; then
+                error "$var : format invalide ($VALUE)"
+                ERRORS=$((ERRORS + 1))
+              else
+                ok "$var : defini ($VALUE)"
+              fi
+              ;;
+            ACME_EMAIL)
+              if ! [[ "$VALUE" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
+                error "$var : email invalide ($VALUE)"
+                ERRORS=$((ERRORS + 1))
+              else
+                ok "$var : defini"
+              fi
+              ;;
+            STRIPE_WEBHOOK_SECRET)
+              if ! [[ "$VALUE" =~ ^whsec_ ]]; then
+                error "$var : doit commencer par 'whsec_' (cf. Stripe Dashboard)"
+                ERRORS=$((ERRORS + 1))
+              else
+                ok "$var : defini"
+              fi
+              ;;
+            STRIPE_SECRET_KEY)
+              if ! [[ "$VALUE" =~ ^sk_(test|live)_ ]]; then
+                error "$var : doit commencer par 'sk_test_' ou 'sk_live_'"
+                ERRORS=$((ERRORS + 1))
+              else
+                ok "$var : defini"
+              fi
+              ;;
+            *)
+              ok "$var : defini"
+              ;;
+          esac
         fi
       else
         error "$var : manquant dans $ENV_FILE"

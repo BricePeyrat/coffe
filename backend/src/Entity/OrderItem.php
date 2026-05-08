@@ -66,6 +66,10 @@ class OrderItem
     #[Groups(['order:read'])]
     private ?string $variantSku = null;
 
+    #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2, nullable: true)]
+    #[Groups(['order:read'])]
+    private ?string $vatRate = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -207,6 +211,17 @@ class OrderItem
     public function setVariantSku(?string $variantSku): static
     {
         $this->variantSku = $variantSku;
+        return $this;
+    }
+
+    public function getVatRate(): ?string
+    {
+        return $this->vatRate;
+    }
+
+    public function setVatRate(?string $vatRate): static
+    {
+        $this->vatRate = $vatRate;
         return $this;
     }
 

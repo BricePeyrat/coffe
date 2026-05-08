@@ -43,24 +43,6 @@ const config: Config = {
         'warning': '#D97706',         // Alertes
         'info': '#2563EB',            // Informations
 
-        // Legacy (pour compatibilité temporaire)
-        'coffee-dark': '#1A1A1A',
-        'coffee-medium': '#6B7280',
-        'coffee-light': '#9CA3AF',
-        'gold-vintage': '#C4956A',
-        'latte-gold': '#B87333',
-        'sienna': '#722F37',
-        'vanilla-cream': '#F7F5F3',
-        'white-snow': '#FFFFFF',
-        'charcoal-soft': '#2D2926',
-        'warm-brown': '#2D2926',
-        'gold': '#C4956A',
-        'cream': '#F7F5F3',
-        'charcoal': '#1A1A1A',
-        'deep-red': '#722F37',
-        'forest-green': '#2D5A4A',
-        'soft-white': '#F7F5F3',
-
         background: "var(--background)",
         foreground: "var(--foreground)",
       },
@@ -115,10 +97,12 @@ const config: Config = {
         },
       },
       boxShadow: {
-        'soft': '0 2px 8px rgba(0, 0, 0, 0.04)',
-        'medium': '0 4px 16px rgba(0, 0, 0, 0.08)',
-        'strong': '0 8px 32px rgba(0, 0, 0, 0.12)',
+        'soft': '0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03)',
+        'medium': '0 4px 16px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04)',
+        'strong': '0 8px 30px rgba(0, 0, 0, 0.08), 0 16px 48px rgba(0, 0, 0, 0.06)',
         'inner-soft': 'inset 0 2px 4px rgba(0, 0, 0, 0.04)',
+        'glow-caramel': '0 4px 20px rgba(196, 149, 106, 0.25)',
+        'glow-espresso': '0 4px 20px rgba(26, 26, 26, 0.2)',
       },
       borderRadius: {
         'xl': '1rem',

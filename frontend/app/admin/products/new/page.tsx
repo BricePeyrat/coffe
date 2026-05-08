@@ -100,7 +100,7 @@ export default function NewProductPage() {
 
   const loadWeightOptions = async () => {
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api';
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api';
       const response = await fetch(`${API_URL}/weight_options`);
       if (response.ok) {
         const data = await response.json();
@@ -122,7 +122,7 @@ export default function NewProductPage() {
 
   const loadCategories = async () => {
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api';
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api';
       const response = await fetch(`${API_URL}/categories`);
       if (response.ok) {
         const data = await response.json();
@@ -157,7 +157,7 @@ export default function NewProductPage() {
     setError(null);
 
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api';
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api';
       const isWeightProduct = productType === 'coffee' || productType === 'tea';
 
       // For weight products, get the first enabled variant price as basePrice
@@ -277,7 +277,7 @@ export default function NewProductPage() {
 
     if (result.success && result.url) {
       // Remove /api from the end of URL to get base URL for uploads
-      const apiBaseUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api').replace(/\/api$/, '');
+      const apiBaseUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api').replace(/\/api$/, '');
       const fullUrl = `${apiBaseUrl}${result.url}`;
       setFormData((prev) => ({
         ...prev,

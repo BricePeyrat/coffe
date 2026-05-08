@@ -1,13 +1,4 @@
 import Link from 'next/link';
-import { Metadata } from 'next';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://spireat.fr';
-
-export const metadata: Metadata = {
-  title: 'Politique de Confidentialité',
-  description: 'Politique de confidentialité de La Brûlerie - Protection de vos données personnelles.',
-  alternates: { canonical: `${SITE_URL}/confidentialite` },
-};
 
 export default function ConfidentialitePage() {
   return (
@@ -57,7 +48,7 @@ export default function ConfidentialitePage() {
                 1. Collecte de donnees
               </h2>
               <p className="text-muted leading-relaxed">
-                Nous collectons les donnees personnelles que
+                [A remplacer par le texte legal reel] Nous collectons les donnees personnelles que
                 vous nous fournissez volontairement lors de la creation de votre compte, de la
                 passation de commande ou de l&apos;inscription a notre newsletter. Ces donnees
                 incluent notamment : nom, prenom, adresse email, adresse postale, numero de
@@ -71,7 +62,7 @@ export default function ConfidentialitePage() {
                 2. Utilisation des donnees
               </h2>
               <p className="text-muted leading-relaxed mb-4">
-                Vos donnees personnelles sont utilisees pour :
+                [A remplacer par le texte legal reel] Vos donnees personnelles sont utilisees pour :
               </p>
               <ul className="list-disc list-inside text-muted leading-relaxed space-y-2 ml-4">
                 <li>Le traitement et le suivi de vos commandes</li>
@@ -88,7 +79,7 @@ export default function ConfidentialitePage() {
                 3. Cookies
               </h2>
               <p className="text-muted leading-relaxed">
-                Notre site utilise des cookies pour ameliorer
+                [A remplacer par le texte legal reel] Notre site utilise des cookies pour ameliorer
                 votre experience de navigation. Les cookies essentiels sont necessaires au
                 fonctionnement du site (panier, session). Des cookies analytiques nous permettent
                 de comprendre comment vous utilisez le site. Vous pouvez a tout moment modifier
@@ -102,7 +93,7 @@ export default function ConfidentialitePage() {
                 4. Vos droits
               </h2>
               <p className="text-muted leading-relaxed">
-                Conformement au Reglement General sur la
+                [A remplacer par le texte legal reel] Conformement au Reglement General sur la
                 Protection des Donnees (RGPD), vous disposez des droits suivants concernant vos
                 donnees personnelles : droit d&apos;acces, droit de rectification, droit a
                 l&apos;effacement, droit a la limitation du traitement, droit a la portabilite
@@ -117,7 +108,7 @@ export default function ConfidentialitePage() {
                 5. Conservation des donnees
               </h2>
               <p className="text-muted leading-relaxed">
-                Vos donnees personnelles sont conservees
+                [A remplacer par le texte legal reel] Vos donnees personnelles sont conservees
                 pendant la duree necessaire a la finalite pour laquelle elles ont ete collectees.
                 Les donnees relatives a vos commandes sont conservees pendant une duree de 5 ans
                 a compter de la derniere commande, conformement aux obligations legales en matiere
@@ -131,7 +122,7 @@ export default function ConfidentialitePage() {
                 6. Contact
               </h2>
               <p className="text-muted leading-relaxed">
-                Pour toute question relative a la protection
+                [A remplacer par le texte legal reel] Pour toute question relative a la protection
                 de vos donnees personnelles ou pour exercer vos droits, vous pouvez nous contacter :
               </p>
               <div className="mt-4 p-4 bg-crema rounded-xl text-muted text-sm space-y-2">

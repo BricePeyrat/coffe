@@ -51,7 +51,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     paginationEnabled: true,
     paginationItemsPerPage: 30,
     paginationClientItemsPerPage: true,
-    paginationMaximumItemsPerPage: 100
+    paginationMaximumItemsPerPage: 50
 )]
 // Filtres généraux
 #[ApiFilter(SearchFilter::class, properties: [
@@ -228,6 +228,15 @@ class Product
     #[Assert\Length(max: 100)]
     #[Groups(['product:read', 'product:write'])]
     private ?string $badge = null;
+
+    #[ORM\Column(length: 255, nullable: true, unique: true)]
+    #[Groups(['product:read', 'product:write'])]
+    private ?string $externalId = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2, nullable: true)]
+    #[Assert\Range(min: 0, max: 100)]
+    #[Groups(['product:read', 'product:write'])]
+    private ?string $vat = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     #[Groups(['product:read'])]
@@ -600,6 +609,28 @@ class Product
     public function setIsFeatured(bool $isFeatured): static
     {
         $this->isFeatured = $isFeatured;
+        return $this;
+    }
+
+    public function getExternalId(): ?string
+    {
+        return $this->externalId;
+    }
+
+    public function setExternalId(?string $externalId): static
+    {
+        $this->externalId = $externalId;
+        return $this;
+    }
+
+    public function getVat(): ?string
+    {
+        return $this->vat;
+    }
+
+    public function setVat(?string $vat): static
+    {
+        $this->vat = $vat;
         return $this;
     }
 

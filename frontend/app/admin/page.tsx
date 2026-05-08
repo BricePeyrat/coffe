@@ -78,7 +78,7 @@ export default function AdminDashboard() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !isAdmin) {
     return null;
   }
 

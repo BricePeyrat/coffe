@@ -25,7 +25,7 @@ export default function CartSummary({ showCheckoutButton = true }: CartSummaryPr
 
   const subtotal = getSubtotal();
   const discountAmount = (subtotal * discount) / 100;
-  const shippingCost = subtotal >= 50 ? 0 : 2.90;
+  const shippingCost = subtotal >= 50 ? 0 : 4.90;
   const total = getTotal();
 
   return (
@@ -74,9 +74,9 @@ export default function CartSummary({ showCheckoutButton = true }: CartSummaryPr
                 Plus que <strong className="text-espresso">{(50 - subtotal).toFixed(2)}€</strong> pour la livraison gratuite
               </span>
             </div>
-            <div className="w-full bg-border rounded-full h-2">
+            <div className="w-full bg-border rounded-full h-2.5">
               <div
-                className="bg-gradient-to-r from-caramel to-copper h-2 rounded-full transition-all duration-300"
+                className="bg-gradient-to-r from-caramel to-copper h-2.5 rounded-full transition-all duration-300"
                 style={{ width: `${Math.min((subtotal / 50) * 100, 100)}%` }}
               ></div>
             </div>
@@ -85,10 +85,10 @@ export default function CartSummary({ showCheckoutButton = true }: CartSummaryPr
       </div>
 
       {/* Total */}
-      <div className="border-t-2 border-espresso pt-4 mb-6">
+      <div className="border-t-2 border-espresso pt-4 mb-6 -mx-6 px-6 pb-4 bg-crema/40 rounded-b-none">
         <div className="flex justify-between items-center">
           <span className="text-lg font-display font-bold text-espresso">Total</span>
-          <span className="text-2xl font-bold text-caramel">{total.toFixed(2)}€</span>
+          <span className="price-tag text-2xl text-caramel">{total.toFixed(2)}€</span>
         </div>
         <p className="text-xs text-muted mt-2">TVA incluse</p>
       </div>
@@ -97,24 +97,24 @@ export default function CartSummary({ showCheckoutButton = true }: CartSummaryPr
       {showCheckoutButton && (
         <button
           onClick={handleCheckout}
-          className="w-full bg-caramel text-white py-4 rounded-xl font-bold text-lg hover:bg-copper transition-all transform hover:scale-[1.02] shadow-soft"
+          className="btn-checkout"
         >
           {isAuthenticated ? 'Passer la commande' : 'Se connecter pour commander'}
-          <i className={`fas ${isAuthenticated ? 'fa-arrow-right' : 'fa-sign-in-alt'} ml-2`}></i>
+          <i className={`fas ${isAuthenticated ? 'fa-arrow-right' : 'fa-sign-in-alt'}`}></i>
         </button>
       )}
 
       {/* Trust Badges */}
-      <div className="mt-6 space-y-3">
-        <div className="flex items-center gap-3 text-sm text-espresso">
+      <div className="mt-6 space-y-2.5">
+        <div className="flex items-center gap-3 text-sm text-espresso bg-crema/60 rounded-xl px-4 py-3">
           <i className="fas fa-shield-alt text-success"></i>
           <span>Paiement 100% sécurisé</span>
         </div>
-        <div className="flex items-center gap-3 text-sm text-espresso">
+        <div className="flex items-center gap-3 text-sm text-espresso bg-crema/60 rounded-xl px-4 py-3">
           <i className="fas fa-undo text-info"></i>
           <span>Retours gratuits sous 30 jours</span>
         </div>
-        <div className="flex items-center gap-3 text-sm text-espresso">
+        <div className="flex items-center gap-3 text-sm text-espresso bg-crema/60 rounded-xl px-4 py-3">
           <i className="fas fa-headset text-caramel"></i>
           <span>Service client 7j/7</span>
         </div>

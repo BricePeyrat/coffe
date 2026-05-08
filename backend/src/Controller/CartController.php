@@ -7,10 +7,12 @@ use App\Entity\CartItem;
 use App\Entity\Product;
 use App\Entity\ProductVariant;
 use App\Entity\StockReservation;
+use App\Http\JsonRequestParser;
 use App\Repository\CartRepository;
 use App\Repository\ProductRepository;
 use App\Repository\ProductVariantRepository;
 use App\Repository\StockReservationRepository;
+use App\Service\CaisseStockClient;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,7 +28,8 @@ class CartController extends AbstractController
         private CartRepository $cartRepository,
         private ProductRepository $productRepository,
         private ProductVariantRepository $variantRepository,
-        private StockReservationRepository $reservationRepository
+        private StockReservationRepository $reservationRepository,
+        private CaisseStockClient $caisseStockClient,
     ) {}
 
     /**
@@ -46,7 +49,7 @@ class CartController extends AbstractController
     #[Route('/items', name: 'api_cart_add_item', methods: ['POST'])]
     public function addItem(Request $request): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
+        $data = JsonRequestParser::decode($request);
 
         $productId = $data['productId'] ?? null;
         $quantity = (int)($data['quantity'] ?? 1);
@@ -75,7 +78,7 @@ class CartController extends AbstractController
         // Get cart
         $cart = $this->getOrCreateCart($request);
         $user = $this->getUser();
-        $sessionId = $request->headers->get('X-Session-Id');
+        $sessionId = $this->resolveSessionId($request);
 
         // Check if item already exists in cart
         $existingItem = $this->findCartItem($cart, $product, $weight);
@@ -144,7 +147,7 @@ class CartController extends AbstractController
     #[Route('/items/{productId}/{weight}', name: 'api_cart_update_item', methods: ['PUT'])]
     public function updateItem(Request $request, int $productId, string $weight): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
+        $data = JsonRequestParser::decode($request);
         $quantity = (int)($data['quantity'] ?? 0);
 
         if ($quantity < 0) {
@@ -158,7 +161,7 @@ class CartController extends AbstractController
 
         $cart = $this->getOrCreateCart($request);
         $user = $this->getUser();
-        $sessionId = $request->headers->get('X-Session-Id');
+        $sessionId = $this->resolveSessionId($request);
 
         $cartItem = $this->findCartItem($cart, $product, $weight);
         if (!$cartItem) {
@@ -233,7 +236,7 @@ class CartController extends AbstractController
 
         $cart = $this->getOrCreateCart($request);
         $user = $this->getUser();
-        $sessionId = $request->headers->get('X-Session-Id');
+        $sessionId = $this->resolveSessionId($request);
 
         $cartItem = $this->findCartItem($cart, $product, $weight);
         if ($cartItem) {
@@ -266,7 +269,7 @@ class CartController extends AbstractController
     {
         $cart = $this->getOrCreateCart($request);
         $user = $this->getUser();
-        $sessionId = $request->headers->get('X-Session-Id');
+        $sessionId = $this->resolveSessionId($request);
 
         // Remove all items
         foreach ($cart->getItems() as $item) {
@@ -290,7 +293,7 @@ class CartController extends AbstractController
     #[Route('/check-stock', name: 'api_cart_check_stock', methods: ['POST'])]
     public function checkStock(Request $request): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
+        $data = JsonRequestParser::decode($request);
 
         $productId = $data['productId'] ?? null;
         $weight = $data['weight'] ?? '250g';
@@ -315,7 +318,7 @@ class CartController extends AbstractController
         }
 
         $user = $this->getUser();
-        $sessionId = $request->headers->get('X-Session-Id');
+        $sessionId = $this->resolveSessionId($request);
         $availableStock = $this->getAvailableStockForVariant($variant, $user, $sessionId);
 
         // Add back current user's reservation
@@ -340,7 +343,7 @@ class CartController extends AbstractController
     public function extendReservations(Request $request): JsonResponse
     {
         $user = $this->getUser();
-        $sessionId = $request->headers->get('X-Session-Id');
+        $sessionId = $this->resolveSessionId($request);
 
         $reservations = $this->reservationRepository->findAllByUserOrSession($user, $sessionId);
 
@@ -358,12 +361,23 @@ class CartController extends AbstractController
 
     // Helper methods
 
+    /**
+     * Return the X-Session-Id header — null if the request is authenticated.
+     * Centralized to ensure no controller path mixes both auth methods.
+     */
+    private function resolveSessionId(Request $request): ?string
+    {
+        return $this->getUser() ? null : $request->headers->get('X-Session-Id');
+    }
+
     private function getOrCreateCart(Request $request): Cart
     {
         $user = $this->getUser();
-        $sessionId = $request->headers->get('X-Session-Id');
+        // When authenticated, ignore X-Session-Id entirely — the cart is keyed
+        // by user only. Otherwise an attacker who guesses/steals a session id
+        // could read someone else's anonymous cart through their authenticated session.
+        $sessionId = $user ? null : $request->headers->get('X-Session-Id');
 
-        // Try to find existing cart
         if ($user) {
             $cart = $this->cartRepository->findOneBy(['user' => $user]);
         } elseif ($sessionId) {
@@ -372,7 +386,6 @@ class CartController extends AbstractController
             $cart = null;
         }
 
-        // Create new cart if not found
         if (!$cart) {
             $cart = new Cart();
             $cart->setUser($user);
@@ -395,7 +408,11 @@ class CartController extends AbstractController
     }
 
     /**
-     * Calculate available stock for a variant considering the global stock in grams
+     * Calculate available stock for a variant.
+     *
+     * When CAISSE_STOCK_ENABLED and the product has an externalId, the source of truth
+     * is the caisse (returned value treated as kilograms for grams-unit products,
+     * raw units otherwise). Local Product::stockGrams is kept as a fallback only.
      */
     private function getAvailableStockForVariant(ProductVariant $variant, $user, ?string $sessionId): int
     {
@@ -406,17 +423,41 @@ class CartController extends AbstractController
             return 0;
         }
 
-        // Get the total stock in grams for this product
-        $totalStockGrams = $product->getStockGrams() ?? 0;
-
-        // Calculate total reserved grams for this product (all variants)
+        // Total reserved grams for this product (all variants)
         $totalReservedGrams = $this->reservationRepository->getTotalReservedGramsForProduct($product);
+
+        $totalStockGrams = $this->resolveTotalStockGrams($product);
 
         // Available grams
         $availableGrams = $totalStockGrams - $totalReservedGrams;
 
         // Calculate available quantity for this variant
         return max(0, (int) floor($availableGrams / $weightInGrams));
+    }
+
+    private function resolveTotalStockGrams(Product $product): int
+    {
+        if (!$this->caisseStockClient->isEnabled()) {
+            return (int) ($product->getStockGrams() ?? 0);
+        }
+
+        $externalId = $product->getExternalId();
+
+        if (is_string($externalId) && $externalId !== '') {
+            $qty = $this->caisseStockClient->getStockByExternalId($externalId);
+            if ($qty !== null) {
+                if (is_finite($qty)) {
+                    // Coffee/tea products store grams; caisse returns kg → convert.
+                    // Other unit products: 1 caisse unit = 1 cart unit (grams already factored via variant.weightInGrams=1).
+                    return (int) round($qty * 1000);
+                }
+                // Permissive fallback (INF) → unlimited stock
+                return PHP_INT_MAX;
+            }
+            // null = unknown SKU on caisse side → fall through to local
+        }
+
+        return (int) ($product->getStockGrams() ?? 0);
     }
 
     private function serializeCart(Cart $cart): array

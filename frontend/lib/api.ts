@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api';
 
 // Generate or get session ID for anonymous cart tracking
 export function getSessionId(): string {
@@ -78,7 +78,10 @@ export interface Product {
   type: string;
   description: string;
   longDescription: string;
+  shortDescription?: string;
   flavorNotes: string[];
+  showFlavorNotes?: boolean;  // Toggle visibility on product page
+  origin?: string;         // Country of origin
   region?: string;
   variety?: string;
   process?: string;
@@ -107,10 +110,12 @@ export interface Product {
   stockUnit?: string;
   stockDisplay?: string;
   hasWeightVariants?: boolean;
+  unlimitedStock?: boolean;
 
   // ============================================
   // COFFEE-SPECIFIC FIELDS
   // ============================================
+  processingMethod?: string;    // e.g. "Lavé (Washed)", "Naturel (Natural)", "Honey"
   roastDate?: string;           // ISO date string
   roastLevel?: 'light' | 'medium-light' | 'medium' | 'medium-dark' | 'dark';
   roastProfile?: RoastProfile;
@@ -134,12 +139,16 @@ export interface Product {
   reinfusionCount?: number;     // 1-10
   brewingTips?: string;         // Detailed brewing advice
   idealMoment?: 'morning' | 'afternoon' | 'evening' | 'anytime' | 'after-meal';
+  idealMoments?: string[];      // Multi-select: ['morning', 'afternoon', 'evening', 'anytime', 'after-meal']
   caffeineLevel?: 'none' | 'low' | 'medium' | 'high';
   astringency?: number;         // 1-5
+  showAstringency?: boolean;    // Toggle visibility on product page
   leafType?: 'whole_leaf' | 'broken' | 'fannings' | 'dust';
   body?: number;                // 1-5
+  showBody?: boolean;           // Toggle visibility on product page
   recommendedTeaware?: string[]; // ['teapot', 'gaiwan', 'kyusu', 'infuser']
   terroir?: string;             // Description of terroir
+  showTerroir?: boolean;        // Toggle visibility on product page
 }
 
 // ============================================
@@ -399,6 +408,10 @@ export function extractTeaDetails(product: Product): {
   brewingTime: string;
   brewingTemperature: number;
   origin: string | null;
+  teaType: string | null;
+  reinfusionCount: number;
+  caffeineLevel: string | null;
+  idealMoment: string | null;
 } {
   const name = product.name.toLowerCase();
   const description = (product.description + ' ' + (product.longDescription || '')).toLowerCase();
@@ -407,10 +420,16 @@ export function extractTeaDetails(product: Product): {
   let brewingTime = '3-4 min';
   let brewingTemperature = 85;
   let origin: string | null = null;
+  let teaType: string | null = product.teaType || null;
+  let reinfusionCount = product.reinfusionCount || 3;
+  let caffeineLevel: string | null = product.caffeineLevel || null;
+  let idealMoment: string | null = product.idealMoment || null;
 
   // Extract origin from region or description
   if (product.region) {
     origin = product.region;
+  } else if (product.origin) {
+    origin = product.origin;
   } else {
     // Try to extract origin from name/description
     const originPatterns = [
@@ -429,39 +448,76 @@ export function extractTeaDetails(product: Product): {
     }
   }
 
+  // Auto-detect tea type if not set
+  if (!teaType) {
+    if (name.includes('vert') || name.includes('green') || /sencha|gyokuro|bancha|longjing/i.test(name)) {
+      teaType = 'green';
+    } else if (/matcha/i.test(name)) {
+      teaType = 'matcha';
+    } else if (name.includes('blanc') || name.includes('white') || /pai.?mu.?tan|bai.?hao|silver.?needle/i.test(name)) {
+      teaType = 'white';
+    } else if (/oolong|wu.?long/i.test(name)) {
+      teaType = 'oolong';
+    } else if (name.includes('noir') || name.includes('black') || /darjeeling|assam|ceylan|ceylon|earl.?grey|breakfast/i.test(name)) {
+      teaType = 'black';
+    } else if (/pu.?erh|pu.?er/i.test(name)) {
+      teaType = 'pu-erh';
+    } else if (/rooibos|rooi.?bos/i.test(name)) {
+      teaType = 'rooibos';
+    } else if (/infusion|tisane|herbal|camomille|menthe|verveine/i.test(name)) {
+      teaType = 'herbal';
+    }
+  }
+
   // Adjust brewing parameters based on tea type
-  if (name.includes('vert') || name.includes('green') || /sencha|matcha|gyokuro|bancha|longjing/i.test(name)) {
-    // Green tea: lower temperature, shorter time
+  if (teaType === 'green' || /sencha|gyokuro|bancha|longjing/i.test(name)) {
     brewingTemperature = 70;
     brewingTime = '2-3 min';
-  } else if (name.includes('blanc') || name.includes('white') || /pai.?mu.?tan|bai.?hao|silver.?needle/i.test(name)) {
-    // White tea: low temperature, longer time
-    brewingTemperature = 75;
-    brewingTime = '4-5 min';
-  } else if (/oolong|wu.?long/i.test(name)) {
-    // Oolong: medium temperature
-    brewingTemperature = 85;
-    brewingTime = '3-5 min';
-  } else if (name.includes('noir') || name.includes('black') || /darjeeling|assam|ceylan|ceylon|earl.?grey|breakfast/i.test(name)) {
-    // Black tea: high temperature
-    brewingTemperature = 95;
-    brewingTime = '3-5 min';
-  } else if (/pu.?erh|pu.?er/i.test(name)) {
-    // Pu-erh: boiling water
-    brewingTemperature = 100;
-    brewingTime = '4-5 min';
-  } else if (/rooibos|rooi.?bos/i.test(name)) {
-    // Rooibos: boiling water, longer time
-    brewingTemperature = 100;
-    brewingTime = '5-7 min';
-  } else if (/infusion|tisane|herbal|camomille|menthe|verveine/i.test(name)) {
-    // Herbal infusions
-    brewingTemperature = 100;
-    brewingTime = '5-10 min';
-  } else if (/matcha/i.test(name)) {
-    // Matcha: special preparation
+    reinfusionCount = product.reinfusionCount || 3;
+    caffeineLevel = caffeineLevel || 'medium';
+    idealMoment = idealMoment || 'morning';
+  } else if (teaType === 'matcha') {
     brewingTemperature = 70;
     brewingTime = 'Fouetter 30s';
+    reinfusionCount = 1;
+    caffeineLevel = caffeineLevel || 'high';
+    idealMoment = idealMoment || 'morning';
+  } else if (teaType === 'white') {
+    brewingTemperature = 75;
+    brewingTime = '4-5 min';
+    reinfusionCount = product.reinfusionCount || 4;
+    caffeineLevel = caffeineLevel || 'low';
+    idealMoment = idealMoment || 'afternoon';
+  } else if (teaType === 'oolong') {
+    brewingTemperature = 85;
+    brewingTime = '3-5 min';
+    reinfusionCount = product.reinfusionCount || 5;
+    caffeineLevel = caffeineLevel || 'medium';
+    idealMoment = idealMoment || 'afternoon';
+  } else if (teaType === 'black') {
+    brewingTemperature = 95;
+    brewingTime = '3-5 min';
+    reinfusionCount = product.reinfusionCount || 2;
+    caffeineLevel = caffeineLevel || 'high';
+    idealMoment = idealMoment || 'morning';
+  } else if (teaType === 'pu-erh') {
+    brewingTemperature = 100;
+    brewingTime = '4-5 min';
+    reinfusionCount = product.reinfusionCount || 8;
+    caffeineLevel = caffeineLevel || 'medium';
+    idealMoment = idealMoment || 'after-meal';
+  } else if (teaType === 'rooibos') {
+    brewingTemperature = 100;
+    brewingTime = '5-7 min';
+    reinfusionCount = product.reinfusionCount || 2;
+    caffeineLevel = caffeineLevel || 'none';
+    idealMoment = idealMoment || 'evening';
+  } else if (teaType === 'herbal') {
+    brewingTemperature = 100;
+    brewingTime = '5-10 min';
+    reinfusionCount = product.reinfusionCount || 1;
+    caffeineLevel = caffeineLevel || 'none';
+    idealMoment = idealMoment || 'evening';
   }
 
   // Override with product data if available
@@ -472,7 +528,7 @@ export function extractTeaDetails(product: Product): {
     brewingTemperature = product.brewingTemperature;
   }
 
-  return { brewingTime, brewingTemperature, origin };
+  return { brewingTime, brewingTemperature, origin, teaType, reinfusionCount, caffeineLevel, idealMoment };
 }
 
 export interface ApiResponse<T> {
@@ -852,6 +908,7 @@ export interface ProductUpdateData {
   altitude?: string | null;
   intensity?: number | null;
   flavorNotes?: string[];
+  showFlavorNotes?: boolean | null;
   images?: string[];
   // Coffee fields
   roastDate?: string | null;
@@ -866,6 +923,8 @@ export interface ProductUpdateData {
   harvestSeason?: string | null;
   certifications?: string[] | null;
   isSingleOrigin?: boolean | null;
+  // Stock
+  unlimitedStock?: boolean | null;
   // Tea fields
   teaType?: 'green' | 'black' | 'oolong' | 'white' | 'pu-erh' | 'rooibos' | 'herbal' | 'matcha' | null;
   brewingTemperature?: number | null;
@@ -873,12 +932,16 @@ export interface ProductUpdateData {
   reinfusionCount?: number | null;
   brewingTips?: string | null;
   idealMoment?: 'morning' | 'afternoon' | 'evening' | 'anytime' | null;
+  idealMoments?: string[] | null;
   caffeineLevel?: 'none' | 'low' | 'medium' | 'high' | null;
   astringency?: number | null;
+  showAstringency?: boolean | null;
   leafType?: 'whole' | 'broken' | 'powder' | null;
   body?: number | null;
+  showBody?: boolean | null;
   recommendedTeaware?: string[] | null;
   terroir?: string | null;
+  showTerroir?: boolean | null;
 }
 
 export async function updateProduct(
@@ -1004,6 +1067,26 @@ export interface OrderFromAPI {
   }>;
 }
 
+// ===== Stripe Payment API =====
+
+export async function createPaymentIntent(amount: number, token: string): Promise<{ clientSecret: string }> {
+  const response = await fetch(`${API_URL}/payment-intents`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify({ amount, currency: 'eur' }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'Failed to create payment intent');
+  }
+
+  return response.json();
+}
+
 export async function createOrder(data: CreateOrderData): Promise<{ success: boolean; order?: OrderFromAPI; error?: string }> {
   try {
     const response = await fetch(`${API_URL}/orders`, {
@@ -1064,11 +1147,24 @@ export interface UploadResponse {
 
 export async function uploadImage(file: File): Promise<UploadResponse> {
   try {
+    // Token is stored by Zustand persist under 'auth-storage' key
+    let token: string | null = null;
+    try {
+      const authData = JSON.parse(localStorage.getItem('auth-storage') || '{}');
+      token = authData?.state?.token || null;
+    } catch { /* ignore */ }
+
     const formData = new FormData();
     formData.append('image', file);
 
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const response = await fetch(`${API_URL}/upload/image`, {
       method: 'POST',
+      headers,
       body: formData,
     });
 
@@ -1090,8 +1186,20 @@ export async function uploadImage(file: File): Promise<UploadResponse> {
 
 export async function deleteUploadedImage(filename: string): Promise<{ success: boolean; error?: string }> {
   try {
+    let token: string | null = null;
+    try {
+      const authData = JSON.parse(localStorage.getItem('auth-storage') || '{}');
+      token = authData?.state?.token || null;
+    } catch { /* ignore */ }
+
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const response = await fetch(`${API_URL}/upload/image/${filename}`, {
       method: 'DELETE',
+      headers,
     });
 
     if (!response.ok) {
@@ -1322,90 +1430,112 @@ export function getRoastFreshnessDisplay(freshness: string | undefined): { label
   }
 }
 
-// ===== Certifications API =====
+// ============================================
+// CERTIFICATIONS API
+// ============================================
 
 export interface Certification {
   id: number;
-  name: string;
   label: string;
-  slug: string;
-  description?: string;
   icon: string;
-  color?: string;
-  active: boolean;
   isActive: boolean;
-  position: number;
   appliesTo: 'coffee' | 'tea' | 'both';
+  position: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface CertificationCreateData {
-  name?: string;
-  label?: string;
-  slug?: string;
-  description?: string;
-  icon?: string;
-  color?: string;
-  active?: boolean;
+  label: string;
+  icon: string;
   isActive?: boolean;
+  appliesTo: 'coffee' | 'tea' | 'both';
   position?: number;
-  appliesTo?: 'coffee' | 'tea' | 'both';
 }
 
-export async function fetchCertifications(token?: string): Promise<Certification[]> {
-  try {
-    const headers: Record<string, string> = { 'Accept': 'application/ld+json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    const response = await fetch(`${API_URL}/certifications`, { headers });
-    if (!response.ok) return [];
-    const data = await response.json();
-    return data['hydra:member'] || data.member || [];
-  } catch {
-    return [];
+export async function fetchCertifications(): Promise<Certification[]> {
+  const response = await fetch(`${API_URL}/certifications`, {
+    headers: {
+      'Accept': 'application/ld+json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch certifications');
   }
+
+  const data = await response.json();
+  return data['hydra:member'] || data.member || [];
 }
 
-export async function createCertification(data: CertificationCreateData, token?: string): Promise<Certification | null> {
-  try {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Accept': 'application/ld+json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    const response = await fetch(`${API_URL}/certifications`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(data),
-    });
-    if (!response.ok) return null;
-    return response.json();
-  } catch {
-    return null;
+export async function fetchCertification(id: number): Promise<Certification> {
+  const response = await fetch(`${API_URL}/certifications/${id}`, {
+    headers: {
+      'Accept': 'application/ld+json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch certification');
   }
+
+  return response.json();
 }
 
-export async function updateCertification(id: number, data: Partial<CertificationCreateData>, token?: string): Promise<Certification | null> {
-  try {
-    const headers: Record<string, string> = { 'Content-Type': 'application/merge-patch+json', 'Accept': 'application/ld+json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    const response = await fetch(`${API_URL}/certifications/${id}`, {
-      method: 'PATCH',
-      headers,
-      body: JSON.stringify(data),
-    });
-    if (!response.ok) return null;
-    return response.json();
-  } catch {
-    return null;
+export async function createCertification(data: CertificationCreateData): Promise<Certification> {
+  const token = localStorage.getItem('auth_token');
+
+  const response = await fetch(`${API_URL}/certifications`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/ld+json',
+      'Accept': 'application/ld+json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Failed to create certification');
   }
+
+  return response.json();
 }
 
-export async function deleteCertification(id: number, token?: string): Promise<boolean> {
-  try {
-    const headers: Record<string, string> = {};
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    const response = await fetch(`${API_URL}/certifications/${id}`, {
-      method: 'DELETE',
-      headers,
-    });
-    return response.ok;
-  } catch {
-    return false;
+export async function updateCertification(id: number, data: Partial<CertificationCreateData>): Promise<Certification> {
+  const token = localStorage.getItem('auth_token');
+
+  const response = await fetch(`${API_URL}/certifications/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/ld+json',
+      'Accept': 'application/ld+json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Failed to update certification');
+  }
+
+  return response.json();
+}
+
+export async function deleteCertification(id: number): Promise<void> {
+  const token = localStorage.getItem('auth_token');
+
+  const response = await fetch(`${API_URL}/certifications/${id}`, {
+    method: 'DELETE',
+    headers: {
+      'Accept': 'application/ld+json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to delete certification');
   }
 }

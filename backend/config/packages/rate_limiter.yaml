@@ -1,0 +1,13 @@
+framework:
+    rate_limiter:
+        # Per-IP throttle on /api/auth/forgot-password
+        forgot_password_ip:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
+
+        # Per-email throttle on /api/auth/forgot-password
+        forgot_password_email:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'

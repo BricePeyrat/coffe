@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/lib/auth-store';
 import { useDisabledProductsStore } from '@/lib/disabled-products-store';
 import {
@@ -33,6 +34,23 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 
+// Import dynamique pour le WYSIWYG (client-only)
+const SimpleEditor = dynamic(() => import('@/components/SimpleEditor'), {
+  ssr: false,
+  loading: () => (
+    <div className="border border-gray-300 rounded-xl overflow-hidden bg-white">
+      <div className="flex gap-1 p-2 border-b border-gray-200 bg-gray-50">
+        <div className="w-8 h-8 bg-gray-200 rounded animate-pulse"></div>
+        <div className="w-8 h-8 bg-gray-200 rounded animate-pulse"></div>
+        <div className="w-8 h-8 bg-gray-200 rounded animate-pulse"></div>
+      </div>
+      <div className="p-3 min-h-[72px]">
+        <div className="h-4 bg-gray-100 rounded animate-pulse"></div>
+      </div>
+    </div>
+  ),
+});
+
 // Helper to format weight label
 function formatWeightLabel(weight: string): string {
   const match = weight.match(/(\d+)(g|kg)/i);
@@ -50,7 +68,7 @@ export default function AdminProductEditPage() {
   const params = useParams();
   const productId = Number(params.id);
 
-  const { isAuthenticated, isAdmin, token } = useAuthStore();
+  const { isAuthenticated, isAdmin, token, checkTokenValidity, logout } = useAuthStore();
   const { isDisabled, toggleProduct } = useDisabledProductsStore();
   const { getOverride, setOverride, hasOverride, clearOverride } = useProductOverridesStore();
 
@@ -69,6 +87,7 @@ export default function AdminProductEditPage() {
     longDescription: '',
     images: [] as string[],
     flavorNotes: [] as string[],
+    showFlavorNotes: true,
     region: '',
     variety: '',
     process: '',
@@ -87,6 +106,8 @@ export default function AdminProductEditPage() {
     harvestSeason: '',
     certifications: [] as string[],
     isSingleOrigin: false,
+    // Stock
+    unlimitedStock: false,
     // Tea fields
     teaType: '' as string,
     brewingTemperature: null as number | null,
@@ -94,12 +115,16 @@ export default function AdminProductEditPage() {
     reinfusionCount: null as number | null,
     brewingTips: '',
     idealMoment: '' as string,
+    idealMoments: [] as string[],
     caffeineLevel: '' as string,
     astringency: null as number | null,
+    showAstringency: true,
     leafType: '' as string,
     body: null as number | null,
+    showBody: true,
     recommendedTeaware: [] as string[],
     terroir: '',
+    showTerroir: true,
   });
 
   // Packaging configs state - now dynamic based on product variants
@@ -113,6 +138,7 @@ export default function AdminProductEditPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   // Add weight variant modal state
   const [showAddWeightModal, setShowAddWeightModal] = useState(false);
@@ -122,15 +148,22 @@ export default function AdminProductEditPage() {
   const [addingVariant, setAddingVariant] = useState(false);
   const [deletingVariantId, setDeletingVariantId] = useState<number | null>(null);
 
+  // Collapsible section state for "Informations complémentaires"
+  const [isInfoCompOpen, setIsInfoCompOpen] = useState(false);
+
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (mounted && (!isAuthenticated || !isAdmin)) {
-      router.push('/login?redirect=/admin/products');
+    if (mounted) {
+      // Check token validity - will auto-logout if expired
+      const isValid = checkTokenValidity();
+      if (!isValid || !isAuthenticated || !isAdmin) {
+        router.push('/login?redirect=/admin/products');
+      }
     }
-  }, [isAuthenticated, isAdmin, router, mounted]);
+  }, [isAuthenticated, isAdmin, router, mounted, checkTokenValidity]);
 
   useEffect(() => {
     if (mounted && productId) {
@@ -151,6 +184,7 @@ export default function AdminProductEditPage() {
         longDescription: override?.longDescription || mergedProduct.longDescription || '',
         images: override?.images || mergedProduct.images || [],
         flavorNotes: override?.flavorNotes || mergedProduct.flavorNotes || [],
+        showFlavorNotes: data.showFlavorNotes !== false,
         region: override?.region || mergedProduct.region || '',
         variety: override?.variety || mergedProduct.variety || '',
         process: override?.process || mergedProduct.process || '',
@@ -174,6 +208,8 @@ export default function AdminProductEditPage() {
         harvestSeason: data.harvestSeason || '',
         certifications: data.certifications || [],
         isSingleOrigin: data.isSingleOrigin || false,
+        // Stock
+        unlimitedStock: data.unlimitedStock || false,
         // Tea fields
         teaType: data.teaType || '',
         brewingTemperature: data.brewingTemperature || null,
@@ -181,12 +217,16 @@ export default function AdminProductEditPage() {
         reinfusionCount: data.reinfusionCount || null,
         brewingTips: data.brewingTips || '',
         idealMoment: data.idealMoment || '',
+        idealMoments: data.idealMoments || [],
         caffeineLevel: data.caffeineLevel || '',
         astringency: data.astringency || null,
+        showAstringency: data.showAstringency !== false,
         leafType: data.leafType || '',
         body: data.body || null,
+        showBody: data.showBody !== false,
         recommendedTeaware: data.recommendedTeaware || [],
         terroir: data.terroir || '',
+        showTerroir: data.showTerroir !== false,
       });
 
       // Load global stock in grams (stockQuantity is in grams for tea/coffee)
@@ -299,6 +339,7 @@ export default function AdminProductEditPage() {
       altitude: formData.altitude || null,
       intensity: formData.intensity,
       flavorNotes: formData.flavorNotes,
+      showFlavorNotes: formData.showFlavorNotes,
       images: formData.images,
       // Coffee fields
       roastDate: formData.roastDate || null,
@@ -313,6 +354,8 @@ export default function AdminProductEditPage() {
       harvestSeason: formData.harvestSeason || null,
       certifications: formData.certifications.length > 0 ? formData.certifications : null,
       isSingleOrigin: formData.isSingleOrigin,
+      // Stock
+      unlimitedStock: formData.unlimitedStock,
       // Tea fields
       teaType: (formData.teaType as ProductUpdateData['teaType']) || null,
       brewingTemperature: formData.brewingTemperature,
@@ -320,12 +363,16 @@ export default function AdminProductEditPage() {
       reinfusionCount: formData.reinfusionCount,
       brewingTips: formData.brewingTips || null,
       idealMoment: (formData.idealMoment as ProductUpdateData['idealMoment']) || null,
+      idealMoments: formData.idealMoments.length > 0 ? formData.idealMoments : null,
       caffeineLevel: (formData.caffeineLevel as ProductUpdateData['caffeineLevel']) || null,
       astringency: formData.astringency,
+      showAstringency: formData.showAstringency,
       leafType: (formData.leafType as ProductUpdateData['leafType']) || null,
       body: formData.body,
+      showBody: formData.showBody,
       recommendedTeaware: formData.recommendedTeaware.length > 0 ? formData.recommendedTeaware : null,
       terroir: formData.terroir || null,
+      showTerroir: formData.showTerroir,
     };
 
     const productResult = await updateProduct(productId, productData, token || undefined);
@@ -380,14 +427,33 @@ export default function AdminProductEditPage() {
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    await processFileUpload(file);
+  };
+
+  const processFileUpload = async (file: File) => {
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      showToastMessage('Type de fichier non autorisé. Utilisez JPG, PNG, GIF ou WEBP', 'error');
+      return;
+    }
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      showToastMessage('Fichier trop volumineux (max 5MB)', 'error');
+      return;
+    }
 
     setUploading(true);
     const result = await uploadImage(file);
 
     if (result.success && result.url) {
-      // Remove /api from the end of URL to get base URL for uploads
-      const apiBaseUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api').replace(/\/api$/, '');
-      const fullUrl = `${apiBaseUrl}${result.url}`;
+      // Get the base URL from the API URL configuration
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api';
+      // Extract protocol and host from API URL
+      const urlObj = new URL(apiUrl);
+      const baseUrl = `${urlObj.protocol}//${urlObj.host}`;
+      const fullUrl = `${baseUrl}${result.url}`;
       setFormData((prev) => ({
         ...prev,
         images: [...prev.images, fullUrl],
@@ -401,6 +467,39 @@ export default function AdminProductEditPage() {
     // Reset file input
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
+    }
+  };
+
+  // Drag and drop handlers for file upload
+  const handleFileDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFile(true);
+  };
+
+  const handleFileDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Only set to false if we're leaving the drop zone entirely
+    if (e.currentTarget === e.target) {
+      setIsDraggingFile(false);
+    }
+  };
+
+  const handleFileDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleFileDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFile(false);
+
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      // Process only the first file
+      await processFileUpload(files[0]);
     }
   };
 
@@ -630,13 +729,48 @@ export default function AdminProductEditPage() {
             Retour aux produits
           </Link>
           <div className="flex items-start justify-between mt-4">
-            <div>
-              <h1 className="font-display text-3xl text-espresso mb-2">
-                Modifier le produit
-              </h1>
-              <p className="text-muted">
-                {product.sku && <span className="font-mono text-sm">SKU: {product.sku}</span>}
-              </p>
+            <div className="flex items-center gap-4">
+              {/* Type Indicator Badge */}
+              {product.type === 'coffee' && (
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center shadow-lg">
+                  <i className="fas fa-mug-hot text-white text-2xl"></i>
+                </div>
+              )}
+              {product.type === 'tea' && (
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center shadow-lg">
+                  <i className="fas fa-leaf text-white text-2xl"></i>
+                </div>
+              )}
+              {product.type === 'equipment' && (
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gray-500 to-gray-700 flex items-center justify-center shadow-lg">
+                  <i className="fas fa-cogs text-white text-2xl"></i>
+                </div>
+              )}
+              {product.type === 'accessory' && (
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center shadow-lg">
+                  <i className="fas fa-coffee text-white text-2xl"></i>
+                </div>
+              )}
+              <div>
+                <div className="flex items-center gap-3 mb-1">
+                  <h1 className="font-display text-3xl text-espresso">
+                    Modifier le produit
+                  </h1>
+                  <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${
+                    product.type === 'coffee' ? 'bg-amber-100 text-amber-800' :
+                    product.type === 'tea' ? 'bg-teal-100 text-teal-800' :
+                    product.type === 'equipment' ? 'bg-gray-100 text-gray-800' :
+                    'bg-purple-100 text-purple-800'
+                  }`}>
+                    {product.type === 'coffee' ? 'Cafe' :
+                     product.type === 'tea' ? 'The' :
+                     product.type === 'equipment' ? 'Equipement' : 'Accessoire'}
+                  </span>
+                </div>
+                <p className="text-muted">
+                  {product.sku && <span className="font-mono text-sm">SKU: {product.sku}</span>}
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-3">
               {hasOverride(productId) && (
@@ -697,24 +831,26 @@ export default function AdminProductEditPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-espresso mb-2">
-                    Description courte
+                    Resume
+                    <span className="ml-2 text-xs font-normal text-muted">(affiche en liste de produits)</span>
                   </label>
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
+                  <SimpleEditor
+                    content={formData.description}
+                    onChange={(html) => setFormData((prev) => ({ ...prev, description: html }))}
                     rows={3}
-                    className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-caramel/30 focus:border-caramel resize-none"
+                    placeholder="Resume court du produit..."
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-espresso mb-2">
-                    Description longue
+                    Description complete
+                    <span className="ml-2 text-xs font-normal text-muted">(affichee sur la fiche produit)</span>
                   </label>
-                  <textarea
-                    value={formData.longDescription}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, longDescription: e.target.value }))}
+                  <SimpleEditor
+                    content={formData.longDescription}
+                    onChange={(html) => setFormData((prev) => ({ ...prev, longDescription: html }))}
                     rows={5}
-                    className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-caramel/30 focus:border-caramel resize-none"
+                    placeholder="Description detaillee du produit..."
                   />
                 </div>
               </div>
@@ -729,38 +865,67 @@ export default function AdminProductEditPage() {
                 </h2>
               </div>
               <div className="p-6">
-                <p className="text-sm text-muted mb-4">
-                  Entrez le stock total en grammes. Les disponibilités par conditionnement seront calculées automatiquement.
-                </p>
-
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="flex-1">
-                    <label className="block text-sm font-medium text-espresso mb-2">
-                      Stock total en grammes
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min="0"
-                        step="100"
-                        value={stockGrams}
-                        onChange={(e) => setStockGrams(Math.max(0, Number(e.target.value)))}
-                        className="w-full px-4 py-3 pr-12 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest text-lg font-bold"
-                      />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted font-medium">g</span>
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-sm text-muted mb-1">Soit</p>
-                    <p className="text-2xl font-bold text-forest">{(stockGrams / 1000).toFixed(1)} kg</p>
-                  </div>
+                {/* Unlimited Stock Checkbox */}
+                <div className="flex items-center gap-3 p-4 bg-forest/10 rounded-xl mb-6">
+                  <input
+                    type="checkbox"
+                    id="unlimitedStock"
+                    checked={formData.unlimitedStock}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, unlimitedStock: e.target.checked }))}
+                    className="w-5 h-5 rounded accent-forest"
+                  />
+                  <label htmlFor="unlimitedStock" className="font-medium text-espresso flex items-center gap-2 cursor-pointer">
+                    <i className="fas fa-infinity text-forest"></i>
+                    Stock illimite
+                  </label>
+                  <span className="text-sm text-muted ml-auto">
+                    (Affichera &quot;Plus de 100 en stock&quot; sur le site)
+                  </span>
                 </div>
 
+                {!formData.unlimitedStock && (
+                  <>
+                    <p className="text-sm text-muted mb-4">
+                      Entrez le stock total en grammes. Les disponibilites par conditionnement seront calculees automatiquement.
+                    </p>
+
+                    <div className="flex items-center gap-4 mb-6">
+                      <div className="flex-1">
+                        <label className="block text-sm font-medium text-espresso mb-2">
+                          Stock total en grammes
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="number"
+                            min="0"
+                            step="100"
+                            value={stockGrams}
+                            onChange={(e) => setStockGrams(Math.max(0, Number(e.target.value)))}
+                            className="w-full px-4 py-3 pr-12 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest text-lg font-bold"
+                          />
+                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted font-medium">g</span>
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm text-muted mb-1">Soit</p>
+                        <p className="text-2xl font-bold text-forest">{(stockGrams / 1000).toFixed(1)} kg</p>
+                      </div>
+                    </div>
+                  </>
+                )}
+
                 {/* Calculated availability per weight */}
+                {formData.unlimitedStock ? (
+                  <div className="bg-forest/10 rounded-xl p-6 text-center">
+                    <i className="fas fa-infinity text-4xl text-forest mb-3"></i>
+                    <p className="font-semibold text-espresso">Stock illimite active</p>
+                    <p className="text-sm text-muted">Le site affichera &quot;Plus de 100 en stock&quot;</p>
+                  </div>
+                ) : (
                 <div className="bg-crema rounded-xl p-4">
                   <h4 className="text-sm font-semibold text-espresso mb-3 flex items-center gap-2">
                     <i className="fas fa-calculator text-caramel"></i>
-                    Disponibilité calculée par conditionnement
+                    Disponibilite calculee par conditionnement
                   </h4>
                   {availableWeights.length === 0 ? (
                     <p className="text-sm text-muted text-center py-4">Aucun conditionnement configuré</p>
@@ -805,6 +970,7 @@ export default function AdminProductEditPage() {
                     </div>
                   )}
                 </div>
+                )}
               </div>
             </div>
 
@@ -1061,6 +1227,18 @@ export default function AdminProductEditPage() {
                       <i className="fas fa-plus"></i>
                     </button>
                   </div>
+                  <label className="flex items-center gap-2 cursor-pointer mt-3 p-3 bg-caramel/10 rounded-lg">
+                    <input
+                      type="checkbox"
+                      checked={formData.showFlavorNotes}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, showFlavorNotes: e.target.checked }))}
+                      className="w-4 h-4 rounded accent-caramel"
+                    />
+                    <span className="text-sm text-espresso">
+                      <i className="fas fa-eye mr-2 text-caramel"></i>
+                      Afficher sur la fiche produit
+                    </span>
+                  </label>
                 </div>
               </div>
             </div>
@@ -1253,14 +1431,14 @@ export default function AdminProductEditPage() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-espresso mb-2">
-                        Niveau de caféine
+                        Niveau de theine
                       </label>
                       <select
                         value={formData.caffeineLevel}
                         onChange={(e) => setFormData((prev) => ({ ...prev, caffeineLevel: e.target.value }))}
                         className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-tea/30 focus:border-tea"
                       >
-                        <option value="">Sélectionner...</option>
+                        <option value="">Selectionner...</option>
                         {Object.entries(CAFFEINE_LEVEL_LABELS).map(([key, label]) => (
                           <option key={key} value={key}>{label}</option>
                         ))}
@@ -1316,16 +1494,24 @@ export default function AdminProductEditPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-espresso mb-2">
-                      Moment idéal
+                      Moments ideaux
+                      <span className="ml-2 text-xs font-normal text-muted">(Selection multiple possible)</span>
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {Object.entries(IDEAL_MOMENT_LABELS).map(([key, label]) => (
                         <button
                           key={key}
                           type="button"
-                          onClick={() => setFormData((prev) => ({ ...prev, idealMoment: key }))}
+                          onClick={() => {
+                            setFormData((prev) => ({
+                              ...prev,
+                              idealMoments: prev.idealMoments.includes(key)
+                                ? prev.idealMoments.filter(m => m !== key)
+                                : [...prev.idealMoments, key]
+                            }));
+                          }}
                           className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                            formData.idealMoment === key
+                            formData.idealMoments.includes(key)
                               ? 'bg-blue-600 text-white'
                               : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
                           }`}
@@ -1336,155 +1522,147 @@ export default function AdminProductEditPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-espresso mb-2">
-                        Astringence: {formData.astringency || 5}/10
-                      </label>
-                      <input
-                        type="range"
-                        min="1"
-                        max="10"
-                        value={formData.astringency || 5}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, astringency: Number(e.target.value) }))}
-                        className="w-full h-2 bg-tea/20 rounded-lg appearance-none cursor-pointer accent-tea"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-espresso mb-2">
-                        Corps: {formData.body || 5}/10
-                      </label>
-                      <input
-                        type="range"
-                        min="1"
-                        max="10"
-                        value={formData.body || 5}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, body: Number(e.target.value) }))}
-                        className="w-full h-2 bg-tea/20 rounded-lg appearance-none cursor-pointer accent-tea"
-                      />
-                    </div>
-                  </div>
+                  {/* Collapsible section: Informations complémentaires */}
+                  <div className="border border-tea/20 rounded-xl overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setIsInfoCompOpen(!isInfoCompOpen)}
+                      className="w-full px-4 py-3 flex items-center justify-between bg-tea/5 hover:bg-tea/10 transition-colors"
+                    >
+                      <span className="font-medium text-espresso flex items-center gap-2">
+                        <i className="fas fa-info-circle text-tea"></i>
+                        Informations complémentaires
+                        <span className="text-xs font-normal text-muted">(optionnel)</span>
+                      </span>
+                      <i className={`fas fa-chevron-${isInfoCompOpen ? 'up' : 'down'} text-tea transition-transform`}></i>
+                    </button>
 
-                  <div>
-                    <label className="block text-sm font-medium text-espresso mb-2">
-                      Type de feuille
-                    </label>
-                    <div className="flex gap-2">
-                      {[
-                        { key: 'whole', label: 'Entière' },
-                        { key: 'broken', label: 'Brisée' },
-                        { key: 'powder', label: 'Poudre' },
-                      ].map(({ key, label }) => (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => setFormData((prev) => ({ ...prev, leafType: key }))}
-                          className={`flex-1 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                            formData.leafType === key
-                              ? 'bg-tea text-white'
-                              : 'bg-tea/10 text-tea hover:bg-tea/20'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                    {isInfoCompOpen && (
+                      <div className="p-4 space-y-4 border-t border-tea/20">
+                        {/* Visibility toggles for Astringence/Corps */}
+                        <div className="flex items-center gap-6 p-4 bg-tea/10 rounded-xl">
+                          <span className="text-sm font-medium text-espresso">
+                            <i className="fas fa-eye mr-2 text-tea"></i>
+                            Afficher sur la fiche produit :
+                          </span>
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={formData.showAstringency}
+                              onChange={(e) => setFormData((prev) => ({ ...prev, showAstringency: e.target.checked }))}
+                              className="w-4 h-4 rounded accent-tea"
+                            />
+                            <span className="text-sm text-espresso">Astringence</span>
+                          </label>
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={formData.showBody}
+                              onChange={(e) => setFormData((prev) => ({ ...prev, showBody: e.target.checked }))}
+                              className="w-4 h-4 rounded accent-tea"
+                            />
+                            <span className="text-sm text-espresso">Corps</span>
+                          </label>
+                        </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-espresso mb-2">
-                      Conseils d'infusion
-                    </label>
-                    <textarea
-                      value={formData.brewingTips}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, brewingTips: e.target.value }))}
-                      rows={3}
-                      placeholder="Ex: Laisser refroidir l'eau quelques instants avant de verser..."
-                      className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-tea/30 focus:border-tea resize-none"
-                    />
-                  </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-sm font-medium text-espresso mb-2">
+                              Astringence: {formData.astringency || 5}/10
+                            </label>
+                            <input
+                              type="range"
+                              min="1"
+                              max="10"
+                              value={formData.astringency || 5}
+                              onChange={(e) => setFormData((prev) => ({ ...prev, astringency: Number(e.target.value) }))}
+                              className="w-full h-2 bg-tea/20 rounded-lg appearance-none cursor-pointer accent-tea"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm font-medium text-espresso mb-2">
+                              Corps: {formData.body || 5}/10
+                            </label>
+                            <input
+                              type="range"
+                              min="1"
+                              max="10"
+                              value={formData.body || 5}
+                              onChange={(e) => setFormData((prev) => ({ ...prev, body: Number(e.target.value) }))}
+                              className="w-full h-2 bg-tea/20 rounded-lg appearance-none cursor-pointer accent-tea"
+                            />
+                          </div>
+                        </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-espresso mb-2">
-                      Terroir
-                    </label>
-                    <textarea
-                      value={formData.terroir}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, terroir: e.target.value }))}
-                      rows={2}
-                      placeholder="Ex: Cultivé sur les pentes du Mont Fuji, à 800m d'altitude..."
-                      className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-tea/30 focus:border-tea resize-none"
-                    />
+                        <div>
+                          <label className="block text-sm font-medium text-espresso mb-2">
+                            Type de feuille
+                          </label>
+                          <div className="flex gap-2">
+                            {[
+                              { key: 'whole', label: 'Entière' },
+                              { key: 'broken', label: 'Brisée' },
+                              { key: 'powder', label: 'Poudre' },
+                            ].map(({ key, label }) => (
+                              <button
+                                key={key}
+                                type="button"
+                                onClick={() => setFormData((prev) => ({ ...prev, leafType: key }))}
+                                className={`flex-1 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                                  formData.leafType === key
+                                    ? 'bg-tea text-white'
+                                    : 'bg-tea/10 text-tea hover:bg-tea/20'
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-espresso mb-2">
+                            Conseils d&apos;infusion
+                          </label>
+                          <textarea
+                            value={formData.brewingTips}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, brewingTips: e.target.value }))}
+                            rows={3}
+                            placeholder="Ex: Laisser refroidir l'eau quelques instants avant de verser..."
+                            className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-tea/30 focus:border-tea resize-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-espresso mb-2">
+                            Terroir
+                          </label>
+                          <textarea
+                            value={formData.terroir}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, terroir: e.target.value }))}
+                            rows={2}
+                            placeholder="Ex: Cultivé sur les pentes du Mont Fuji, à 800m d'altitude..."
+                            className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-tea/30 focus:border-tea resize-none"
+                          />
+                          <label className="flex items-center gap-2 cursor-pointer mt-3 p-3 bg-tea/10 rounded-lg">
+                            <input
+                              type="checkbox"
+                              checked={formData.showTerroir}
+                              onChange={(e) => setFormData((prev) => ({ ...prev, showTerroir: e.target.checked }))}
+                              className="w-4 h-4 rounded accent-tea"
+                            />
+                            <span className="text-sm text-espresso">
+                              <i className="fas fa-eye mr-2 text-tea"></i>
+                              Afficher sur la fiche produit
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
             )}
-
-            {/* Producer & Origin */}
-            <div className="bg-white rounded-2xl shadow-soft overflow-hidden">
-              <div className="bg-forest px-6 py-4">
-                <h2 className="font-semibold text-white flex items-center gap-2">
-                  <i className="fas fa-map-marker-alt"></i>
-                  Producteur & Origine
-                </h2>
-              </div>
-              <div className="p-6 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-espresso mb-2">
-                      Nom du producteur
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.producerName}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, producerName: e.target.value }))}
-                      placeholder="Ex: Famille Martinez"
-                      className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-sm font-medium text-espresso mb-2">
-                        Année récolte
-                      </label>
-                      <input
-                        type="number"
-                        min="2020"
-                        max="2030"
-                        value={formData.harvestYear || ''}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, harvestYear: e.target.value ? Number(e.target.value) : null }))}
-                        placeholder="2024"
-                        className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-espresso mb-2">
-                        Saison
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.harvestSeason}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, harvestSeason: e.target.value }))}
-                        placeholder="Printemps"
-                        className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-espresso mb-2">
-                    Histoire du producteur
-                  </label>
-                  <textarea
-                    value={formData.producerStory}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, producerStory: e.target.value }))}
-                    rows={4}
-                    placeholder="Racontez l'histoire du producteur, son savoir-faire, sa philosophie..."
-                    className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest resize-none"
-                  />
-                </div>
-              </div>
-            </div>
 
             {/* Certifications */}
             <div className="bg-white rounded-2xl shadow-soft overflow-hidden">
@@ -1536,7 +1714,10 @@ export default function AdminProductEditPage() {
                   Glissez-déposez les images pour les réorganiser. La première image sera l&apos;image principale.
                 </p>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                  {formData.images.map((image, index) => (
+                  {formData.images.map((image, index) => {
+                    // Check if image is from localhost (needs unoptimized)
+                    const isLocalImage = image.includes('localhost');
+                    return (
                     <div
                       key={index}
                       draggable
@@ -1554,13 +1735,22 @@ export default function AdminProductEditPage() {
                       <div className={`aspect-square rounded-xl overflow-hidden bg-crema border-2 transition-all ${
                         dragOverIndex === index ? 'border-caramel bg-caramel/10' : 'border-transparent hover:border-caramel/30'
                       }`}>
-                        <Image
-                          src={image}
-                          alt={`Image ${index + 1}`}
-                          width={150}
-                          height={150}
-                          className="object-contain w-full h-full p-2 pointer-events-none"
-                        />
+                        {isLocalImage ? (
+                          // Use regular img for localhost images to avoid Next.js optimization issues in Docker
+                          <img
+                            src={image}
+                            alt={`Image ${index + 1}`}
+                            className="object-contain w-full h-full p-2 pointer-events-none"
+                          />
+                        ) : (
+                          <Image
+                            src={image}
+                            alt={`Image ${index + 1}`}
+                            width={150}
+                            height={150}
+                            className="object-contain w-full h-full p-2 pointer-events-none"
+                          />
+                        )}
                       </div>
                       {/* Position indicator */}
                       <span className="absolute top-2 left-2 w-6 h-6 bg-espresso text-white text-xs rounded-full flex items-center justify-center font-bold shadow-medium">
@@ -1585,7 +1775,8 @@ export default function AdminProductEditPage() {
                         </span>
                       )}
                     </div>
-                  ))}
+                  );
+                  })}
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -1598,26 +1789,39 @@ export default function AdminProductEditPage() {
                   />
                   <label
                     htmlFor="image-upload"
-                    className={`flex-1 px-4 py-3 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-caramel hover:bg-caramel/5 transition-all flex items-center justify-center gap-3 ${
-                      uploading ? 'opacity-50 pointer-events-none' : ''
+                    onDragEnter={handleFileDragEnter}
+                    onDragLeave={handleFileDragLeave}
+                    onDragOver={handleFileDragOver}
+                    onDrop={handleFileDrop}
+                    className={`flex-1 px-4 py-6 border-2 border-dashed rounded-xl cursor-pointer transition-all flex flex-col items-center justify-center gap-3 ${
+                      uploading
+                        ? 'opacity-50 pointer-events-none border-border'
+                        : isDraggingFile
+                          ? 'border-caramel bg-caramel/10 scale-[1.02]'
+                          : 'border-border hover:border-caramel hover:bg-caramel/5'
                     }`}
                   >
                     {uploading ? (
                       <>
-                        <div className="w-5 h-5 border-2 border-caramel/30 border-t-caramel rounded-full animate-spin"></div>
-                        <span className="text-muted">Upload en cours...</span>
+                        <div className="w-8 h-8 border-3 border-caramel/30 border-t-caramel rounded-full animate-spin"></div>
+                        <span className="text-muted font-medium">Upload en cours...</span>
+                      </>
+                    ) : isDraggingFile ? (
+                      <>
+                        <i className="fas fa-cloud-download-alt text-caramel text-3xl animate-bounce"></i>
+                        <span className="text-caramel font-semibold">Déposez l&apos;image ici</span>
                       </>
                     ) : (
                       <>
-                        <i className="fas fa-cloud-upload-alt text-caramel text-xl"></i>
-                        <span className="text-muted">Cliquez ou glissez une image ici</span>
+                        <i className="fas fa-cloud-upload-alt text-caramel text-2xl"></i>
+                        <div className="text-center">
+                          <span className="text-espresso font-medium">Cliquez ou glissez une image ici</span>
+                          <p className="text-xs text-muted mt-1">JPG, PNG, GIF, WEBP (max 5MB)</p>
+                        </div>
                       </>
                     )}
                   </label>
                 </div>
-                <p className="text-xs text-muted mt-2">
-                  Formats acceptés: JPG, PNG, GIF, WEBP (max 5MB)
-                </p>
               </div>
             </div>
           </div>
@@ -1632,13 +1836,21 @@ export default function AdminProductEditPage() {
               <div className="p-6">
                 <div className="aspect-square rounded-xl overflow-hidden bg-crema mb-4">
                   {formData.images.length > 0 ? (
-                    <Image
-                      src={formData.images[0]}
-                      alt={formData.name}
-                      width={300}
-                      height={300}
-                      className="object-contain w-full h-full p-4"
-                    />
+                    formData.images[0].includes('localhost') ? (
+                      <img
+                        src={formData.images[0]}
+                        alt={formData.name}
+                        className="object-contain w-full h-full p-4"
+                      />
+                    ) : (
+                      <Image
+                        src={formData.images[0]}
+                        alt={formData.name}
+                        width={300}
+                        height={300}
+                        className="object-contain w-full h-full p-4"
+                      />
+                    )
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
                       <i className="fas fa-mug-hot text-5xl text-muted/30"></i>

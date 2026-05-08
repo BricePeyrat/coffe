@@ -49,7 +49,7 @@ export default function CartItem({ item }: CartItemProps) {
     <div className="flex gap-4 py-6 border-b border-border">
       {/* Product Image */}
       <Link href={`/product/${product.id}`} className="flex-shrink-0">
-        <div className="relative w-24 h-24 bg-crema rounded-xl overflow-hidden">
+        <div className="relative w-28 h-28 bg-gradient-to-br from-crema to-[#f0ede9] rounded-2xl overflow-hidden">
           {images.length > 0 ? (
             <Image
               src={images[0]}
@@ -110,7 +110,7 @@ export default function CartItem({ item }: CartItemProps) {
           <div className="flex items-center gap-3">
             <button
               onClick={() => handleQuantityChange(quantity - 1)}
-              className="w-8 h-8 flex items-center justify-center border border-border rounded-lg hover:bg-crema transition-colors disabled:opacity-50"
+              className="w-9 h-9 flex items-center justify-center border border-border/60 rounded-xl hover:bg-caramel/10 hover:border-caramel/20 transition-colors disabled:opacity-50"
               disabled={quantity <= 1 || updating}
             >
               {updating ? (
@@ -122,7 +122,7 @@ export default function CartItem({ item }: CartItemProps) {
             <span className="text-lg font-semibold w-8 text-center text-espresso">{quantity}</span>
             <button
               onClick={() => handleQuantityChange(quantity + 1)}
-              className="w-8 h-8 flex items-center justify-center border border-border rounded-lg hover:bg-crema transition-colors disabled:opacity-50"
+              className="w-9 h-9 flex items-center justify-center border border-border/60 rounded-xl hover:bg-caramel/10 hover:border-caramel/20 transition-colors disabled:opacity-50"
               disabled={quantity >= maxStock || updating}
             >
               {updating ? (
@@ -140,9 +140,9 @@ export default function CartItem({ item }: CartItemProps) {
           <button
             onClick={handleRemove}
             disabled={updating}
-            className="text-error hover:text-red-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+            className="text-muted/50 hover:text-error transition-colors flex items-center gap-1.5 disabled:opacity-50"
           >
-            <i className={updating ? "fas fa-spinner fa-spin" : "fas fa-trash-alt"}></i>
+            <i className={updating ? "fas fa-spinner fa-spin text-xs" : "fas fa-trash-alt text-xs"}></i>
             <span className="text-sm">Supprimer</span>
           </button>
         </div>
@@ -150,7 +150,7 @@ export default function CartItem({ item }: CartItemProps) {
         {/* Item Total */}
         <div className="mt-3 text-right">
           <span className="text-sm text-muted">Sous-total: </span>
-          <span className="font-bold text-espresso">{itemTotal.toFixed(2)}€</span>
+          <span className="price-tag text-lg text-espresso">{itemTotal.toFixed(2)}€</span>
         </div>
       </div>
     </div>

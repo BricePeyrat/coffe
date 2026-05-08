@@ -3,12 +3,17 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Http\JsonRequestParser;
+use App\Service\EmailService;
+use App\Service\PasswordResetService;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
@@ -19,7 +24,12 @@ class AuthenticationController extends AbstractController
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $passwordHasher,
         private ValidatorInterface $validator,
-        private JWTTokenManagerInterface $jwtManager
+        private JWTTokenManagerInterface $jwtManager,
+        private PasswordResetService $passwordReset,
+        private EmailService $emailService,
+        private LoggerInterface $logger,
+        private RateLimiterFactory $forgotPasswordIpLimiter,
+        private RateLimiterFactory $forgotPasswordEmailLimiter,
     ) {
     }
 
@@ -34,11 +44,7 @@ class AuthenticationController extends AbstractController
     #[Route('/api/register', name: 'api_register', methods: ['POST'])]
     public function register(Request $request): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
-
-        if (!$data) {
-            return $this->json(['message' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
-        }
+        $data = JsonRequestParser::decode($request);
 
         // Check if user already exists
         $existingUser = $this->entityManager->getRepository(User::class)->findOneBy([
@@ -92,5 +98,84 @@ class AuthenticationController extends AbstractController
             ],
             'token' => $token
         ], Response::HTTP_CREATED);
+    }
+
+    #[Route('/api/auth/forgot-password', name: 'api_auth_forgot_password', methods: ['POST'])]
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $data = JsonRequestParser::decode($request);
+        $email = $data['email'] ?? null;
+
+        if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->json(['message' => 'Email invalide'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // Rate limit: per-IP first (cheap), then per-email (avoids leaking existence via timing)
+        $ipLimiter = $this->forgotPasswordIpLimiter->create($request->getClientIp() ?? 'unknown');
+        if (!$ipLimiter->consume(1)->isAccepted()) {
+            return $this->json(['message' => 'Trop de tentatives, reessayez plus tard.'], Response::HTTP_TOO_MANY_REQUESTS);
+        }
+        $emailLimiter = $this->forgotPasswordEmailLimiter->create(strtolower($email));
+        if (!$emailLimiter->consume(1)->isAccepted()) {
+            return $this->json(['message' => 'Trop de tentatives, reessayez plus tard.'], Response::HTTP_TOO_MANY_REQUESTS);
+        }
+
+        $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
+
+        // Idempotent silencieux : meme reponse si l'email n'existe pas (anti-enumeration)
+        if ($user && $user->isActive()) {
+            try {
+                $token = $this->passwordReset->issueToken($user);
+                $this->entityManager->flush();
+                $this->emailService->sendPasswordResetEmail($user, $token);
+            } catch (\Throwable $e) {
+                $this->logger->error('Failed to send password reset email', [
+                    'email' => $email,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return $this->json(['message' => 'Si un compte existe avec cet email, un lien de reinitialisation a ete envoye.'], Response::HTTP_OK);
+    }
+
+    #[Route('/api/auth/reset-password', name: 'api_auth_reset_password', methods: ['POST'])]
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = JsonRequestParser::decode($request);
+        $token = $data['token'] ?? null;
+        $password = $data['password'] ?? null;
+
+        if (!$token || !is_string($token)) {
+            return $this->json(['message' => 'Token manquant'], Response::HTTP_BAD_REQUEST);
+        }
+
+        if (!$password || !is_string($password) || strlen($password) < 8) {
+            return $this->json(['message' => 'Le mot de passe doit contenir au moins 8 caracteres'], Response::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            $user = $this->passwordReset->consumeToken($token, $password);
+        } catch (\DomainException $e) {
+            return $this->json(['message' => 'Lien invalide ou expire'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $payload = [
+            'message' => 'Mot de passe defini avec succes',
+            'user' => [
+                'id' => $user->getId(),
+                'email' => $user->getEmail(),
+                'firstname' => $user->getFirstName(),
+                'lastname' => $user->getLastName(),
+            ],
+        ];
+
+        try {
+            $payload['token'] = $this->jwtManager->create($user);
+        } catch (\Throwable $e) {
+            $this->logger->error('JWT generation after password reset failed', ['error' => $e->getMessage()]);
+        }
+
+        return $this->json($payload, Response::HTTP_OK);
     }
 }

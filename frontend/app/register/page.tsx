@@ -7,69 +7,32 @@ import { useAuthStore } from '@/lib/auth-store';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const register = useAuthStore((state) => state.register);
+  const { register } = useAuthStore();
 
   const [formData, setFormData] = useState({
     firstname: '',
-    lastname: '',
     email: '',
     password: '',
-    confirmPassword: '',
-    phone: '',
     acceptTerms: false,
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  const calculatePasswordStrength = (password: string) => {
-    let strength = 0;
-    const requirements = {
-      length: password.length >= 8,
-      upper: /[A-Z]/.test(password),
-      number: /[0-9]/.test(password),
-      special: /[@$!%*?&]/.test(password),
-    };
-
-    Object.values(requirements).forEach((met) => {
-      if (met) strength++;
-    });
-
-    return { strength, requirements };
-  };
-
-  const { strength, requirements } = calculatePasswordStrength(formData.password);
-
-  const getStrengthColor = () => {
-    if (strength === 0) return 'bg-gray-200';
-    if (strength <= 2) return 'bg-red-500';
-    if (strength === 3) return 'bg-yellow-500';
-    return 'bg-green-500';
-  };
-
-  const getStrengthText = () => {
-    if (strength === 0) return '';
-    if (strength <= 2) return 'Faible';
-    if (strength === 3) return 'Moyen';
-    return 'Fort';
-  };
-
   const handleGoogleRegister = () => {
-    window.location.href = 'http://localhost:8080/api/connect/google';
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api').replace(/\/api$/, '');
+    window.location.href = `${apiBase}/api/connect/google`;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
 
-    // Validation
     const newErrors: Record<string, string> = {};
 
-    if (!formData.firstname) newErrors.firstname = 'Le prénom est requis';
-    if (!formData.lastname) newErrors.lastname = 'Le nom est requis';
+    if (!formData.firstname) newErrors.firstname = 'Le prenom est requis';
 
     if (!formData.email) {
       newErrors.email = 'L\'email est requis';
@@ -78,11 +41,7 @@ export default function RegisterPage() {
     }
 
     if (formData.password.length < 8) {
-      newErrors.password = 'Le mot de passe doit contenir au moins 8 caractères';
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Les mots de passe ne correspondent pas';
+      newErrors.password = 'Le mot de passe doit contenir au moins 8 caracteres';
     }
 
     if (!formData.acceptTerms) {
@@ -101,8 +60,7 @@ export default function RegisterPage() {
         email: formData.email,
         password: formData.password,
         firstname: formData.firstname,
-        lastname: formData.lastname,
-        phone: formData.phone || undefined,
+        lastname: '',
       });
 
       setShowSuccess(true);
@@ -117,376 +75,239 @@ export default function RegisterPage() {
 
   return (
     <>
-      {/* Snowflakes */}
-      {[...Array(10)].map((_, i) => (
-        <div
-          key={i}
-          className="snowflake"
-          style={{
-            left: `${(i + 1) * 10}%`,
-            animationDelay: `${i * 0.5}s`,
-            fontSize: `${14 + Math.random() * 8}px`,
-          }}
-        >
-          {i % 2 === 0 ? '❄' : '✨'}
-        </div>
-      ))}
-
-      <header className="bg-cream/95 backdrop-blur-sm shadow-md sticky top-0 z-50">
+      {/* Header */}
+      <header className="bg-white shadow-soft">
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
-              <div className="w-10 h-10 bg-warm-brown rounded-full flex items-center justify-center">
-                <i className="fas fa-coffee text-cream text-lg"></i>
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="w-10 h-10 bg-espresso rounded-full flex items-center justify-center group-hover:bg-roast transition-colors">
+                <i className="fas fa-mug-hot text-white text-lg"></i>
               </div>
-              <h1 className="font-serif text-2xl font-bold text-charcoal">CaféNoël</h1>
+              <span className="font-display text-2xl text-espresso">La Brulerie</span>
             </Link>
 
-            <Link href="/" className="flex items-center space-x-2 text-warm-brown hover:text-gold transition-colors font-medium">
+            <Link href="/" className="text-muted hover:text-caramel transition-colors font-medium flex items-center gap-2">
               <i className="fas fa-arrow-left"></i>
-              <span>Retour à la boutique</span>
+              Retour a la boutique
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="py-12 px-6">
-        <div className="container mx-auto max-w-2xl">
-          <section className="text-center mb-12">
-            <div className="flex justify-center mb-4">
-              <i className="fas fa-coffee text-gold text-3xl"></i>
+      {/* Main */}
+      <main className="min-h-screen bg-crema py-16 px-6">
+        <div className="max-w-md mx-auto">
+          {/* Header */}
+          <div className="text-center mb-10">
+            <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-white shadow-soft flex items-center justify-center">
+              <i className="fas fa-mug-hot text-2xl text-caramel"></i>
             </div>
-            <h2 className="font-serif text-5xl font-bold text-charcoal mb-4">
-              Créer mon compte
-            </h2>
-            <div className="w-24 h-1 bg-deep-red mx-auto mb-6"></div>
-            <p className="text-lg text-warm-brown">
-              Rejoignez notre communauté et profitez d&apos;avantages exclusifs
-            </p>
-          </section>
+            <h1 className="font-display text-4xl text-espresso mb-3">
+              Inscrivez-vous en 30 secondes
+            </h1>
+            <p className="text-muted">Rejoignez La Brulerie et profitez d&apos;avantages exclusifs</p>
+          </div>
 
-          <section className="mb-12">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-white organic-card shadow-md p-6 text-center hover:shadow-lg transition-shadow">
-                <div className="w-16 h-16 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-gift text-gold text-2xl"></i>
-                </div>
-                <h3 className="font-semibold text-charcoal mb-2">Cadeaux exclusifs</h3>
-                <p className="text-sm text-gray-600">Offres spéciales réservées aux membres</p>
+          {/* Form Card */}
+          <div className="bg-white rounded-2xl shadow-soft p-8">
+            {errors.general && (
+              <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl text-error flex items-center gap-3">
+                <i className="fas fa-exclamation-circle"></i>
+                <span>{errors.general}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Prenom */}
+              <div>
+                <label htmlFor="firstname" className="block text-sm font-medium text-espresso mb-2">
+                  Prenom
+                </label>
+                <input
+                  type="text"
+                  id="firstname"
+                  value={formData.firstname}
+                  onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
+                  className={`input ${errors.firstname ? 'border-error focus:border-error focus:ring-error/30' : ''}`}
+                  placeholder="Jean"
+                />
+                {errors.firstname && (
+                  <p className="text-error text-sm mt-2 flex items-center gap-1">
+                    <i className="fas fa-exclamation-circle text-xs"></i>
+                    {errors.firstname}
+                  </p>
+                )}
               </div>
 
-              <div className="bg-white organic-card shadow-md p-6 text-center hover:shadow-lg transition-shadow">
-                <div className="w-16 h-16 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-shipping-fast text-gold text-2xl"></i>
+              {/* Email */}
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-espresso mb-2">
+                  Adresse email
+                </label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted">
+                    <i className="fas fa-envelope"></i>
+                  </span>
+                  <input
+                    type="email"
+                    id="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className={`input pl-12 ${errors.email ? 'border-error focus:border-error focus:ring-error/30' : ''}`}
+                    placeholder="jean@exemple.fr"
+                  />
                 </div>
-                <h3 className="font-semibold text-charcoal mb-2">Livraison prioritaire</h3>
-                <p className="text-sm text-gray-600">Recevez vos commandes en priorité</p>
+                {errors.email && (
+                  <p className="text-error text-sm mt-2 flex items-center gap-1">
+                    <i className="fas fa-exclamation-circle text-xs"></i>
+                    {errors.email}
+                  </p>
+                )}
               </div>
 
-              <div className="bg-white organic-card shadow-md p-6 text-center hover:shadow-lg transition-shadow">
-                <div className="w-16 h-16 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-star text-gold text-2xl"></i>
-                </div>
-                <h3 className="font-semibold text-charcoal mb-2">Offres VIP</h3>
-                <p className="text-sm text-gray-600">Accès anticipé aux nouveautés</p>
-              </div>
-            </div>
-          </section>
-
-          <section>
-            <div className="bg-white organic-card shadow-xl p-8">
-              {errors.general && (
-                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600">
-                  <i className="fas fa-exclamation-triangle mr-2"></i>
-                  {errors.general}
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit}>
-                <div className="mb-8">
-                  <h3 className="font-serif text-2xl font-semibold text-charcoal mb-6">Informations personnelles</h3>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="firstname" className="block text-sm font-medium text-charcoal mb-2">
-                        Prénom <span className="text-deep-red">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="firstname"
-                        value={formData.firstname}
-                        onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
-                        className={`w-full px-4 py-3 border-2 ${errors.firstname ? 'border-red-500' : 'border-gray-300'} rounded-lg transition-all focus:border-gold focus:outline-none`}
-                        placeholder="Jean"
-                      />
-                      {errors.firstname && (
-                        <p className="text-red-600 text-sm mt-1">
-                          <i className="fas fa-exclamation-triangle"></i> {errors.firstname}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label htmlFor="lastname" className="block text-sm font-medium text-charcoal mb-2">
-                        Nom <span className="text-deep-red">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="lastname"
-                        value={formData.lastname}
-                        onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
-                        className={`w-full px-4 py-3 border-2 ${errors.lastname ? 'border-red-500' : 'border-gray-300'} rounded-lg transition-all focus:border-gold focus:outline-none`}
-                        placeholder="Dupont"
-                      />
-                      {errors.lastname && (
-                        <p className="text-red-600 text-sm mt-1">
-                          <i className="fas fa-exclamation-triangle"></i> {errors.lastname}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mb-8">
-                  <h3 className="font-serif text-2xl font-semibold text-charcoal mb-6">Informations de compte</h3>
-
-                  <div className="mb-4">
-                    <label htmlFor="email" className="block text-sm font-medium text-charcoal mb-2">
-                      Adresse email <span className="text-deep-red">*</span>
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                        <i className="fas fa-envelope"></i>
-                      </span>
-                      <input
-                        type="email"
-                        id="email"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className={`w-full pl-12 pr-4 py-3 border-2 ${errors.email ? 'border-red-500' : 'border-gray-300'} rounded-lg transition-all focus:border-gold focus:outline-none`}
-                        placeholder="jean.dupont@exemple.fr"
-                      />
-                    </div>
-                    {errors.email && (
-                      <p className="text-red-600 text-sm mt-1">
-                        <i className="fas fa-exclamation-triangle"></i> {errors.email}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="mb-4">
-                    <label htmlFor="password" className="block text-sm font-medium text-charcoal mb-2">
-                      Mot de passe <span className="text-deep-red">*</span>
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        id="password"
-                        value={formData.password}
-                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                        className={`w-full pr-12 px-4 py-3 border-2 ${errors.password ? 'border-red-500' : 'border-gray-300'} rounded-lg transition-all focus:border-gold focus:outline-none`}
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-charcoal"
-                      >
-                        <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
-                      </button>
-                    </div>
-
-                    <div className="mt-2">
-                      <div className="h-1 bg-gray-200 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full transition-all duration-300 ${getStrengthColor()}`}
-                          style={{ width: `${(strength / 4) * 100}%` }}
-                        ></div>
-                      </div>
-                      <p className="text-xs text-gray-500 mt-1">{getStrengthText()}</p>
-                    </div>
-
-                    {errors.password && (
-                      <p className="text-red-600 text-sm mt-1">
-                        <i className="fas fa-exclamation-triangle"></i> {errors.password}
-                      </p>
-                    )}
-
-                    {formData.password && (
-                      <div className="mt-3 p-3 bg-gray-50 rounded-lg text-sm">
-                        <p className="font-medium text-charcoal mb-2">Votre mot de passe doit contenir :</p>
-                        <ul className="space-y-1">
-                          <li className={requirements.length ? 'text-green-600' : 'text-gray-500'}>
-                            <i className={`fas ${requirements.length ? 'fa-check-circle' : 'fa-circle'} text-xs mr-2`}></i>
-                            Au moins 8 caractères
-                          </li>
-                          <li className={requirements.upper ? 'text-green-600' : 'text-gray-500'}>
-                            <i className={`fas ${requirements.upper ? 'fa-check-circle' : 'fa-circle'} text-xs mr-2`}></i>
-                            Une lettre majuscule
-                          </li>
-                          <li className={requirements.number ? 'text-green-600' : 'text-gray-500'}>
-                            <i className={`fas ${requirements.number ? 'fa-check-circle' : 'fa-circle'} text-xs mr-2`}></i>
-                            Un chiffre
-                          </li>
-                          <li className={requirements.special ? 'text-green-600' : 'text-gray-500'}>
-                            <i className={`fas ${requirements.special ? 'fa-check-circle' : 'fa-circle'} text-xs mr-2`}></i>
-                            Un caractère spécial (@$!%*?&)
-                          </li>
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mb-4">
-                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-charcoal mb-2">
-                      Confirmer le mot de passe <span className="text-deep-red">*</span>
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        id="confirmPassword"
-                        value={formData.confirmPassword}
-                        onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                        className={`w-full pr-12 px-4 py-3 border-2 ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'} rounded-lg transition-all focus:border-gold focus:outline-none`}
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-charcoal"
-                      >
-                        <i className={`fas ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
-                      </button>
-                    </div>
-                    {errors.confirmPassword && (
-                      <p className="text-red-600 text-sm mt-1">
-                        <i className="fas fa-exclamation-triangle"></i> {errors.confirmPassword}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mb-6">
-                  <label className="flex items-start space-x-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.acceptTerms}
-                      onChange={(e) => setFormData({ ...formData, acceptTerms: e.target.checked })}
-                      className="w-5 h-5 text-gold border-gray-300 rounded focus:ring-gold mt-1"
-                    />
-                    <span className="text-sm text-charcoal">
-                      J&apos;accepte les{' '}
-                      <a href="#" className="text-gold hover:underline font-medium">
-                        Conditions Générales
-                      </a>{' '}
-                      et la{' '}
-                      <a href="#" className="text-gold hover:underline font-medium">
-                        Politique de Confidentialité
-                      </a>
-                      <span className="text-deep-red">*</span>
-                    </span>
-                  </label>
-                  {errors.terms && (
-                    <p className="text-red-600 text-sm mt-1 ml-8">
-                      <i className="fas fa-exclamation-triangle"></i> {errors.terms}
-                    </p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full bg-gold hover:bg-gold/90 text-charcoal font-bold py-4 rounded-full transition-all transform hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <i className="fas fa-spinner fa-spin mr-2"></i>
-                      Création en cours...
-                    </>
-                  ) : (
-                    <>
-                      Créer mon compte
-                      <i className="fas fa-arrow-right ml-2"></i>
-                    </>
-                  )}
-                </button>
-
-                <div className="my-6 flex items-center">
-                  <div className="flex-1 h-px bg-gray-300"></div>
-                  <span className="px-4 text-gray-500 text-sm">ou</span>
-                  <div className="flex-1 h-px bg-gray-300"></div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 mb-6">
+              {/* Password */}
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium text-espresso mb-2">
+                  Mot de passe
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className={`input pr-12 ${errors.password ? 'border-error focus:border-error focus:ring-error/30' : ''}`}
+                    placeholder="8 caracteres minimum"
+                  />
                   <button
                     type="button"
-                    onClick={handleGoogleRegister}
-                    className="flex items-center justify-center space-x-3 px-6 py-3 border-2 border-gray-300 rounded-full hover:border-gray-400 hover:shadow-md transition-all"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-espresso transition-colors"
                   >
-                    <i className="fab fa-google text-red-500 text-xl"></i>
-                    <span className="font-medium text-charcoal">Continuer avec Google</span>
+                    <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
                   </button>
                 </div>
-
-                <p className="text-center text-charcoal">
-                  Vous avez déjà un compte ?{' '}
-                  <Link href="/login" className="text-gold hover:underline font-semibold">
-                    Se connecter
-                  </Link>
-                </p>
-              </form>
-            </div>
-          </section>
-
-          <section className="mt-12 text-center">
-            <div className="flex flex-col items-center space-y-4">
-              <div className="flex items-center space-x-2 text-gray-600">
-                <i className="fas fa-shield-alt text-green-600 text-xl"></i>
-                <span className="font-medium">Vos données sont protégées</span>
+                {errors.password && (
+                  <p className="text-error text-sm mt-2 flex items-center gap-1">
+                    <i className="fas fa-exclamation-circle text-xs"></i>
+                    {errors.password}
+                  </p>
+                )}
+                {formData.password.length > 0 && formData.password.length < 8 && !errors.password && (
+                  <p className="text-muted text-xs mt-2">
+                    Minimum 8 caracteres
+                  </p>
+                )}
               </div>
-              <div className="flex items-center space-x-6 text-gray-400">
-                <i className="fas fa-lock text-2xl"></i>
-                <i className="fab fa-cc-visa text-3xl"></i>
-                <i className="fab fa-cc-mastercard text-3xl"></i>
-                <i className="fab fa-cc-paypal text-3xl"></i>
-                <i className="fas fa-shield-check text-2xl"></i>
+
+              {/* CGV */}
+              <div>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.acceptTerms}
+                    onChange={(e) => setFormData({ ...formData, acceptTerms: e.target.checked })}
+                    className="w-4 h-4 rounded border-border text-caramel focus:ring-caramel/30 mt-0.5"
+                  />
+                  <span className="text-sm text-muted">
+                    J&apos;accepte les{' '}
+                    <Link href="/cgv" className="text-caramel hover:text-copper font-medium">
+                      Conditions Generales
+                    </Link>{' '}
+                    et la{' '}
+                    <Link href="/confidentialite" className="text-caramel hover:text-copper font-medium">
+                      Politique de Confidentialite
+                    </Link>
+                  </span>
+                </label>
+                {errors.terms && (
+                  <p className="text-error text-sm mt-2 ml-7 flex items-center gap-1">
+                    <i className="fas fa-exclamation-circle text-xs"></i>
+                    {errors.terms}
+                  </p>
+                )}
               </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full btn-primary py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isSubmitting ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin mr-2"></i>
+                    Creation en cours...
+                  </>
+                ) : (
+                  <>
+                    Creer mon compte
+                    <i className="fas fa-arrow-right ml-2"></i>
+                  </>
+                )}
+              </button>
+
+              {/* Divider */}
+              <div className="flex items-center gap-4 my-6">
+                <div className="flex-1 h-px bg-border"></div>
+                <span className="text-sm text-muted">ou</span>
+                <div className="flex-1 h-px bg-border"></div>
+              </div>
+
+              {/* Google */}
+              <button
+                type="button"
+                onClick={handleGoogleRegister}
+                className="w-full flex items-center justify-center gap-3 px-6 py-4 border border-border rounded-xl hover:border-muted hover:shadow-soft transition-all font-medium text-espresso"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Continuer avec Google
+              </button>
+
+              {/* Login Link */}
+              <p className="text-center text-muted mt-6">
+                Deja un compte ?{' '}
+                <Link href="/login" className="text-caramel hover:text-copper font-semibold transition-colors">
+                  Se connecter
+                </Link>
+              </p>
+            </form>
+          </div>
+
+          {/* Security Badge */}
+          <div className="mt-8 text-center">
+            <div className="inline-flex items-center gap-2 text-muted text-sm">
+              <i className="fas fa-shield-alt text-forest"></i>
+              <span>Vos donnees sont protegees</span>
             </div>
-          </section>
+          </div>
         </div>
       </main>
 
-      <footer className="bg-charcoal text-cream mt-20 py-8">
+      {/* Footer */}
+      <footer className="bg-espresso text-white py-8">
         <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <div className="flex items-center space-x-6 text-sm">
-              <a href="#" className="hover:text-gold transition-colors">
-                Aide
-              </a>
-              <span className="text-cream/30">|</span>
-              <a href="#" className="hover:text-gold transition-colors">
-                Contact
-              </a>
-              <span className="text-cream/30">|</span>
-              <a href="#" className="hover:text-gold transition-colors">
-                Politique de confidentialité
-              </a>
-            </div>
+          <div className="text-center text-white/40 text-sm">
+            &copy; 2024 La Brulerie. Tous droits reserves.
           </div>
-
-          <div className="text-center mt-6 text-sm text-cream/60">© 2024 CaféNoël. Tous droits réservés.</div>
         </div>
       </footer>
 
       {/* Success Overlay */}
       {showSuccess && (
-        <div className="fixed inset-0 bg-charcoal/95 flex items-center justify-center z-[9999] animate-fade-in">
+        <div className="fixed inset-0 bg-espresso/95 flex items-center justify-center z-[9999] animate-fade-in">
           <div className="text-center">
-            <div className="w-24 h-24 bg-gold rounded-full flex items-center justify-center mx-auto mb-6 animate-scale">
-              <i className="fas fa-check text-charcoal text-5xl"></i>
+            <div className="w-20 h-20 bg-caramel rounded-full flex items-center justify-center mx-auto mb-6">
+              <i className="fas fa-check text-white text-4xl"></i>
             </div>
-            <h3 className="font-serif text-3xl font-bold text-cream mb-2">Compte créé avec succès !</h3>
-            <p className="text-cream/80">Redirection vers votre espace membre...</p>
+            <h3 className="font-display text-3xl text-white mb-2">Compte cree avec succes !</h3>
+            <p className="text-white/60">Redirection en cours...</p>
           </div>
         </div>
       )}

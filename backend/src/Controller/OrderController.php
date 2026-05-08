@@ -5,10 +5,15 @@ namespace App\Controller;
 use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Entity\Cart;
+use App\Entity\Product;
+use App\Http\JsonRequestParser;
 use App\Repository\CartRepository;
 use App\Repository\OrderRepository;
 use App\Repository\ProductVariantRepository;
 use App\Repository\StockReservationRepository;
+use App\Service\CaisseStockClient;
+use App\Validator\ShippingAddressValidator;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -24,7 +29,8 @@ class OrderController extends AbstractController
         private CartRepository $cartRepository,
         private OrderRepository $orderRepository,
         private ProductVariantRepository $variantRepository,
-        private StockReservationRepository $reservationRepository
+        private StockReservationRepository $reservationRepository,
+        private CaisseStockClient $caisseStockClient,
     ) {}
 
     /**
@@ -33,7 +39,7 @@ class OrderController extends AbstractController
     #[Route('', name: 'api_order_create', methods: ['POST'])]
     public function createOrder(Request $request): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
+        $data = JsonRequestParser::decode($request);
 
         $user = $this->getUser();
         $sessionId = $request->headers->get('X-Session-Id');
@@ -52,23 +58,55 @@ class OrderController extends AbstractController
 
         // Validate shipping address
         $shippingAddress = $data['shippingAddress'] ?? null;
-        if (!$shippingAddress) {
-            return $this->json(['error' => 'Shipping address is required'], Response::HTTP_BAD_REQUEST);
+        $shippingErrors = ShippingAddressValidator::validate($shippingAddress);
+        if (!empty($shippingErrors)) {
+            return $this->json(
+                ['error' => 'Invalid shipping address', 'details' => $shippingErrors],
+                Response::HTTP_BAD_REQUEST
+            );
+        }
+
+        $billingAddress = $data['billingAddress'] ?? $shippingAddress;
+        $billingErrors = ShippingAddressValidator::validate($billingAddress);
+        if (!empty($billingErrors)) {
+            return $this->json(
+                ['error' => 'Invalid billing address', 'details' => $billingErrors],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         // Create order
         $order = new Order();
         $order->setUser($user);
         $order->setShippingAddress(json_encode($shippingAddress));
-        $order->setBillingAddress(json_encode($data['billingAddress'] ?? $shippingAddress));
+        $order->setBillingAddress(json_encode($billingAddress));
         // Compute shipping cost server-side: free if cart subtotal >= 50€, else 2.90€
         $cartSubtotal = '0.00';
         foreach ($cart->getItems() as $item) {
             $itemTotal = bcmul((string)$item->getPrice(), (string)$item->getQuantity(), 2);
             $cartSubtotal = bcadd($cartSubtotal, $itemTotal, 2);
         }
-        $shippingCost = bccomp($cartSubtotal, '50.00', 2) >= 0 ? '0.00' : '2.90';
+        // Delivery type: retrait is always free, otherwise threshold-based
+        $deliveryType = $data['deliveryType'] ?? 'standard';
+        $order->setDeliveryType($deliveryType);
+        $order->setSource('web');
+
+        if ($deliveryType === 'retrait') {
+            $shippingCost = '0.00';
+        } else {
+            $shippingCost = bccomp($cartSubtotal, '50.00', 2) >= 0 ? '0.00' : '2.90';
+        }
         $order->setShippingCost($shippingCost);
+
+        // Pickup point data (Mondial Relay or retrait)
+        if (!empty($data['pickupPointId'])) {
+            $order->setPickupPointId($data['pickupPointId']);
+            $order->setPickupPointName($data['pickupPointName'] ?? null);
+            $order->setPickupPointAddress($data['pickupPointAddress'] ?? null);
+            $order->setPickupPointCity($data['pickupPointCity'] ?? null);
+            $order->setPickupPointZipCode($data['pickupPointZipCode'] ?? null);
+        }
+
         $order->setDiscountAmount($data['discountAmount'] ?? '0.00');
         $order->setPaymentMethod($data['paymentMethod'] ?? 'card');
         $order->setPaymentIntentId($data['paymentIntentId'] ?? null);
@@ -76,70 +114,101 @@ class OrderController extends AbstractController
         $order->setStatus('paid');
         $order->setPaidAt(new \DateTimeImmutable());
 
-        // Create order items and update stock
-        foreach ($cart->getItems() as $cartItem) {
-            $product = $cartItem->getProduct();
-            $weight = $cartItem->getWeight();
-            $quantity = $cartItem->getQuantity();
-
-            // Get variant
-            $variant = $this->variantRepository->findByProductAndWeightLabel($product, $weight);
-            if (!$variant) {
-                return $this->json([
-                    'error' => 'Variant not found',
-                    'product' => $product->getName(),
-                    'weight' => $weight
-                ], Response::HTTP_BAD_REQUEST);
+        // Pre-fetch caisse stock in bulk (single HTTP call) before per-line check below.
+        // The client memoizes per-request, so subsequent per-variant lookups are free.
+        if ($this->caisseStockClient->isEnabled()) {
+            $externalIds = [];
+            foreach ($cart->getItems() as $cartItem) {
+                $extId = $cartItem->getProduct()?->getExternalId();
+                if (is_string($extId) && $extId !== '') {
+                    $externalIds[] = $extId;
+                }
             }
-
-            // Verify stock is still available using global stock model
-            $availableStock = $this->getAvailableStockForVariant($variant, $user, $sessionId);
-
-            // For this user's reservation, add back their reserved quantity
-            $reservation = $this->reservationRepository->findByVariantAndUserOrSession($variant, $user, $sessionId);
-            if ($reservation) {
-                $availableStock += $reservation->getQuantity();
+            if (!empty($externalIds)) {
+                $this->caisseStockClient->getStockByExternalIds(array_unique($externalIds));
             }
-
-            if ($availableStock < $quantity) {
-                return $this->json([
-                    'error' => 'Insufficient stock',
-                    'product' => $product->getName(),
-                    'weight' => $weight,
-                    'available' => $availableStock,
-                    'requested' => $quantity
-                ], Response::HTTP_CONFLICT);
-            }
-
-            // Create order item with variant reference
-            $orderItem = new OrderItem();
-            $orderItem->setProduct($product);
-            $orderItem->setVariant($variant);
-            $orderItem->setQuantity($quantity);
-            $orderItem->setPrice($cartItem->getPrice());
-            $orderItem->setWeight($weight);
-            $order->addItem($orderItem);
-
-            // Deduct from global stock in grams
-            $gramsToDeduct = $quantity * $variant->getWeightInGrams();
-            $product->deductStockGrams($gramsToDeduct);
         }
 
-        // Calculate totals
-        $order->calculateTotals();
+        // Atomic stock check + deduction. Pessimistic write-lock on each Product
+        // prevents two concurrent createOrder() calls from passing the check
+        // and then both deducting (oversell race).
+        $this->em->beginTransaction();
+        try {
+            foreach ($cart->getItems() as $cartItem) {
+                $product = $cartItem->getProduct();
+                $weight = $cartItem->getWeight();
+                $quantity = $cartItem->getQuantity();
 
-        // Save order
-        $this->em->persist($order);
+                // Acquire row-level lock; refresh in-memory state from DB.
+                $this->em->lock($product, LockMode::PESSIMISTIC_WRITE);
+                $this->em->refresh($product);
 
-        // Mark reservations as converted
-        $this->reservationRepository->convertReservations($user, $sessionId);
+                $variant = $this->variantRepository->findByProductAndWeightLabel($product, $weight);
+                if (!$variant) {
+                    $this->em->rollback();
+                    return $this->json([
+                        'error' => 'Variant not found',
+                        'product' => $product->getName(),
+                        'weight' => $weight
+                    ], Response::HTTP_BAD_REQUEST);
+                }
 
-        // Clear cart
-        foreach ($cart->getItems() as $item) {
-            $this->em->remove($item);
+                // Verify stock is still available using global stock model
+                $availableStock = $this->getAvailableStockForVariant($variant, $user, $sessionId);
+
+                // For this user's reservation, add back their reserved quantity
+                $reservation = $this->reservationRepository->findByVariantAndUserOrSession($variant, $user, $sessionId);
+                if ($reservation) {
+                    $availableStock += $reservation->getQuantity();
+                }
+
+                if ($availableStock < $quantity) {
+                    $this->em->rollback();
+                    return $this->json([
+                        'error' => 'Insufficient stock',
+                        'product' => $product->getName(),
+                        'weight' => $weight,
+                        'available' => $availableStock,
+                        'requested' => $quantity
+                    ], Response::HTTP_CONFLICT);
+                }
+
+                // Create order item with variant reference
+                $orderItem = new OrderItem();
+                $orderItem->setProduct($product);
+                $orderItem->setVariant($variant);
+                $orderItem->setQuantity($quantity);
+                $orderItem->setPrice($cartItem->getPrice());
+                $orderItem->setWeight($weight);
+                $order->addItem($orderItem);
+
+                // Deduct from global stock in grams
+                $gramsToDeduct = $quantity * $variant->getWeightInGrams();
+                $product->deductStockGrams($gramsToDeduct);
+            }
+
+            // Calculate totals
+            $order->calculateTotals();
+
+            // Save order
+            $this->em->persist($order);
+
+            // Mark reservations as converted
+            $this->reservationRepository->convertReservations($user, $sessionId);
+
+            // Clear cart
+            foreach ($cart->getItems() as $item) {
+                $this->em->remove($item);
+            }
+
+            $this->em->flush();
+            $this->em->commit();
+        } catch (\Throwable $e) {
+            if ($this->em->getConnection()->isTransactionActive()) {
+                $this->em->rollback();
+            }
+            throw $e;
         }
-
-        $this->em->flush();
 
         return $this->json([
             'success' => true,
@@ -158,7 +227,7 @@ class OrderController extends AbstractController
             return $this->json(['error' => 'Authentication required'], Response::HTTP_UNAUTHORIZED);
         }
 
-        $orders = $this->orderRepository->findBy(['user' => $user], ['createdAt' => 'DESC']);
+        $orders = $this->orderRepository->findByUserWithItems($user);
 
         return $this->json([
             'orders' => array_map(fn($order) => $this->serializeOrder($order), $orders)
@@ -194,7 +263,7 @@ class OrderController extends AbstractController
     #[Route('/{orderNumber}/status', name: 'api_order_update_status', methods: ['PUT'])]
     public function updateStatus(Request $request, string $orderNumber): JsonResponse
     {
-        // TODO: Add admin check
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $order = $this->orderRepository->findOneBy(['orderNumber' => $orderNumber]);
 
@@ -202,7 +271,7 @@ class OrderController extends AbstractController
             return $this->json(['error' => 'Order not found'], Response::HTTP_NOT_FOUND);
         }
 
-        $data = json_decode($request->getContent(), true);
+        $data = JsonRequestParser::decode($request);
         $status = $data['status'] ?? null;
 
         $validStatuses = ['pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
@@ -283,7 +352,10 @@ class OrderController extends AbstractController
     }
 
     /**
-     * Calculate available stock for a variant considering the global stock in grams
+     * Calculate available stock for a variant.
+     *
+     * When caisse is enabled and the product has an externalId, the source of truth
+     * is the caisse (kg → grams). Otherwise falls back to local Product::stockGrams.
      */
     private function getAvailableStockForVariant(\App\Entity\ProductVariant $variant, $user, ?string $sessionId): int
     {
@@ -294,16 +366,32 @@ class OrderController extends AbstractController
             return 0;
         }
 
-        // Get the total stock in grams for this product
-        $totalStockGrams = $product->getStockGrams() ?? 0;
-
-        // Calculate total reserved grams for this product (all variants)
         $totalReservedGrams = $this->reservationRepository->getTotalReservedGramsForProduct($product);
+        $totalStockGrams = $this->resolveTotalStockGrams($product);
 
-        // Available grams
         $availableGrams = $totalStockGrams - $totalReservedGrams;
 
-        // Calculate available quantity for this variant
         return max(0, (int) floor($availableGrams / $weightInGrams));
+    }
+
+    private function resolveTotalStockGrams(Product $product): int
+    {
+        if (!$this->caisseStockClient->isEnabled()) {
+            return (int) ($product->getStockGrams() ?? 0);
+        }
+
+        $externalId = $product->getExternalId();
+
+        if (is_string($externalId) && $externalId !== '') {
+            $qty = $this->caisseStockClient->getStockByExternalId($externalId);
+            if ($qty !== null) {
+                if (is_finite($qty)) {
+                    return (int) round($qty * 1000);
+                }
+                return PHP_INT_MAX;
+            }
+        }
+
+        return (int) ($product->getStockGrams() ?? 0);
     }
 }

@@ -1,13 +1,4 @@
 import Link from 'next/link';
-import { Metadata } from 'next';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://spireat.fr';
-
-export const metadata: Metadata = {
-  title: 'Politique de Retour',
-  description: 'Politique de retour et remboursement de La Brûlerie. 14 jours pour retourner vos produits.',
-  alternates: { canonical: `${SITE_URL}/retours` },
-};
 
 export default function RetoursPage() {
   return (
@@ -70,7 +61,7 @@ export default function RetoursPage() {
                 1. Conditions de retour
               </h2>
               <p className="text-muted leading-relaxed">
-                Vous pouvez retourner tout produit achete
+                [A remplacer par le texte legal reel] Vous pouvez retourner tout produit achete
                 sur notre site, sous reserve qu&apos;il soit dans son emballage d&apos;origine, non
                 ouvert et en parfait etat. Les produits alimentaires ouverts ou dont le scelle a
                 ete brise ne peuvent pas etre retournes pour des raisons d&apos;hygiene, sauf en
@@ -84,7 +75,7 @@ export default function RetoursPage() {
                 2. Delai de retractation
               </h2>
               <p className="text-muted leading-relaxed">
-                Conformement a la legislation en vigueur,
+                [A remplacer par le texte legal reel] Conformement a la legislation en vigueur,
                 vous disposez d&apos;un delai de 14 jours calendaires a compter de la reception
                 de votre commande pour exercer votre droit de retractation. Passe ce delai, aucun
                 retour ne pourra etre accepte.
@@ -97,7 +88,7 @@ export default function RetoursPage() {
                 3. Procedure de retour
               </h2>
               <p className="text-muted leading-relaxed mb-4">
-                Pour effectuer un retour, veuillez suivre
+                [A remplacer par le texte legal reel] Pour effectuer un retour, veuillez suivre
                 les etapes suivantes :
               </p>
               <div className="space-y-4">
@@ -136,7 +127,7 @@ export default function RetoursPage() {
                 4. Remboursement
               </h2>
               <p className="text-muted leading-relaxed">
-                Le remboursement est effectue dans un delai
+                [A remplacer par le texte legal reel] Le remboursement est effectue dans un delai
                 de 14 jours suivant la reception du produit retourne, apres verification de son
                 etat. Le remboursement est effectue par le meme moyen de paiement que celui utilise
                 lors de la commande. Les frais de retour sont a la charge du client, sauf en cas
@@ -150,7 +141,7 @@ export default function RetoursPage() {
                 5. Exceptions
               </h2>
               <p className="text-muted leading-relaxed mb-4">
-                Les produits suivants ne peuvent pas faire
+                [A remplacer par le texte legal reel] Les produits suivants ne peuvent pas faire
                 l&apos;objet d&apos;un retour :
               </p>
               <ul className="list-disc list-inside text-muted leading-relaxed space-y-2 ml-4">
@@ -167,7 +158,7 @@ export default function RetoursPage() {
                 6. Contact
               </h2>
               <p className="text-muted leading-relaxed">
-                Pour toute question concernant notre politique
+                [A remplacer par le texte legal reel] Pour toute question concernant notre politique
                 de retour ou pour initier un retour, n&apos;hesitez pas a nous contacter :
               </p>
               <div className="mt-4 p-4 bg-crema rounded-xl text-muted text-sm space-y-2">

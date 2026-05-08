@@ -15,6 +15,7 @@ interface OrderData {
   paymentIntentId: string;
   items: any[];
   shippingAddress: any;
+  shippingMethod: string;
   subtotal: number;
   discount: number;
   discountAmount: number;
@@ -256,10 +257,12 @@ export default function ConfirmationPage() {
                   </h3>
                   <div className="text-sm text-muted space-y-1">
                     <p className="font-medium text-espresso">
-                      Livraison Standard
+                      {orderData.shippingMethod === 'express' ? 'Livraison Express' : 'Livraison Standard'}
                     </p>
                     <p>
-                      Délai: 3-5 jours ouvrés
+                      {orderData.shippingMethod === 'express'
+                        ? 'Délai: 24-48h'
+                        : 'Délai: 3-5 jours ouvrés'}
                     </p>
                     <p className="mt-2">
                       <i className="far fa-calendar-alt mr-2"></i>
@@ -358,8 +361,8 @@ export default function ConfirmationPage() {
               <span className="font-display text-xl">La Brûlerie</span>
             </div>
             <div className="flex items-center gap-6 text-sm text-white/60">
-              <Link href="/retours" className="hover:text-caramel transition-colors">Retours</Link>
-              <a href="mailto:contact@labrulerie.fr" className="hover:text-caramel transition-colors">Contact</a>
+              <Link href="#" className="hover:text-caramel transition-colors">Aide</Link>
+              <Link href="#" className="hover:text-caramel transition-colors">Contact</Link>
               <Link href="/cgv" className="hover:text-caramel transition-colors">CGV</Link>
             </div>
           </div>

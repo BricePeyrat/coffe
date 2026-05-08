@@ -355,7 +355,7 @@ export default function AdminOrdersPage() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !isAdmin) {
     return null;
   }
 

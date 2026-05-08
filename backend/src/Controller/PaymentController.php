@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Http\JsonRequestParser;
 use App\Service\StripeService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -20,7 +21,11 @@ class PaymentController extends AbstractController
     #[Route('/api/payment-intents', name: 'api_payment_intent_create', methods: ['POST'])]
     public function createPaymentIntent(Request $request): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
+        if (!$this->stripeService->isConfigured()) {
+            return $this->json(['error' => 'Payments unavailable'], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        $data = JsonRequestParser::decode($request);
 
         $amount = $data['amount'] ?? null;
         $currency = $data['currency'] ?? 'eur';
@@ -55,6 +60,10 @@ class PaymentController extends AbstractController
     #[Route('/api/webhooks/stripe', name: 'api_webhook_stripe', methods: ['POST'])]
     public function stripeWebhook(Request $request): JsonResponse
     {
+        if (!$this->stripeService->isConfigured()) {
+            return $this->json(['error' => 'Payments unavailable'], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
         $payload = $request->getContent();
         $sigHeader = $request->headers->get('Stripe-Signature');
 
