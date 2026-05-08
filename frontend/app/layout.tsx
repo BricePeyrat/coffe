@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import MaintenanceGuard from "@/components/MaintenanceGuard";
+import UnverifiedEmailBanner from "@/components/UnverifiedEmailBanner";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://labrulerie.fr'),
@@ -45,6 +46,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-crema font-sans antialiased">
+        <UnverifiedEmailBanner />
         <MaintenanceGuard>
           {children}
         </MaintenanceGuard>
