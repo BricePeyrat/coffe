@@ -2,119 +2,100 @@
 
 import { useState } from 'react';
 import { useCartStore } from '@/lib/cart-store';
-import { useStoreSettings } from '@/lib/store-settings';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3112/api';
 
 export default function PromoCodeInput() {
-  const { promoCode, discount, applyPromoCode, removePromoCode } = useCartStore();
-  const { promoCodes } = useStoreSettings();
+  const { promoCode, promoLabel, discount, applyPromoCode, removePromoCode, getSubtotal: getCartSubtotal } = useCartStore();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  // Get active promo codes from settings
-  const activePromoCodes = promoCodes.filter((pc) => pc.active);
-
-  const handleApply = () => {
+  const handleApply = async () => {
+    setError('');
     if (!code.trim()) {
       setError('Veuillez saisir un code promo');
       return;
     }
 
-    const foundCode = activePromoCodes.find(
-      (pc) => pc.code.toUpperCase() === code.toUpperCase()
-    );
-
-    if (foundCode) {
-      applyPromoCode(code);
-      setSuccess(true);
-      setError('');
+    setLoading(true);
+    try {
+      const subtotal = typeof getCartSubtotal === 'function' ? getCartSubtotal() : 0;
+      const res = await fetch(`${API_URL}/promo-codes/validate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code.trim(), cartSubtotal: subtotal }),
+      });
+      const data = await res.json();
+      if (!data.valid) {
+        setError(data.error || 'Code invalide');
+        return;
+      }
+      applyPromoCode({
+        code: data.code,
+        type: data.type,
+        discount: data.discount ?? 0,
+        label: data.message,
+        freeGiftProductId: data.freeGiftProductId ?? null,
+      });
       setCode('');
-      setTimeout(() => setSuccess(false), 3000);
-    } else {
-      setError('Code promo invalide');
-      setSuccess(false);
+    } catch {
+      setError('Impossible de verifier le code, reessayez');
+    } finally {
+      setLoading(false);
     }
-  };
-
-  const handleRemove = () => {
-    removePromoCode();
-    setCode('');
-    setError('');
-    setSuccess(false);
   };
 
   if (promoCode) {
     return (
-      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <i className="fas fa-check-circle text-green-600 text-xl"></i>
-            <div>
-              <p className="font-semibold text-green-800">Code promo appliqué</p>
-              <p className="text-sm text-green-700">
-                {promoCode} - {discount}% de réduction
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={handleRemove}
-            className="text-green-700 hover:text-green-900 transition-colors"
-          >
-            <i className="fas fa-times text-xl"></i>
-          </button>
+      <div className="flex items-center justify-between bg-success/10 border border-success/30 rounded-lg px-4 py-3">
+        <div>
+          <p className="text-sm font-semibold text-espresso">
+            <i className="fas fa-tag mr-2 text-success" aria-hidden="true"></i>
+            {promoCode}
+          </p>
+          {promoLabel && <p className="text-xs text-muted">{promoLabel}</p>}
+          {discount > 0 && (
+            <p className="text-xs text-muted">Reduction appliquee : -{discount.toFixed(2)} €</p>
+          )}
         </div>
+        <button
+          type="button"
+          onClick={removePromoCode}
+          aria-label="Retirer le code promo"
+          className="text-sm text-error hover:underline"
+        >
+          Retirer
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-2">
-      <label className="block text-sm font-medium text-espresso">
-        Code promo
-      </label>
+    <div>
       <div className="flex gap-2">
         <input
           type="text"
           value={code}
-          onChange={(e) => {
-            setCode(e.target.value.toUpperCase());
-            setError('');
-          }}
-          onKeyPress={(e) => e.key === 'Enter' && handleApply()}
-          placeholder={activePromoCodes[0]?.code || 'CODE'}
-          className="flex-1 px-4 py-2 border-2 border-border rounded-lg focus:outline-none focus:border-caramel"
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          placeholder="Code promo"
+          className="input flex-1"
+          disabled={loading}
         />
         <button
+          type="button"
           onClick={handleApply}
-          className="bg-muted text-white px-6 py-2 rounded-lg font-medium hover:bg-espresso transition-colors"
+          disabled={loading}
+          className="px-4 py-2 bg-espresso text-white rounded-lg hover:bg-roast disabled:opacity-50"
         >
-          Appliquer
+          {loading ? '…' : 'Appliquer'}
         </button>
       </div>
       {error && (
-        <p className="text-sm text-error flex items-center gap-2">
-          <i className="fas fa-exclamation-circle"></i>
+        <p className="text-error text-sm mt-2 flex items-center gap-1">
+          <i className="fas fa-exclamation-circle text-xs" aria-hidden="true"></i>
           {error}
         </p>
-      )}
-      {success && (
-        <p className="text-sm text-green-600 flex items-center gap-2 animate-fade-in">
-          <i className="fas fa-check-circle"></i>
-          Code promo appliqué avec succès !
-        </p>
-      )}
-      {activePromoCodes.length > 0 && (
-        <div className="text-xs text-muted mt-2">
-          <p>
-            Codes valides:{' '}
-            {activePromoCodes.map((pc, i) => (
-              <span key={pc.code}>
-                {pc.code} (-{pc.discount}%)
-                {i < activePromoCodes.length - 1 ? ', ' : ''}
-              </span>
-            ))}
-          </p>
-        </div>
       )}
     </div>
   );
