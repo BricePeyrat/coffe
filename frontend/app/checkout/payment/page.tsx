@@ -65,6 +65,7 @@ export default function PaymentPage() {
       discountAmount: discountAmount.toFixed(2),
       paymentMethod: 'card',
       paymentIntentId,
+      promoCode: promoCode || undefined,
     });
 
     if (!result.success) {

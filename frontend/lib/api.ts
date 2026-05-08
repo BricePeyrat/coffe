@@ -1043,6 +1043,7 @@ export interface CreateOrderData {
   paymentMethod: string;
   paymentIntentId?: string;
   notes?: string;
+  promoCode?: string;
 }
 
 export interface OrderFromAPI {
