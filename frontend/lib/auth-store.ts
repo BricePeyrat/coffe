@@ -55,6 +55,7 @@ interface User {
   firstname: string;
   lastname: string;
   roles?: string[];
+  isVerified?: boolean;
 }
 
 interface AuthState {
@@ -70,6 +71,7 @@ interface AuthState {
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   checkTokenValidity: () => boolean;
   getTokenRemainingTime: () => number | null;
+  refreshUser: () => Promise<void>;
 }
 
 // Compte admin de démonstration (désactivé - utiliser l'API)
@@ -220,6 +222,26 @@ export const useAuthStore = create<AuthState>()(
       getTokenRemainingTime: () => {
         const { token } = get();
         return getTokenRemainingMinutes(token);
+      },
+
+      refreshUser: async () => {
+        const { token, user } = get();
+        if (!token || !user) return;
+        try {
+          const res = await fetch(`${API_URL}/users/${user.id}`, {
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+          });
+          if (!res.ok) return;
+          const fresh = await res.json();
+          set((state) => ({
+            user: state.user ? {
+              ...state.user,
+              isVerified: fresh.isVerified,
+            } : null,
+          }));
+        } catch {
+          // silent — refresh is best-effort
+        }
       },
     }),
     {
