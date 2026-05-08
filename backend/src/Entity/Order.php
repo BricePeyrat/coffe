@@ -62,6 +62,16 @@ class Order
     #[Groups(['order:read'])]
     private ?string $discountAmount = '0.00';
 
+    #[ORM\ManyToOne(targetEntity: PromoCode::class)]
+    #[ORM\JoinColumn(name: 'promo_code_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?PromoCode $promoCode = null;
+
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $appliedPromoCode = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $appliedPromoLabel = null;
+
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     #[Groups(['order:read'])]
     private ?string $totalAmount = '0.00';
@@ -544,6 +554,39 @@ class Order
                 $item->setOrder(null);
             }
         }
+        return $this;
+    }
+
+    public function getPromoCode(): ?PromoCode
+    {
+        return $this->promoCode;
+    }
+
+    public function setPromoCode(?PromoCode $promoCode): static
+    {
+        $this->promoCode = $promoCode;
+        return $this;
+    }
+
+    public function getAppliedPromoCode(): ?string
+    {
+        return $this->appliedPromoCode;
+    }
+
+    public function setAppliedPromoCode(?string $code): static
+    {
+        $this->appliedPromoCode = $code;
+        return $this;
+    }
+
+    public function getAppliedPromoLabel(): ?string
+    {
+        return $this->appliedPromoLabel;
+    }
+
+    public function setAppliedPromoLabel(?string $label): static
+    {
+        $this->appliedPromoLabel = $label;
         return $this;
     }
 }
