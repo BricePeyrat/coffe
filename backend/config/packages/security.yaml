@@ -57,6 +57,7 @@ security:
         - { path: ^/api/delivery/pickup-locations, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/delivery/tracking, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/pickup_locations, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api/favorites, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:
