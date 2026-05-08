@@ -12,7 +12,6 @@ import {
   getStockForWeight,
 } from './api';
 import { useDisabledCategoriesStore } from './disabled-categories-store';
-import { useStoreSettings } from './store-settings';
 
 export interface CartItem {
   product: Product;
@@ -25,6 +24,9 @@ export interface CartItem {
 interface CartState {
   items: CartItem[];
   promoCode: string | null;
+  promoType: 'percentage' | 'fixed' | 'free_shipping' | 'free_gift' | null;
+  promoLabel: string | null;
+  promoGiftProductId: number | null;
   discount: number;
   shippingCost: number;
   isLoading: boolean;
@@ -36,7 +38,13 @@ interface CartState {
   removeItem: (productId: number, weight: string) => Promise<void>;
   updateQuantity: (productId: number, weight: string, quantity: number) => Promise<{ success: boolean; error?: string }>;
   clearCart: () => Promise<void>;
-  applyPromoCode: (code: string) => void;
+  applyPromoCode: (payload: {
+    code: string;
+    type: 'percentage' | 'fixed' | 'free_shipping' | 'free_gift';
+    discount: number;
+    label: string;
+    freeGiftProductId?: number | null;
+  }) => void;
   removePromoCode: () => void;
   syncWithAPI: () => Promise<void>;
   extendReservation: () => Promise<void>;
@@ -76,6 +84,9 @@ export const useCartStore = create<CartState>()(
     (set, get) => ({
       items: [],
       promoCode: null,
+      promoType: null,
+      promoLabel: null,
+      promoGiftProductId: null,
       discount: 0,
       shippingCost: 0,
       isLoading: false,
@@ -202,6 +213,9 @@ export const useCartStore = create<CartState>()(
           set({
             items: [],
             promoCode: null,
+            promoType: null,
+            promoLabel: null,
+            promoGiftProductId: null,
             discount: 0,
             isLoading: false,
           });
@@ -210,6 +224,9 @@ export const useCartStore = create<CartState>()(
           set({
             items: [],
             promoCode: null,
+            promoType: null,
+            promoLabel: null,
+            promoGiftProductId: null,
             discount: 0,
             error: 'Erreur lors du vidage du panier',
             isLoading: false,
@@ -217,25 +234,23 @@ export const useCartStore = create<CartState>()(
         }
       },
 
-      applyPromoCode: (code) => {
-        // Get promo codes from store settings
-        const { promoCodes } = useStoreSettings.getState();
-        const foundCode = promoCodes.find(
-          (pc) => pc.code.toUpperCase() === code.toUpperCase() && pc.active
-        );
-
-        if (foundCode) {
-          set({
-            promoCode: foundCode.code,
-            discount: foundCode.discount,
-          });
-        }
+      applyPromoCode: ({ code, type, discount, label, freeGiftProductId }) => {
+        set({
+          promoCode: code,
+          promoType: type,
+          promoLabel: label,
+          discount,
+          promoGiftProductId: freeGiftProductId ?? null,
+        });
       },
 
       removePromoCode: () => {
         set({
           promoCode: null,
+          promoType: null,
+          promoLabel: null,
           discount: 0,
+          promoGiftProductId: null,
         });
       },
 
