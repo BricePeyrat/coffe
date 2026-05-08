@@ -42,6 +42,7 @@ security:
         - { path: ^/api/register, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/forgot-password, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/auth/reset-password, roles: PUBLIC_ACCESS, methods: [POST] }
+        - { path: ^/api/auth/verify-email$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/connect/google, roles: PUBLIC_ACCESS }
         - { path: ^/api/docs, roles: PUBLIC_ACCESS }
         - { path: ^/api/products, roles: PUBLIC_ACCESS, methods: [GET] }
