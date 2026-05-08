@@ -32,6 +32,21 @@ final class EmailService
         $this->mailer->send($email);
     }
 
+    public function sendEmailVerification(User $user, string $verifyToken): void
+    {
+        $email = (new TemplatedEmail())
+            ->from(new Address('contact@spireat.fr', 'La Brulerie'))
+            ->to($user->getEmail())
+            ->subject('Verifiez votre email - La Brulerie')
+            ->htmlTemplate('emails/email_verification.html.twig')
+            ->context([
+                'firstName' => $user->getFirstName(),
+                'verifyUrl' => rtrim($this->frontendUrl, '/') . '/verify-email?token=' . $verifyToken,
+            ]);
+
+        $this->mailer->send($email);
+    }
+
     public function sendPasswordResetEmail(User $user, string $resetToken): void
     {
         $email = (new TemplatedEmail())
