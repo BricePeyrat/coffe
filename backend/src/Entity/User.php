@@ -106,6 +106,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $caisseActivationSentAt = null;
 
+    #[ORM\Column(length: 64, nullable: true, unique: true)]
+    private ?string $emailVerifyToken = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $emailVerifyTokenExpiresAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $emailVerifySentAt = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     #[Groups(['user:read'])]
     private ?\DateTimeImmutable $createdAt = null;
@@ -353,6 +362,39 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setCaisseActivationSentAt(?\DateTimeImmutable $caisseActivationSentAt): static
     {
         $this->caisseActivationSentAt = $caisseActivationSentAt;
+        return $this;
+    }
+
+    public function getEmailVerifyToken(): ?string
+    {
+        return $this->emailVerifyToken;
+    }
+
+    public function setEmailVerifyToken(?string $emailVerifyToken): static
+    {
+        $this->emailVerifyToken = $emailVerifyToken;
+        return $this;
+    }
+
+    public function getEmailVerifyTokenExpiresAt(): ?\DateTimeImmutable
+    {
+        return $this->emailVerifyTokenExpiresAt;
+    }
+
+    public function setEmailVerifyTokenExpiresAt(?\DateTimeImmutable $expiresAt): static
+    {
+        $this->emailVerifyTokenExpiresAt = $expiresAt;
+        return $this;
+    }
+
+    public function getEmailVerifySentAt(): ?\DateTimeImmutable
+    {
+        return $this->emailVerifySentAt;
+    }
+
+    public function setEmailVerifySentAt(?\DateTimeImmutable $sentAt): static
+    {
+        $this->emailVerifySentAt = $sentAt;
         return $this;
     }
 
